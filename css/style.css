@@ -22,6 +22,8 @@
 
   --font-ui: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
   --font-read: Georgia, "Songti SC", "SimSun", serif;
+  /* 意大利斜体（italic）：源自意大利文艺复兴书法体的衬线斜体，用于首页英文 */
+  --font-italic: "Baskerville", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
 
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
@@ -368,9 +370,11 @@ body.is-home .mascot { display: none; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.78);
 }
 .hero-dot {
   width: 6px;
@@ -381,16 +385,20 @@ body.is-home .mascot { display: none; }
 }
 .hero h1 {
   margin: 14px 0 8px;
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 700;
   font-size: clamp(56px, 9vw, 128px);
-  line-height: 0.94;
-  letter-spacing: -0.045em;
-  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
   color: #fff;
 }
 .hero-sub {
   margin: 0 0 26px;
-  font-size: clamp(14px, 1.5vw, 18px);
-  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-size: clamp(16px, 1.8vw, 22px);
+  color: rgba(255, 255, 255, 0.82);
   letter-spacing: 0.02em;
 }
 .hero-cta {
@@ -402,9 +410,11 @@ body.is-home .mascot { display: none; }
   border-radius: var(--r-pill);
   background: #d9ff5a;
   color: #0a1230;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
 .hero-cta:hover { text-decoration: none; filter: brightness(1.08); }
 /* 全身立绘站在右下角、勋章左边；由高度推导宽度，保证三张动作图叠放对齐 */
@@ -414,7 +424,7 @@ body.is-home .mascot { display: none; }
   left: auto;
   bottom: 0;
   z-index: 3;
-  height: min(82vh, 760px);
+  height: min(68vh, 620px);
   width: auto;
   aspect-ratio: 43 / 100;
   cursor: pointer;
@@ -453,8 +463,11 @@ body.is-home .mascot { display: none; }
   position: absolute;
   top: 2.5%;
   right: 4%;
-  font-family: "Segoe Script", "Brush Script MT", cursive;
-  font-size: clamp(26px, 3.6vw, 52px);
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(30px, 4vw, 58px);
+  letter-spacing: 0.01em;
   color: #fff;
   opacity: 0.92;
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
@@ -464,9 +477,11 @@ body.is-home .mascot { display: none; }
   left: 3%;
   right: auto;
   bottom: 1%;
-  font-size: clamp(46px, 7vw, 96px);
-  font-weight: 900;
-  letter-spacing: 0.04em;
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-size: clamp(38px, 5.4vw, 76px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: #fff;
   opacity: 0.95;
   text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
@@ -496,7 +511,11 @@ body.is-home .mascot { display: none; }
   animation: medalSpin 14s linear infinite;
 }
 .medal-core {
-  font: 800 clamp(22px, 2.4vw, 34px) / 1 "Segoe Script", "Brush Script MT", cursive;
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(24px, 2.6vw, 36px);
+  line-height: 1;
   color: #fff;
   text-shadow: 0 0 12px rgba(217, 255, 90, 0.8);
 }
@@ -1022,11 +1041,11 @@ body.is-home .mascot { display: none; }
   .hero-inner { padding: 7vh 22px 8vh; }
   .hero-copy { position: relative; z-index: 2; padding-top: 0; max-width: 100%; }
   .hero h1 { font-size: clamp(48px, 14vw, 76px); }
-  .hero-figure { right: -2%; left: auto; bottom: 0; width: auto; height: min(56vh, 470px); transform: none; }
+  .hero-figure { right: -2%; left: auto; bottom: 0; width: auto; height: min(50vh, 420px); transform: none; }
   .hero-medal { right: 1%; bottom: 9%; width: 52px; }
   .hero-bubble { right: 3%; bottom: 56%; max-width: 76vw; white-space: normal; }
   .hero-brand { top: 4%; right: 6%; font-size: 26px; }
-  .hero-caption { font-size: 46px; left: 5%; right: auto; bottom: 3%; }
+  .hero-caption { font-size: 40px; left: 4%; right: auto; bottom: 3%; }
 }
 
 @media (max-width: 520px) {

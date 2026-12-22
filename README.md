@@ -191,7 +191,7 @@ video: { type: "file", src: "assets/my-video.mp4", title: "视频标题" }
   - 系统开启「减少动态效果」时停止轮播，静止显示第一张。
 - **角色是完整的全身立绘**，不再居中，站在**右下角、勋章的左边**：`maid-pose-1.webp`（自然站立）、`maid-pose-2.webp`（抬手打招呼）、`maid-pose-3.webp`（双手端茶盘）。三张是同一位原创蓝发女仆，动作和表情都不同，会轻轻上下浮动（呼吸感）。文字仍在左上。
   - 三张图都统一到 430×1000 的透明画布、脚底对齐、人物尺寸一致，所以切换动作时**不会位移或忽大忽小**。
-  - 位置在 `css/style.css` 的 `.hero-figure`（`right` / `bottom` / `height`）；右下角那枚带旋转虚线光环的圆形霓虹**勋章**是 `.hero-medal`，中间的字母是 `.medal-core`。「序章」大字已移到左下角，避免和人物重叠。
+  - 位置与比例在 `css/style.css` 的 `.hero-figure`（`right` / `bottom` / `height` / `aspect-ratio`）：桌面高度 `min(68vh, 620px)`、手机 `min(50vh, 420px)`，脚底贴底、头顶不碰站名。右下角那枚带旋转虚线光环的圆形霓虹**勋章**是 `.hero-medal`，中间的字母是 `.medal-core`。
 - **右下角勋章**：原创装饰徽记，缓慢上下浮动、外圈光环匀速旋转。
 
 **首页交互（点击有特效）**
@@ -201,7 +201,8 @@ video: { type: "file", src: "assets/my-video.mp4", title: "视频标题" }
 - 特效由 `js/app.js` 的 `initHeroInteraction()` 生成，粒子颜色和数量在 `burst()` 里改；气泡文字在 `lines` 数组里改。
 - 系统开启「减少动态效果」时，浮动、背景缩放、轮播都会停止，静态显示第一张背景，交互特效仍可用。
 - 大标题 `WELCOME`、副标题 `This is only the beginning`、黄绿色 `EXPLORE` 按钮——点按钮滚动到归档内容。
-- 右上角手写体 `Hamlet` 是站名标识，左下角「序章」是章节感装饰，右下角是人物与勋章。
+- **英文字体统一是意大利斜体（italic）衬线**：`WELCOME`、`Hamlet`、`This is only the beginning`、`EXPLORE`、左下角 `PROLOGUE`（原「序章」）、勋章里的 `H`、以及 `HAMLET · PERSONAL SITE` 小标。字体栈在 `css/style.css` 顶部的 `--font-italic`（Baskerville / Palatino / Georgia / Times New Roman 一路回退），各元素统一 `font-style: italic`。想换别的斜体只改这一个变量。
+- 右上角斜体 `Hamlet` 是站名标识，左下角斜体 `PROLOGUE` 是章节感装饰（在 `index.html` 的 `hero-caption` 里改文字），右下角是人物与勋章。
 - 只有主页显示 Hero；点导航去归档、分类、关于等页面时它会自动隐藏，博客功能完全保留。
 - 想改成自己的：换 `assets/maid-pose-*.webp` 三个图片文件即可；想改文字，在 `index.html` 里搜索 `hero-copy`、`hero-brand`、`hero-caption`、`medal-core`。
 

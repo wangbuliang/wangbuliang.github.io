@@ -1091,7 +1091,7 @@ body.is-home .mascot { display: none; }
   .has-drop.open .drop { display: block; }
 
   .layout { grid-template-columns: 1fr; gap: 12px; margin-top: 12px; padding: 0 10px; }
-  .rail-left .card:not(.profile) { display: none; }
+  .rail-left .card:not(.profile):not(.music-card) { display: none; }
   .profile { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; }
   .profile > * { min-width: 0; }
   .avatar { width: 60px; height: 60px; margin: 0; flex-shrink: 0; }

@@ -35,9 +35,9 @@ const SITE = {
  * 评论存放在 GitHub 仓库的 Discussions 里，访客用自己的 GitHub 账号登录评论。 */
 const GISCUS = {
   repo: "wangbuliang/wangbuliang.github.io",
-  repoId: "",          // 从 https://giscus.app/ 生成，形如 "R_kgDO..."
+  repoId: "R_kgDOWdOF6w",
   category: "Announcements",
-  categoryId: "",      // 从 https://giscus.app/ 生成，形如 "DIC_kwDO..."
+  categoryId: "DIC_kwDOWdOF684DOGb4",
   lang: "zh-CN"
 };
 

@@ -31,6 +31,16 @@ const SITE = {
   }
 };
 
+/* 评论区配置（Giscus）—— 网站上线后按 README 6.5 节填两个 ID 即可启用
+ * 评论存放在 GitHub 仓库的 Discussions 里，访客用自己的 GitHub 账号登录评论。 */
+const GISCUS = {
+  repo: "wangbuliang/wangbuliang.github.io",
+  repoId: "",          // 从 https://giscus.app/ 生成，形如 "R_kgDO..."
+  category: "Announcements",
+  categoryId: "",      // 从 https://giscus.app/ 生成，形如 "DIC_kwDO..."
+  lang: "zh-CN"
+};
+
 /* 示例文章：全部带有 demo: true，页面上会显示“示例”标记。
  * 等你写自己的文章时，把 demo 改成 false 或删掉这一行即可。 */
 const POSTS = [

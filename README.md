@@ -37,7 +37,7 @@
 | **Git**                | 必需      | 把本地文件传到 GitHub | GitHub 通过 Git 接收你的代码；没有它就无法上传    |
 | **浏览器**（Chrome / Edge） | 必需      | 预览网站、检查效果      | 网站最终就是在浏览器里运行的                   |
 | **VS Code**            | 推荐      | 修改代码更舒服        | 不是必需，记事本也能改；VS Code 有语法高亮和实时预览插件 |
-| Node.js / 数据库 / Nginx  | **不需要** | ——             | 这是纯静态站，不需要构建工具，也不存数据库            |
+| Node.js / 数据库 / Nginx  | **不需要** | ——             | 这是纯静态站，不需要构建工具；评论区若启用，数据由 GitHub Discussions 代管（见 6.5 节），依然不用你装数据库 |
 
 下载：
 
@@ -237,6 +237,75 @@ git push -u origin main
 - **改动没生效**：`Ctrl + F5` 强制刷新，或等几分钟等 CDN 缓存更新
 - **推送被拒绝**：先执行 `git pull --rebase origin main`，再 `git push`
 - **中文路径报错**：不用 `cd`，直接在文件夹里右键 "Git Bash Here" 最省事
+
+---
+
+## 6.5 让其他人评论（Giscus）
+
+静态站本身存不了评论：GitHub Pages 只负责发文件，每个访客各看各的那一份，没有「所有人共同读写的地方」。**Giscus 借 GitHub 的 Discussions 当这个公共记事本**——访客用自己的 GitHub 账号登录留言，评论存进你仓库的 Discussions，所有人打开文章都能看到。免费、不用装服务器和数据库软件、也不影响 `wangbuliang.github.io` 域名。
+
+**前提**：先完成第 6 节，网站已经上线（仓库存在、Pages 已开启）。
+
+**为什么这几步必须你做**：开启 Discussions 和安装 App 都要登录你的 GitHub 账号授权，我无法代替；两个 ID 和你的仓库绑定，只有仓库建好后才能生成。
+
+### 第 1 步：开启 Discussions
+
+打开仓库页面 → **Settings** → **General** → 找到 **Features** → 勾选 **Discussions**。
+
+### 第 2 步：安装 giscus App
+
+1. 打开 <https://github.com/apps/giscus> → 点 **Install**（装过就点 **Configure**）
+2. 选 **Only select repositories** → 只勾 `wangbuliang.github.io` → **Install / Save**
+
+> 为什么：这是授权 giscus 把评论写进你仓库的 Discussions。只授权这一个仓库，权限最小、最安全。
+
+### 第 3 步：拿到两个 ID
+
+打开 <https://giscus.app/>，在 **Repository** 填入 `wangbuliang/wangbuliang.github.io`。页面会自动检查「仓库公开 / 已装 App / 已开 Discussions」三项，通过后：
+
+- **Discussion category** 选一个列表里的分类（如 `Announcements`），不要选 Q&A 类型
+- 页面底部会出现一段脚本，里面有 `data-repo-id="..."` 和 `data-category-id="..."`，把这两个值复制下来
+
+### 第 4 步：填进项目并推送
+
+打开 `js/data.js`，找到 `GISCUS`：
+
+```js
+const GISCUS = {
+  repo: "wangbuliang/wangbuliang.github.io",
+  repoId: "把 data-repo-id 的值粘到这里",
+  category: "Announcements",   // 要与第 3 步选的分类一致
+  categoryId: "把 data-category-id 的值粘到这里",
+  lang: "zh-CN"
+};
+```
+
+保存后在 `E:\我的blog网站` 右键 Git Bash Here，执行老三行：
+
+```bash
+git add .
+git commit -m "启用评论区"
+git push
+```
+
+打开任意一篇文章，滚到底部就能看到评论区。用另一个 GitHub 账号留一条言，再去仓库的 **Discussions** 标签页，能看到对应的讨论串。
+
+### 已经替你做好的部分
+
+| 细节 | 怎么处理 |
+| --- | --- |
+| 每篇文章独立评论串 | `js/app.js` 的 `mountGiscus()` 用 `data-mapping="specific"` + `data-term=文章 id`。本站是 `#/post/xxx` 哈希路由，`pathname` 恒为 `/`，若用默认的 pathname 映射，所有文章会挤在同一条讨论里 |
+| 明暗主题联动 | 点右上角月亮按钮切主题时，通过 `postMessage` 的 `setConfig` 通知评论区 iframe 一起换色 |
+| 只在文章页出现 | 评论区由 `render()` 在文章路由下挂载；切换文章会先清空旧 iframe，不会重复加载 |
+| 懒加载 | `data-loading="lazy"`，滚到评论区才加载 |
+| 还没填 ID 时 | 本地预览显示一句引导，线上静默不报错，访客不会看到技术提示 |
+
+### 门槛与注意
+
+- **评论者必须有 GitHub 账号**，评论公开可见；你在仓库 Discussions 后台可以删除、锁定、编辑。
+- 本地用 `file://` 直接打开时评论区不会真正加载（giscus 要校验线上域名），**填完 ID 必须推上线才能测**。
+- 若评论区报错，多半是：仓库没开 Discussions、App 没授权这个仓库、分类选了不支持的类型，或两个 ID 复制不全。
+- 想改评论区的标题和说明文字，在 `js/app.js` 的 `views.post()`；改样式在 `css/style.css` 搜 `.comments`。
 
 ---
 

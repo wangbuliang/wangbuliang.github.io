@@ -68,6 +68,7 @@
       document.documentElement.dataset.theme = next;
       localStorage.setItem("hamlet-theme", next);
       toast(next === "dark" ? "已切换到暮色主题" : "已切换到晨光主题");
+      syncGiscusTheme();
     });
 
     $("#githubBtn").href = SITE.github;
@@ -213,7 +214,12 @@
             ${p.tags.map((t) => `<a href="#/tag/${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}
           </div>
           ${p.content}
-        </article>`;
+        </article>
+        <section class="card comments" aria-labelledby="commentsTitle">
+          <h2 id="commentsTitle">评论</h2>
+          <p class="comments-note">使用 GitHub 账号登录后即可留言，评论会保存在本仓库的 Discussions 里。</p>
+          <div id="giscusContainer"></div>
+        </section>`;
     },
 
     about() {
@@ -281,6 +287,62 @@
     $("#navList").classList.remove("open");
     $("#navToggle").setAttribute("aria-expanded", "false");
     window.scrollTo({ top: 0, behavior: "instant" });
+    if (name === "post") mountGiscus(param || "");
+  }
+
+  /* ---------- Giscus 评论 ---------- */
+  function giscusTheme() {
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  }
+
+  /* 切换站点明暗主题时，同步通知评论区 iframe */
+  function syncGiscusTheme() {
+    const frame = document.querySelector("iframe.giscus-frame");
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme() } } },
+        "https://giscus.app"
+      );
+    }
+  }
+
+  /* 每篇文章用 specific + term 映射到独立的一条 Discussion；
+   * 因为本站是 #/post/xxx 的哈希路由，pathname 恒为 "/"，不能直接用 pathname 映射。 */
+  function mountGiscus(postId) {
+    const box = $("#giscusContainer");
+    if (!box) return;
+    box.innerHTML = ""; // 切换文章时清掉旧 iframe，避免重复挂载
+    const cfg = typeof GISCUS !== "undefined" ? GISCUS : null;
+    if (!cfg || !cfg.repoId || !cfg.categoryId) {
+      // 未配置时：本地预览给出引导，线上静默，不让访客看到技术提示
+      const local = location.protocol === "file:" ||
+        location.hostname === "127.0.0.1" || location.hostname === "localhost";
+      if (local) {
+        box.innerHTML = '<p class="comments-hint">评论区待启用：按 README 6.5 节把 <code>repoId</code> 和 <code>categoryId</code> 填进 <code>js/data.js</code>，刷新后这里会自动变成评论区。</p>';
+      }
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    const attrs = {
+      "data-repo": cfg.repo,
+      "data-repo-id": cfg.repoId,
+      "data-category": cfg.category,
+      "data-category-id": cfg.categoryId,
+      "data-mapping": "specific",
+      "data-term": postId,
+      "data-strict": "0",
+      "data-reactions-enabled": "1",
+      "data-emit-metadata": "0",
+      "data-input-position": "bottom",
+      "data-theme": giscusTheme(),
+      "data-lang": cfg.lang,
+      "data-loading": "lazy"
+    };
+    Object.keys(attrs).forEach((k) => script.setAttribute(k, attrs[k]));
+    box.appendChild(script);
   }
 
   /* ---------- 右栏：统计 / 动态 / 日历 ---------- */

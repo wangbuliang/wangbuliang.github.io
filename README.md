@@ -72,13 +72,14 @@ E:\我的blog网站\
 ├── js\app.js                  把数据渲染成页面的逻辑（暂时不用改）
 ├── assets\
 │   ├── night-lake.webp        ★ 首页 Hero 背景：夜色湖面（AI 生成）
-│   ├── anime-girl.webp        ★ 首页 Hero 角色：原创动漫少女（AI 生成 + 抠图）
+│   ├── anime-girl.webp        ★ 首页 Hero 角色：蓝发少女（由用户提供的图片抠图）
 │   ├── anime-dusk.webp        内页背景：anime 风格暮色（AI 生成）
 │   ├── dusk-cabin.webp        备用背景：写实暮色小屋（AI 生成）
 │   ├── chibi-mascot.webp      ★ 原创 chibi 吉祥物（AI 生成 + 抠图）
 │   ├── music-cover.webp       抽象音乐封面（AI 生成）
 │   ├── ambient-demo.wav       示例环境音（程序生成的演示音频）
-│   └── avatar-placeholder.svg 字母头像占位图
+│   ├── avatar-character.webp  ★ 头像：蓝发猫耳少女（由用户提供的图片抠图）
+│   └── avatar-placeholder.svg 字母头像备用占位图
 ├── feed.xml                   简单的 RSS 订阅文件（新增文章后需手动补一条）
 ├── .nojekyll                  告诉 GitHub 不要跳过文件，Pages 必需
 └── README.md                  本说明
@@ -133,7 +134,7 @@ E:\我的blog网站\
 
 首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Hamlet 自己的：
 
-- 夜色湖面背景 `assets/night-lake.webp`，原创动漫少女角色 `assets/anime-girl.webp`（都是 AI 生成的装饰素材，不是真人）。
+- 夜色湖面背景 `assets/night-lake.webp`（AI 生成的装饰素材），角色 `assets/anime-girl.webp` 由你提供的第二张图片抠图而来。
 - 大标题 `WELCOME`、副标题 `This is only the beginning`、黄绿色 `EXPLORE` 按钮——点按钮滚动到归档内容。
 - 右上角手写体 `Hamlet` 是站名标识，右下角「序章」是章节感装饰。
 - 只有主页显示 Hero；点导航去归档、分类、关于等页面时它会自动隐藏，博客功能完全保留。
@@ -146,6 +147,7 @@ E:\我的blog网站\
 - **背景**：`assets/anime-dusk.webp`，AI 生成的 anime 风格暮色屋顶场景，不是真实地点。
 - **吉祥物**：右下角戴耳机的 chibi 角色，点击会冒出一句问候。图片在 `assets/chibi-mascot.webp`，是原创生成角色，**不代表真人**。首页已有大角色，所以吉祥物只在内页出现。
 - **飘落花瓣**：由 `js/app.js` 的 `initAnime()` 生成 12 片纯 CSS 花瓣，不拦截点击；系统开启「减少动态效果」时会自动停止。
+- **头像**：`assets/avatar-character.webp`，由你提供的第一张图片裁成方形，路径写在 `js/data.js` 的 `avatar` 字段。想换回占位图，把值改回 `assets/avatar-placeholder.svg`。
 - **配色**：强调色仍是蓝色，信号色从琥珀换成了樱花粉（`#ffa8cf` / 亮色主题 `#d9557e`），在 `css/style.css` 顶部的 `--warm` 里改。
 
 想关掉：
@@ -238,13 +240,14 @@ git push
 | 文件                       | 来源     | 用途    | 说明             |
 | ------------------------ | ------ | ----- | -------------- |
 | `night-lake.webp`        | AI 生成  | 首页 Hero 背景 | 夜色湖面场景，不是真实地点 |
-| `anime-girl.webp`        | AI 生成 + 抠图 | 首页 Hero 角色 | 原创动漫角色，不代表真人 |
+| `anime-girl.webp`        | 用户提供图片 + 抠图 | 首页 Hero 角色 | 蓝发少女，请自行确认图片授权 |
 | `anime-dusk.webp`        | AI 生成  | 内页背景 | anime 风格暮色场景，不是真实地点 |
 | `dusk-cabin.webp`        | AI 生成  | 备用背景 | 写实暮色小屋，不是真实地点 |
 | `chibi-mascot.webp`      | AI 生成 + 抠图 | 吉祥物 | 原创角色，不代表真人 |
 | `music-cover.webp`       | AI 生成  | 播放器封面 | 抽象图案，不含真实专辑或人物 |
 | `ambient-demo.wav`       | 本地程序生成 | 演示音轨  | 可自由替换          |
-| `avatar-placeholder.svg` | 本站设计   | 头像占位  | 请换成你自己的照片      |
+| `avatar-character.webp`  | 用户提供图片 + 抠图 | 头像 | 蓝发猫耳少女，请自行确认图片授权 |
+| `avatar-placeholder.svg` | 本站设计   | 备用头像占位 | 可随时换回       |
 
 示例文章是为了展示页面效果而写的演示内容，不代表你的真实经历；发布前请替换为真实文章。
 

@@ -8,7 +8,7 @@ const SITE = {
   title: "Hamlet's Blog",
   tagline: "一名正在学习网站开发的初学者",
   description: "记录学习、生活与项目的小站",
-  avatar: "assets/avatar-placeholder.svg",
+  avatar: "assets/avatar-character.webp",
   announcement: "欢迎来到 Hamlet 的小站。这里会慢慢记录网站开发的学习过程，也会写些生活随笔。",
   github: "https://github.com/wangbuliang",
   email: "hello@example.com",

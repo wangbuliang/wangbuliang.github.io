@@ -71,7 +71,11 @@ E:\我的blog网站\
 ├── js\data.js                 ★ 你主要改这个：站点信息 + 文章数据
 ├── js\app.js                  把数据渲染成页面的逻辑（暂时不用改）
 ├── assets\
-│   ├── moonlit-lake.webp      ★ 首页 Hero 背景：清亮蓝白夜湖（AI 生成）
+│   ├── fairy-lake.webp        ★ 首页轮播背景 1：童话蓝湖夜色（AI 生成）
+│   ├── fairy-castle.webp      ★ 首页轮播背景 2：樱花城堡（AI 生成）
+│   ├── fairy-forest.webp      ★ 首页轮播背景 3：魔法森林（AI 生成）
+│   ├── fairy-sky.webp         ★ 首页轮播背景 4：云端城堡（AI 生成）
+│   ├── moonlit-lake.webp      备用背景：清亮蓝白夜湖（AI 生成）
 │   ├── night-lake.webp        备用背景：深蓝夜色湖面（AI 生成）
 │   ├── anime-girl.webp        ★ 首页 Hero 角色：蓝发女仆少女（由用户提供的图片抠图）
 │   ├── anime-dusk.webp        内页背景：anime 风格暮色（AI 生成）
@@ -135,7 +139,11 @@ E:\我的blog网站\
 
 首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Hamlet 自己的：
 
-- 背景 `assets/moonlit-lake.webp` 是 AI 生成的清亮蓝白夜湖，配色与角色搭配；角色 `assets/anime-girl.webp` 由你提供的女仆装图片抠图而来。人物居中占据画面中下部，文字在左上——布局参考你给的站点的首屏。想换背景，把 `css/style.css` 里 `.hero-bg` 的 `moonlit-lake.webp` 改成 `night-lake.webp` 即可。
+- **背景轮播**：首页背景是 4 张二次元童话风格的 AI 生成图，自动交叉淡入淡出，24 秒一轮（每张显示约 6 秒）。依次是 `fairy-lake.webp`（童话蓝湖）、`fairy-castle.webp`（樱花城堡）、`fairy-forest.webp`（魔法森林）、`fairy-sky.webp`（云端城堡），都是蓝紫粉梦幻配色，和女仆角色的白蓝色调搭配。
+  - 想改顺序或换图：在 `css/style.css` 里搜索 `.hero-bg-layer.bg-`，改对应的 `background-image` 文件名即可。
+  - 想改轮播速度：改 `.hero-bg-layer` 的 `animation: heroBgCycle 24s` 数值；同时把下面 `.bg-2/3/4` 的 `animation-delay`（6s / 12s / 18s）按「总时长 ÷ 4」相应调整。
+  - 系统开启「减少动态效果」时会自动停止轮播，静止显示第一张。
+- 角色 `assets/anime-girl.webp` 由你提供的女仆装图片抠图而来。人物居中占据画面中下部，文字在左上——布局参考你给的站点首屏。
 - 大标题 `WELCOME`、副标题 `This is only the beginning`、黄绿色 `EXPLORE` 按钮——点按钮滚动到归档内容。
 - 右上角手写体 `Hamlet` 是站名标识，右下角「序章」是章节感装饰。
 - 只有主页显示 Hero；点导航去归档、分类、关于等页面时它会自动隐藏，博客功能完全保留。
@@ -240,7 +248,11 @@ git push
 
 | 文件                       | 来源     | 用途    | 说明             |
 | ------------------------ | ------ | ----- | -------------- |
-| `moonlit-lake.webp`      | AI 生成  | 首页 Hero 背景 | 清亮蓝白夜湖，不是真实地点 |
+| `fairy-lake.webp`        | AI 生成  | 首页轮播背景 1 | 童话蓝湖夜色，不是真实地点 |
+| `fairy-castle.webp`      | AI 生成  | 首页轮播背景 2 | 樱花城堡，不是真实地点 |
+| `fairy-forest.webp`      | AI 生成  | 首页轮播背景 3 | 魔法森林，不是真实地点 |
+| `fairy-sky.webp`         | AI 生成  | 首页轮播背景 4 | 云端城堡，不是真实地点 |
+| `moonlit-lake.webp`      | AI 生成  | 备用背景 | 清亮蓝白夜湖，不是真实地点 |
 | `night-lake.webp`        | AI 生成  | 备用背景 | 深蓝夜色湖面，不是真实地点 |
 | `anime-girl.webp`        | 用户提供图片 + 抠图 | 首页 Hero 角色 | 蓝发女仆少女，请自行确认图片授权 |
 | `anime-dusk.webp`        | AI 生成  | 内页背景 | anime 风格暮色场景，不是真实地点 |

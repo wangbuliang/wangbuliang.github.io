@@ -315,8 +315,28 @@ body.is-home .mascot { display: none; }
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url("../assets/moonlit-lake.webp") center / cover no-repeat;
   filter: saturate(1.08);
+}
+/* 四张童话背景交叉淡入淡出，24 秒一轮（每张 6 秒） */
+.hero-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  animation: heroBgCycle 24s infinite;
+}
+.hero-bg-layer.bg-1 { background-image: url("../assets/fairy-lake.webp"); animation-delay: 0s; }
+.hero-bg-layer.bg-2 { background-image: url("../assets/fairy-castle.webp"); animation-delay: 6s; }
+.hero-bg-layer.bg-3 { background-image: url("../assets/fairy-forest.webp"); animation-delay: 12s; }
+.hero-bg-layer.bg-4 { background-image: url("../assets/fairy-sky.webp"); animation-delay: 18s; }
+@keyframes heroBgCycle {
+  0%   { opacity: 0; }
+  4%   { opacity: 1; }
+  21%  { opacity: 1; }
+  25%  { opacity: 0; }
+  100% { opacity: 0; }
 }
 .hero::after {
   content: "";
@@ -878,4 +898,7 @@ body.is-home .mascot { display: none; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* 关闭动画时静止显示第一张背景，避免全部透明 */
+  .hero-bg-layer { animation: none !important; }
+  .hero-bg-layer.bg-1 { opacity: 1 !important; }
 }

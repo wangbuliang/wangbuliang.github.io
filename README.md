@@ -1,0 +1,222 @@
+# Hamlet's Blog —— 从零到上线
+
+一个纯静态个人博客：HTML + CSS + JavaScript，零构建步骤、零依赖、免费托管。  
+项目目录：`E:\我的blog网站`
+
+---
+
+## 0. 先把三个概念弄明白
+
+| 概念   | 通俗解释                  | 本站的方案                   |
+| ---- | --------------------- | ----------------------- |
+| 域名   | 别人访问你网站时输入的地址         | `wangbuliang.github.io` |
+| 服务器  | 存放网站文件、别人访问时把文件发出去的电脑 | GitHub 的服务器             |
+| 托管服务 | 替你管理服务器和域名的平台         | GitHub Pages            |
+
+**本站不需要你自己买服务器，也不需要装服务器软件。** GitHub Pages 会替你做这件事。
+
+---
+
+## 1. 永久免费域名
+
+推荐直接使用：**<https://wangbuliang.github.io/>**
+
+- 完全免费，没有到期日，只要你的 GitHub 账号还在就一直有效。
+- 仓库名必须是 `wangbuliang.github.io`，网址才会是这个形状。
+- 备选方案：Cloudflare Pages 会送 `你的项目.pages.dev`，同样永久免费。
+
+**为什么不能有一个永久免费的 `hamlet.com` 这样的独立域名？**  
+独立域名需要每年向注册局缴费，过去有 Freenom 提供免费 `.tk/.ml` 域名，但已在 2023 年停止免费注册。所以真正能永久免费用的，是平台送的二级域名（`username.github.io` / `*.pages.dev`）。以后你愿意花钱买 `hamlet.blog` 这类域名，也可以绑定到 GitHub Pages 上，不影响现有内容。
+
+---
+
+## 2. 需要安装的软件（只有两个是必需的）
+
+| 软件                     | 必需？     | 作用             | 为什么需要                            |
+| ---------------------- | ------- | -------------- | -------------------------------- |
+| **Git**                | 必需      | 把本地文件传到 GitHub | GitHub 通过 Git 接收你的代码；没有它就无法上传    |
+| **浏览器**（Chrome / Edge） | 必需      | 预览网站、检查效果      | 网站最终就是在浏览器里运行的                   |
+| **VS Code**            | 推荐      | 修改代码更舒服        | 不是必需，记事本也能改；VS Code 有语法高亮和实时预览插件 |
+| Node.js / 数据库 / Nginx  | **不需要** | ——             | 这是纯静态站，不需要构建工具，也不存数据库            |
+
+下载：
+
+- Git：<https://git-scm.com/download/win>
+- VS Code：<https://code.visualstudio.com/>
+
+**不需要安装任何服务器软件。** 网站文件是 GitHub 的服务器在托管。
+
+---
+
+## 3. 在本地预览
+
+最简单：双击 `index.html`，用浏览器打开即可。
+
+更推荐（VS Code 用户）：
+
+1. 用 VS Code 打开 `E:\我的blog网站` 文件夹
+2. 扩展市场搜索并安装 **Live Server**
+3. 右键 `index.html` → "Open with Live Server"
+
+为什么这样就行？因为这是静态站：浏览器直接读取 HTML/CSS/JS 文件，不需要执行后端程序。
+
+---
+
+## 4. 项目结构
+
+```
+E:\我的blog网站\
+├── index.html                 页面骨架（导航、三栏、搜索框、播放器）
+├── css\style.css              所有样式；配色变量在最顶部
+├── js\data.js                 ★ 你主要改这个：站点信息 + 文章数据
+├── js\app.js                  把数据渲染成页面的逻辑（暂时不用改）
+├── assets\
+│   ├── dusk-cabin.webp        暮色小屋背景（AI 生成的氛围图）
+│   ├── music-cover.webp       抽象音乐封面（AI 生成）
+│   ├── ambient-demo.wav       示例环境音（程序生成的演示音频）
+│   └── avatar-placeholder.svg 字母头像占位图
+├── feed.xml                   简单的 RSS 订阅文件（新增文章后需手动补一条）
+├── .nojekyll                  告诉 GitHub 不要跳过文件，Pages 必需
+└── README.md                  本说明
+```
+
+---
+
+## 5. 怎么改成你自己的博客
+
+### 改名字、签名、公告、音乐
+
+打开 `js/data.js`，修改 `SITE` 对象里的对应值，保存后刷新网页。
+
+### 添加一篇文章
+
+在 `POSTS` 数组里复制一个对象，改成你自己的内容：
+
+```js
+{
+  id: "my-first-post",        // 英文短名，不能和别的文章重复
+  date: "2026-12-22",         // 日期，格式 YYYY-MM-DD
+  category: "学习笔记",        // 分类
+  tags: ["前端", "记录"],      // 标签，可以有多个
+  title: "文章标题",
+  excerpt: "一句话摘要，显示在列表和搜索里",
+  content: "<p>正文写在这里，用 HTML 标签包裹。</p>",
+  demo: true                  // 自己的文章请删掉这一行
+}
+```
+
+**示例文章都带 `demo: true`，页面上会显示「示例」标记。** 换成你自己的文章时删掉这一行，标记就消失了。
+
+### 换头像
+
+把你的照片放到 `assets` 文件夹（建议正方形），然后改 `js/data.js` 里的 `avatar` 路径。现在的字母头像只是设计占位，不代表真人。
+
+### 改配色
+
+打开 `css/style.css`，最顶部 `:root` 里有 5 个颜色变量；`[data-theme="light"]` 是晨光主题。改这两处即可全局生效。
+
+### 关于音乐
+
+默认播放器里是一段 20 秒的示例环境音，**不会自动播放**（浏览器也禁止自动播放声音）。换成你自己的音乐：把 mp3 放进 `assets`，改 `SITE.music.src` 和标题即可。
+
+> 说明：示例音轨是用 Python 的 `wave` 模块合成的几个正弦波叠加，仅用于演示播放器，不是版权音乐。
+
+
+
+---
+
+## 6. 上传到 GitHub（你来做，照着走就行）
+
+### 第 1 步：新建仓库
+
+1. 登录 <https://github.com>，确认用户名是 `wangbuliang`
+2. 点右上角 `+` → **New repository**
+3. **Repository name 必须填：`wangbuliang.github.io`**（这是免费域名的关键）
+4. Description 随便写，比如 `My personal blog`
+5. 选 **Public**（免费版必须公开）
+6. **不要**勾选 "Add a README file" —— 本地已经有文件了
+7. 点 **Create repository**
+
+### 第 2 步：配置 Git 身份
+
+在 `E:\我的blog网站` 文件夹空白处右键 → **Git Bash Here**，执行：
+
+```bash
+git config --global user.name "wangbuliang"
+git config --global user.email "你的GitHub注册邮箱"
+```
+
+### 第 3 步：上传文件
+
+在同一个 Git Bash 窗口里依次执行（一行一行敲，每行执行完再敲下一行）：
+
+```bash
+git init
+git add .
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/wangbuliang/wangbuliang.github.io.git
+git push -u origin main
+```
+
+第一次推送会弹出浏览器窗口让你登录 GitHub 授权，按提示完成即可。
+
+各行含义：
+
+- `git init` —— 把当前文件夹变成 Git 仓库
+- `git add .` —— 把所有文件加入待提交清单
+- `git commit -m "first commit"` —— 拍一个快照，备注写 "first commit"
+- `git branch -M main` —— 把分支命名为 main
+- `git remote add origin ...` —— 告诉 Git 远程仓库地址
+- `git push -u origin main` —— 把快照推到 GitHub
+
+### 第 4 步：开启 Pages
+
+1. 打开仓库页面 → **Settings** → 左侧 **Pages**
+2. Build and deployment → Source 选 **Deploy from a branch**
+3. Branch 选 **main**，目录选 **/(root)** → **Save**
+4. 等 1–2 分钟，访问 **<https://wangbuliang.github.io/>**
+
+### 常见坑
+
+- **网址不对**：仓库名必须是 `wangbuliang.github.io`，写错就会变成 `wangbuliang.github.io/仓库名/`
+- **看不到文件**：确认仓库是 Public，且 `.nojekyll` 文件存在
+- **改动没生效**：`Ctrl + F5` 强制刷新，或等几分钟等 CDN 缓存更新
+- **推送被拒绝**：先执行 `git pull --rebase origin main`，再 `git push`
+- **中文路径报错**：不用 `cd`，直接在文件夹里右键 "Git Bash Here" 最省事
+
+---
+
+## 7. 以后每次更新文章
+
+在 `E:\我的blog网站` 右键 Git Bash Here：
+
+```bash
+git add .
+git commit -m "更新文章"
+git push
+```
+
+等 1–2 分钟刷新网站即可。这三行是日常唯一需要记住的命令。
+
+---
+
+## 8. 素材来源与授权
+
+| 文件                       | 来源     | 用途    | 说明             |
+| ------------------------ | ------ | ----- | -------------- |
+| `dusk-cabin.webp`        | AI 生成  | 背景氛围图 | 不是真实地点，仅作氛围    |
+| `music-cover.webp`       | AI 生成  | 播放器封面 | 抽象图案，不含真实专辑或人物 |
+| `ambient-demo.wav`       | 本地程序生成 | 演示音轨  | 可自由替换          |
+| `avatar-placeholder.svg` | 本站设计   | 头像占位  | 请换成你自己的照片      |
+
+示例文章是为了展示页面效果而写的演示内容，不代表你的真实经历；发布前请替换为真实文章。
+
+---
+
+## 9. 建议的学习顺序
+
+1. 先在 `js/data.js` 里加一篇自己的文章，感受"数据 → 页面"的过程
+2. 再改 `css/style.css` 顶部的颜色变量，理解 CSS 变量的作用
+3. 然后练习 Git 的三行日常命令，理解 commit 和 push 的区别
+4. 最后可以考虑学 Markdown 写作和静态站点生成器（Hexo / Astro），但现阶段完全不需要

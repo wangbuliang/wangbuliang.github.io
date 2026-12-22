@@ -1,0 +1,442 @@
+/* =========================================================
+ * Hamlet's Blog —— 渲染与交互
+ * 数据来自 data.js；这个文件负责把数据变成页面。
+ * ========================================================= */
+
+(function () {
+  "use strict";
+
+  const $ = (sel) => document.querySelector(sel);
+  const content = $("#content");
+  const sortedPosts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+  const byId = (id) => POSTS.find((p) => p.id === id);
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  const ICONS = {
+    github: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1-1.4-1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>',
+    rss: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15"/><circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>'
+  };
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  /* ---------- 外壳初始化 ---------- */
+  function initShell() {
+    $("#avatar").src = SITE.avatar;
+    $("#profileName").textContent = SITE.name;
+    $("#profileTagline").textContent = SITE.tagline;
+    $("#announcementText").textContent = SITE.announcement;
+    $("#year").textContent = new Date().getFullYear();
+    document.title = SITE.title;
+
+    $("#socialRow").innerHTML = SITE.social.map((s) =>
+      `<a href="${esc(s.href)}" data-icon="${esc(s.icon)}" aria-label="${esc(s.label)}" title="${esc(s.label)}"${s.href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${ICONS[s.icon] || ICONS.rss}</a>`
+    ).join("");
+
+    const music = SITE.music;
+    $("#musicCover").src = music.cover;
+    $("#musicTitle").textContent = music.title;
+    $("#musicArtist").textContent = music.artist;
+    $("#audio").src = music.src;
+
+    if (localStorage.getItem("hamlet-ann-dismissed") === "1") {
+      $("#announcementCard").style.display = "none";
+    }
+    $("#dismissAnnouncement").addEventListener("click", () => {
+      $("#announcementCard").style.display = "none";
+      localStorage.setItem("hamlet-ann-dismissed", "1");
+      toast("公告已关闭，刷新后依然生效");
+    });
+
+    const savedTheme = localStorage.getItem("hamlet-theme") || "dark";
+    document.documentElement.dataset.theme = savedTheme;
+    $("#themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem("hamlet-theme", next);
+      toast(next === "dark" ? "已切换到暮色主题" : "已切换到晨光主题");
+    });
+
+    $("#githubBtn").href = SITE.github;
+
+    $("#navToggle").addEventListener("click", (e) => {
+      const list = $("#navList");
+      const open = list.classList.toggle("open");
+      e.currentTarget.setAttribute("aria-expanded", String(open));
+    });
+    document.querySelectorAll(".nav-parent").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const parent = btn.closest(".has-drop");
+        const open = parent.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(open));
+      });
+    });
+  }
+
+  /* ---------- 通用小块 ---------- */
+  function chips(activeType, activeValue) {
+    const counts = {};
+    POSTS.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; });
+    const cats = Object.keys(counts).sort();
+    return `
+      <div class="chips" aria-label="分类筛选">
+        <a class="chip ${!activeType ? "active" : ""}" href="#/archive">归档</a>
+        <a class="chip ${activeType === "category" && activeValue === "all" ? "active" : ""}" href="#/category/全部">全部</a>
+        ${cats.map((c) => `<a class="chip ${activeType === "category" && activeValue === c ? "active" : ""}" href="#/category/${encodeURIComponent(c)}">${esc(c)} <span class="count">${counts[c]}</span></a>`).join("")}
+      </div>`;
+  }
+
+  function postList(posts) {
+    if (!posts.length) return '<p class="empty">这里还没有文章，去 data.js 添加一篇吧。</p>';
+    const groups = {};
+    posts.forEach((p) => {
+      const y = p.date.slice(0, 4);
+      (groups[y] = groups[y] || []).push(p);
+    });
+    return Object.keys(groups).sort().reverse().map((year) => `
+      <div class="year-block">
+        <div class="year-head"><strong>${year}</strong><span>${groups[year].length} 篇文章</span></div>
+        <div class="timeline">
+          ${groups[year].map((p) => `
+            <article class="timeline-item">
+              <time datetime="${esc(p.date)}">${p.date.slice(5).replace("-", "-")}</time>
+              <a class="post-title" href="#/post/${encodeURIComponent(p.id)}">${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</a>
+              <div class="post-tags">${p.tags.map((t) => `<span>#${esc(t)}</span>`).join("")}</div>
+            </article>`).join("")}
+        </div>
+      </div>`).join("");
+  }
+
+  function viewHead(title, meta) {
+    return `<div class="view-head"><h1>${esc(title)}</h1><span class="meta">${esc(meta)}</span></div>`;
+  }
+
+  /* ---------- 各视图 ---------- */
+  const views = {
+    home() {
+      const latest = sortedPosts.slice(0, 3);
+      return `
+        <section class="card">
+          ${viewHead("你好，我是 " + SITE.name, "欢迎来到我的小站")}
+          <p class="view-lead">${esc(SITE.description)}。这里用最基础的网页技术搭建，记录学习、生活与项目。</p>
+          <div class="chips">
+            <a class="chip" href="#/archive">浏览全部归档 →</a>
+            <a class="chip" href="#/about">关于这个站</a>
+          </div>
+          <h2 style="font-size:15px;margin:8px 0 12px">最近文章</h2>
+          <div class="entry-list">
+            ${latest.map((p) => `<a class="entry" href="#/post/${encodeURIComponent(p.id)}"><h3>${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</h3><p>${esc(p.excerpt)}</p><span class="entry-meta">${esc(p.date)} · ${esc(p.category)}</span></a>`).join("")}
+          </div>
+        </section>`;
+    },
+
+    archive() {
+      return `
+        <section class="card">
+          <div class="breadcrumb"><a href="#/home">首页</a><span>/</span><strong>归档</strong></div>
+          <div class="breadcrumb"><span>分类 /</span><strong>全部</strong></div>
+          ${chips()}
+          ${postList(sortedPosts)}
+        </section>`;
+    },
+
+    category(name) {
+      const posts = name === "全部" ? sortedPosts : sortedPosts.filter((p) => p.category === name);
+      return `
+        <section class="card">
+          <div class="breadcrumb"><a href="#/home">首页</a><span>/</span><strong>分类</strong></div>
+          ${chips("category", name)}
+          ${viewHead(name, `${posts.length} 篇文章`)}
+          ${postList(posts)}
+        </section>`;
+    },
+
+    tag(name) {
+      const posts = sortedPosts.filter((p) => p.tags.includes(name));
+      return `
+        <section class="card">
+          <div class="breadcrumb"><a href="#/home">首页</a><span>/</span><strong>标签</strong></div>
+          ${viewHead("#" + name, `${posts.length} 篇文章`)}
+          ${postList(posts)}
+        </section>`;
+    },
+
+    categories() {
+      const counts = {};
+      POSTS.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; });
+      return `
+        <section class="card">
+          ${viewHead("分类", Object.keys(counts).length + " 个分类")}
+          <p class="view-lead">按主题浏览文章。</p>
+          <div class="entry-list">
+            ${Object.keys(counts).sort().map((c) => `<a class="entry" href="#/category/${encodeURIComponent(c)}"><h3>${esc(c)}</h3><p>${counts[c]} 篇文章</p></a>`).join("")}
+          </div>
+        </section>`;
+    },
+
+    tags() {
+      const counts = {};
+      POSTS.forEach((p) => p.tags.forEach((t) => { counts[t] = (counts[t] || 0) + 1; }));
+      return `
+        <section class="card">
+          ${viewHead("标签", Object.keys(counts).length + " 个标签")}
+          <div class="chips">
+            ${Object.keys(counts).sort().map((t) => `<a class="chip" href="#/tag/${encodeURIComponent(t)}">#${esc(t)} <span class="count">${counts[t]}</span></a>`).join("")}
+          </div>
+        </section>`;
+    },
+
+    post(id) {
+      const p = byId(id);
+      if (!p) return `<section class="card">${viewHead("文章不存在", "404")}<p class="view-lead">没有找到这篇文章，<a href="#/archive">返回归档</a>。</p></section>`;
+      return `
+        <article class="card article">
+          <a class="back-link" href="#/archive">← 返回归档</a>
+          <h1>${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</h1>
+          <div class="article-meta">
+            <time datetime="${esc(p.date)}">${esc(p.date)}</time>
+            <span>${esc(p.category)}</span>
+            ${p.tags.map((t) => `<a href="#/tag/${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}
+          </div>
+          ${p.content}
+        </article>`;
+    },
+
+    about() {
+      return `
+        <section class="card">
+          ${viewHead("关于", "About")}
+          <dl class="info-grid">
+            <div class="info-row"><dt>名字</dt><dd>${esc(SITE.name)}</dd></div>
+            <div class="info-row"><dt>身份</dt><dd>${esc(SITE.tagline)}</dd></div>
+            <div class="info-row"><dt>这个站</dt><dd>${esc(SITE.description)}；纯 HTML / CSS / JavaScript，托管在 GitHub Pages。</dd></div>
+            <div class="info-row"><dt>邮箱</dt><dd><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>（示例地址，请替换）</dd></div>
+            <div class="info-row"><dt>GitHub</dt><dd><a href="${esc(SITE.github)}" target="_blank" rel="noopener">${esc(SITE.github)}</a></dd></div>
+          </dl>
+          <p class="view-lead" style="margin-top:18px">想把内容换成自己的？打开项目里的 <code>js/data.js</code>，按注释修改即可。</p>
+        </section>`;
+    },
+
+    links() {
+      return `
+        <section class="card">
+          ${viewHead("链接", "Links")}
+          <div class="entry-list">
+            ${SITE.links.map((l) => `<a class="entry" href="${esc(l.url)}" target="_blank" rel="noopener"><h3>${esc(l.name)} ↗</h3><p>${esc(l.desc)}</p></a>`).join("")}
+          </div>
+        </section>`;
+    },
+
+    updates() {
+      return `
+        <section class="card">
+          ${viewHead("最新动态", "Updates")}
+          <div class="timeline">
+            ${sortedPosts.slice(0, 8).map((p) => `
+              <article class="timeline-item">
+                <time datetime="${esc(p.date)}">${esc(p.date.slice(5))}</time>
+                <a class="post-title" href="#/post/${encodeURIComponent(p.id)}">发布了《${esc(p.title)}》</a>
+                <div class="post-tags"><span>${esc(p.category)}</span></div>
+              </article>`).join("")}
+          </div>
+        </section>`;
+    },
+
+    favorites() {
+      const favs = sortedPosts.filter((p) => p.favorite);
+      return `
+        <section class="card">
+          ${viewHead("收藏", "Favorites")}
+          ${favs.length ? `<div class="entry-list">${favs.map((p) => `<a class="entry" href="#/post/${encodeURIComponent(p.id)}"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p></a>`).join("")}</div>` : '<p class="empty">还没有收藏的文章。在 data.js 里给文章加上 favorite: true 就会出现在这里。</p>'}
+        </section>`;
+    }
+  };
+
+  /* ---------- 路由 ---------- */
+  function render() {
+    const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")) || "archive";
+    const [name, param] = hash.split("/");
+    const fn = views[name] || views.archive;
+    content.innerHTML = fn(param || "");
+    document.querySelectorAll(".nav-list a").forEach((a) => {
+      const target = a.getAttribute("href").replace("#/", "").split("/")[0];
+      a.classList.toggle("is-active", target === name);
+    });
+    $("#navList").classList.remove("open");
+    $("#navToggle").setAttribute("aria-expanded", "false");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  /* ---------- 右栏：统计 / 动态 / 日历 ---------- */
+  function daysBetween(a, b) {
+    return Math.round((new Date(b) - new Date(a)) / 86400000);
+  }
+
+  function renderStats() {
+    const cats = new Set(POSTS.map((p) => p.category)).size;
+    const tags = new Set(POSTS.flatMap((p) => p.tags)).size;
+    const first = [...POSTS].sort((a, b) => a.date.localeCompare(b.date))[0];
+    const last = sortedPosts[0];
+    const items = [
+      [POSTS.length, "篇文章"],
+      [cats, "个分类"],
+      [tags, "个标签"],
+      [daysBetween(first.date, new Date().toISOString().slice(0, 10)), "记录天数"],
+      [daysBetween(last.date, new Date().toISOString().slice(0, 10)), "天前更新"],
+      ["待接入", "阅读统计"]
+    ];
+    $("#stats").innerHTML = items.map(([v, l]) => `<div class="stat"><span class="stat-value">${esc(v)}</span><span class="stat-label">${esc(l)}</span></div>`).join("");
+  }
+
+  function renderUpdates() {
+    $("#updates").innerHTML = sortedPosts.slice(0, 3).map((p) => `
+      <div class="update">
+        <div><time datetime="${esc(p.date)}">${esc(p.date)}</time><a href="#/post/${encodeURIComponent(p.id)}">发布了《${esc(p.title)}》</a></div>
+      </div>`).join("");
+  }
+
+  let calCursor = new Date();
+  function renderCalendar() {
+    const y = calCursor.getFullYear();
+    const m = calCursor.getMonth();
+    $("#calTitle").textContent = `${y}年${m + 1}月`;
+    const marked = new Set(POSTS.map((p) => p.date));
+    const today = new Date().toISOString().slice(0, 10);
+    const firstDay = new Date(y, m, 1).getDay();
+    const days = new Date(y, m + 1, 0).getDate();
+    let html = ["日", "一", "二", "三", "四", "五", "六"].map((d) => `<span class="cal-dow">${d}</span>`).join("");
+    for (let i = 0; i < firstDay; i++) html += '<span class="cal-day blank"></span>';
+    for (let d = 1; d <= days; d++) {
+      const date = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const cls = ["cal-day", date === today ? "today" : "", marked.has(date) ? "has-post" : ""].filter(Boolean).join(" ");
+      html += `<span class="${cls}" title="${date}">${d}</span>`;
+    }
+    $("#calendar").innerHTML = html;
+  }
+
+  /* ---------- 搜索 ---------- */
+  function initSearch() {
+    const overlay = $("#searchOverlay");
+    const input = $("#searchInput");
+    const results = $("#searchResults");
+
+    function draw(q) {
+      if (!q.trim()) {
+        results.innerHTML = '<p class="empty">输入关键词试试，例如「前端」「生活」。</p>';
+        return;
+      }
+      const key = q.trim().toLowerCase();
+      const hit = sortedPosts.filter((p) =>
+        [p.title, p.category, p.excerpt, ...p.tags].join(" ").toLowerCase().includes(key)
+      );
+      results.innerHTML = hit.length ? hit.map((p) => `
+        <a class="entry" href="#/post/${encodeURIComponent(p.id)}">
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.excerpt)}</p>
+          <span class="entry-meta">${esc(p.date)} · ${esc(p.category)} ${p.tags.map((t) => "#" + esc(t)).join(" ")}</span>
+        </a>`).join("") : '<p class="empty">没有找到相关文章。</p>';
+    }
+
+    function open() {
+      overlay.hidden = false;
+      input.value = "";
+      draw("");
+      setTimeout(() => input.focus(), 0);
+    }
+    function close() { overlay.hidden = true; }
+
+    $("#searchBtn").addEventListener("click", open);
+    $("#closeSearch").addEventListener("click", close);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    input.addEventListener("input", () => draw(input.value));
+    results.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName) && overlay.hidden) {
+        e.preventDefault(); open();
+      }
+      if (e.key === "Escape") {
+        if (!overlay.hidden) close();
+        $("#navList").classList.remove("open");
+      }
+    });
+  }
+
+  /* ---------- 音乐播放器（不自动播放） ---------- */
+  function initPlayer() {
+    const audio = $("#audio");
+    const btn = $("#playBtn");
+    const cover = $("#musicCover");
+    const progress = $("#playerProgress");
+    const cur = $("#playerCurrent");
+    const dur = $("#playerDuration");
+
+    const fmt = (s) => {
+      if (!isFinite(s)) return "0:00";
+      return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    };
+
+    function paint() {
+      const playing = !audio.paused;
+      btn.innerHTML = playing
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5Z"/></svg>';
+      btn.setAttribute("aria-label", playing ? "暂停音乐" : "播放音乐");
+      cover.classList.toggle("spinning", playing);
+    }
+
+    btn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().then(paint).catch(() => toast("音频加载失败，请在 data.js 中检查音乐文件路径"));
+      } else {
+        audio.pause();
+        paint();
+      }
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      cur.textContent = fmt(audio.currentTime);
+      progress.style.width = audio.duration ? `${(audio.currentTime / audio.duration) * 100}%` : "0%";
+    });
+    audio.addEventListener("loadedmetadata", () => { dur.textContent = fmt(audio.duration); });
+    audio.addEventListener("ended", paint);
+    audio.addEventListener("error", () => toast("示例音轨未加载，可替换成自己的音乐"));
+
+    $("#musicBtn").addEventListener("click", () => {
+      $("#musicCard").scrollIntoView({ behavior: "smooth", block: "center" });
+      toast(SITE.music.title + " · " + SITE.music.artist);
+    });
+  }
+
+  /* ---------- 启动 ---------- */
+  initShell();
+  renderStats();
+  renderUpdates();
+  renderCalendar();
+  initSearch();
+  initPlayer();
+  render();
+
+  window.addEventListener("hashchange", render);
+  $("#prevMonth").addEventListener("click", () => {
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+    renderCalendar();
+  });
+  $("#nextMonth").addEventListener("click", () => {
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+    renderCalendar();
+  });
+})();

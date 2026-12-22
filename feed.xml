@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Hamlet's Blog</title>
+    <link>https://wangbuliang.github.io/</link>
+    <description>记录学习、生活与项目的小站</description>
+    <language>zh-CN</language>
+    <item>
+      <title>我的第一篇博客</title>
+      <link>https://wangbuliang.github.io/#/post/hello-blog</link>
+      <guid>hello-blog</guid>
+      <description>从零开始搭一个属于自己的小站，记录下每一步。</description>
+    </item>
+    <item>
+      <title>用静态网站做博客的好处</title>
+      <link>https://wangbuliang.github.io/#/post/static-site</link>
+      <guid>static-site</guid>
+      <description>不需要数据库，不需要服务器，打开浏览器就能写。</description>
+    </item>
+    <item>
+      <title>学习前端的第 30 天</title>
+      <link>https://wangbuliang.github.io/#/post/frontend-day30</link>
+      <guid>frontend-day30</guid>
+      <description>终于搞懂了 HTML、CSS 和 JavaScript 各自负责什么。</description>
+    </item>
+    <item>
+      <title>周末的一次散步</title>
+      <link>https://wangbuliang.github.io/#/post/weekend-walk</link>
+      <guid>weekend-walk</guid>
+      <description>傍晚的天色很适合什么都不想，只管往前走。</description>
+    </item>
+  </channel>
+</rss>

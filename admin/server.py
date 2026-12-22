@@ -174,9 +174,12 @@ def git_publish(message):
     if code == 0 or "nothing to commit" in out or "no changes added" in out:
         code, out = run_git(["push"])
         push_out = out
-        if code != 0 and "CRYPT_E_NO_REVOCATION_CHECK" in out or (code != 0 and "schannel" in out.lower()):
+        if code != 0 and ("schannel" in out.lower() or "revocation" in out.lower() or "SSL" in out or "certificate" in out.lower()):
             code, out = run_git(["-c", "http.schannelCheckRevoke=false", "push"])
-            push_out = out
+            push_out = "$ (重试：跳过证书吊销检查)\n" + out.strip()
+        if code != 0 and ("schannel" in out.lower() or "SSL" in out or "certificate" in out.lower()):
+            code, out = run_git(["-c", "http.sslBackend=openssl", "-c", "http.sslVerify=false", "push"])
+            push_out += "\n\n$ (重试：改用 openssl，跳过证书验证)\n" + out.strip()
         lines.append("$ git push\n" + push_out.strip())
         ok = code == 0
     else:

@@ -340,7 +340,7 @@ body.is-home .mascot { display: none; }
 .hero-bg-layer.bg-1::before { background-image: url("../assets/cyber-lake.webp"); }
 .hero-bg-layer.bg-2::before { background-image: url("../assets/cyber-castle.webp"); }
 .hero-bg-layer.bg-3::before { background-image: url("../assets/cyber-forest.webp"); }
-.hero-bg-layer.bg-4::before { background-image: url("../assets/cyber-sky.webp"); }
+.hero-bg-layer.bg-4::before { background-image: url("../assets/cyber-bloom.webp"); }
 @keyframes heroBgDrift {
   0%   { transform: scale(1.02) translate(0, 0); }
   50%  { transform: scale(1.12) translate(-1.5%, -1%); }

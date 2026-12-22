@@ -74,7 +74,7 @@ E:\我的blog网站\
 │   ├── cyber-lake.webp        ★ 轮播背景 1：霓虹蓝湖（AI 生成）
 │   ├── cyber-castle.webp     ★ 轮播背景 2：霓虹樱花城堡（AI 生成）
 │   ├── cyber-forest.webp      ★ 轮播背景 3：全息魔法森林（AI 生成）
-│   ├── cyber-sky.webp         ★ 轮播背景 4：云端霓虹城堡（AI 生成）
+│   ├── cyber-bloom.webp       ★ 轮播背景 4：樱花星河镜湖（AI 生成）
 │   ├── moonlit-lake.webp      备用背景：清亮蓝白夜湖（AI 生成）
 │   ├── night-lake.webp        备用背景：深蓝夜色湖面（AI 生成）
 │   ├── anime-girl.webp        ★ 角色默认表情：托腮微笑（AI 生成 + 抠图）
@@ -141,7 +141,7 @@ E:\我的blog网站\
 
 首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Hamlet 自己的：
 
-- **背景轮播**：4 张「赛博朋克 × 二次元童话」风格的 AI 生成图，霓虹蓝紫粉配色，和蓝发女仆角色搭配。依次是 `cyber-lake.webp`（霓虹蓝湖）、`cyber-castle.webp`（霓虹樱花城堡）、`cyber-forest.webp`（全息魔法森林）、`cyber-sky.webp`（云端霓虹城堡）。每张显示 6 秒，24 秒一轮，且显示期间缓慢放大平移（Ken Burns 动态效果）。
+- **背景轮播**：4 张「赛博朋克 × 二次元童话」风格的 AI 生成图，霓虹蓝紫粉配色，和蓝发女仆角色搭配。依次是 `cyber-lake.webp`（霓虹蓝湖）、`cyber-castle.webp`（霓虹樱花城堡）、`cyber-forest.webp`（全息魔法森林）、`cyber-bloom.webp`（樱花星河镜湖，画面最开阔、留白最多的一张）。每张显示 6 秒，24 秒一轮，且显示期间缓慢放大平移（Ken Burns 动态效果）。
   - **不闪黑的原理**：由 `js/app.js` 的 `initHeroCarousel()` 控制。切换时把下一张放到最上层淡入，而旧层**保持不透明在下面兜底**，等淡入结束才撤掉旧层。所以任意时刻底下都有一张完整背景，不会露出深色底色。之前的纯 CSS 方案是「旧的先淡出、新的才淡入」，中间两层全透明就闪黑，已弃用。
   - 想改顺序或换图：在 `css/style.css` 里搜索 `.hero-bg-layer.bg-`，改对应 `background-image` 文件名。
   - 想改速度：`initHeroCarousel()` 里的 `HOLD_MS`（每张停留，默认 6000）和 `FADE_MS`（淡入时长，默认 1400，需与 CSS `.hero-bg-layer` 的 `transition` 一致）。
@@ -261,7 +261,7 @@ git push
 | `cyber-lake.webp`        | AI 生成  | 首页轮播背景 1 | 霓虹蓝湖，不是真实地点 |
 | `cyber-castle.webp`      | AI 生成  | 首页轮播背景 2 | 霓虹樱花城堡，不是真实地点 |
 | `cyber-forest.webp`      | AI 生成  | 首页轮播背景 3 | 全息魔法森林，不是真实地点 |
-| `cyber-sky.webp`         | AI 生成  | 首页轮播背景 4 | 云端霓虹城堡，不是真实地点 |
+| `cyber-bloom.webp`       | AI 生成  | 首页轮播背景 4 | 樱花星河镜湖，不是真实地点 |
 | `moonlit-lake.webp`      | AI 生成  | 备用背景 | 清亮蓝白夜湖，不是真实地点 |
 | `night-lake.webp`        | AI 生成  | 备用背景 | 深蓝夜色湖面，不是真实地点 |
 | `anime-girl.webp`        | AI 生成 + 抠图 | 角色默认表情 | 托腮蓝发女仆，原创角色，不代表真人 |

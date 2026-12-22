@@ -89,6 +89,21 @@
   }
 
   /* ---------- 通用小块 ---------- */
+  /* 文章视频：支持第三方嵌入地址或本地 mp4。
+   * 只允许 https:// 外链和 assets/ 本地文件，避免贴进不安全的地址。 */
+  function videoBlock(v) {
+    if (!v || !v.src) return "";
+    const safe = /^https:\/\//i.test(v.src) || /^assets\//i.test(v.src);
+    if (!safe) return "";
+    const src = esc(v.src);
+    const title = esc(v.title || "文章视频");
+    const caption = `<figcaption>${title}</figcaption>`;
+    if (v.type === "file" || /\.(mp4|webm|ogg)(\?|$)/i.test(v.src)) {
+      return `<figure class="video-block"><video controls preload="metadata" playsinline><source src="${src}" type="video/mp4">你的浏览器不支持视频播放。</video>${caption}</figure>`;
+    }
+    return `<figure class="video-block"><div class="video-frame"><iframe src="${src}" title="${title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>${caption}</figure>`;
+  }
+
   function chips(activeType, activeValue) {
     const counts = {};
     POSTS.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; });
@@ -214,6 +229,7 @@
             ${p.tags.map((t) => `<a href="#/tag/${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}
           </div>
           ${p.content}
+          ${videoBlock(p.video)}
         </article>
         <section class="card comments" aria-labelledby="commentsTitle">
           <h2 id="commentsTitle">评论</h2>

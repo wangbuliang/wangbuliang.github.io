@@ -119,6 +119,49 @@ E:\我的blog网站\
 
 **示例文章都带 `demo: true`，页面上会显示「示例」标记。** 换成你自己的文章时删掉这一行，标记就消失了。
 
+### 添加链接
+
+站里有三处「链接」，别改错地方：
+
+1. **友链 / 链接页**（最常用）：打开 `js/data.js`，在 `SITE.links` 数组里复制一个对象：
+   ```js
+   { name: "站名", url: "https://example.com", desc: "一句话说明" }
+   ```
+   保存刷新，它就会出现在 `#/links` 页面。外链自动带 `target="_blank" rel="noopener"`，不用你写。
+2. **文章正文里的链接**：`content` 本来就是 HTML，直接写 `<a href="https://..." target="_blank" rel="noopener">文字</a>`。
+3. **顶部导航栏**：写死在 `index.html` 的 `<ul class="nav-list" id="navList">` 里，带 `.has-drop` 的是下拉菜单。初学阶段先别动这里，改错结构导航会失效。
+
+### 添加视频
+
+可以，文章支持两种放法。给文章对象加一个 `video` 字段即可，代码会自动生成 16:9 的响应式容器，手机上也不会撑破页面。
+
+**方式 A：嵌入 B 站 / YouTube（推荐）**
+
+1. 在视频页点「分享」→「嵌入代码」，复制 `<iframe>` 里的 `src`（形如 `//player.bilibili.com/player.html?bvid=...&page=1`）
+2. **把开头的 `//` 改成 `https://`**（代码只放行 `https://` 开头的地址）
+3. 在文章里加：
+   ```js
+   video: { type: "iframe", src: "https://player.bilibili.com/player.html?bvid=...", title: "视频标题" }
+   ```
+
+好处是视频存在对方的服务器上，**不占你仓库空间、加载也快**，还自带播放控件。
+
+**方式 B：本地视频文件**
+
+把 mp4 放进 `assets` 文件夹，加：
+
+```js
+video: { type: "file", src: "assets/my-video.mp4", title: "视频标题" }
+```
+
+会用浏览器原生播放器，带控制条、不会自动播放。
+
+> 为什么优先用方式 A：GitHub 单个文件硬上限 100 MB、仓库建议 1 GB 以内，Pages 还有带宽软限制。视频文件很容易超限，push 慢、访客加载也慢。大视频传 B 站 / 腾讯视频 / YouTube 再嵌入是最省事的做法。
+
+**也可以直接写 HTML**：`content` 是 HTML，写 `<video controls src="..."></video>` 同样能播；但用 `video` 字段能自动获得响应式容器和 16:9 比例，推荐用字段。
+
+> 注意：本地用 `file://` 预览时，第三方嵌入可能因为域名校验加载不出来，推上线后正常；本地 mp4 不受影响。
+
 ### 换头像
 
 把你的照片放到 `assets` 文件夹（建议正方形），然后改 `js/data.js` 里的 `avatar` 路径。现在的字母头像只是设计占位，不代表真人。

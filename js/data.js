@@ -42,7 +42,11 @@ const GISCUS = {
 };
 
 /* 示例文章：全部带有 demo: true，页面上会显示“示例”标记。
- * 等你写自己的文章时，把 demo 改成 false 或删掉这一行即可。 */
+ * 等你写自己的文章时，把 demo 改成 false 或删掉这一行即可。
+ * 文章可选字段 video，用来放视频，例如：
+ *   video: { type: "iframe", src: "https://player.bilibili.com/player.html?bvid=...", title: "演示视频" }
+ *   video: { type: "file",   src: "assets/my-video.mp4", title: "本地视频" }
+ * 详见 README 第 5 节「添加视频」。 */
 const POSTS = [
   {
     id: "hello-blog",

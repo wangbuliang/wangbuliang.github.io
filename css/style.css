@@ -8,7 +8,7 @@
   --ink: #f3f5ff;
   --muted: #aab5da;
   --accent: #8fb8ff;
-  --warm: #ffb27a;
+  --warm: #ffa8cf;
 
   --surface: rgba(255, 255, 255, 0.09);
   --surface-strong: rgba(255, 255, 255, 0.15);
@@ -31,7 +31,7 @@
   --ink: #1b2440;
   --muted: #5c6888;
   --accent: #2f63c9;
-  --warm: #c96a2c;
+  --warm: #d9557e;
 
   --surface: rgba(255, 255, 255, 0.62);
   --surface-strong: rgba(255, 255, 255, 0.84);
@@ -85,19 +85,83 @@ button { color: inherit; cursor: pointer; }
   inset: -12px;
   z-index: -1;
   background:
+    url("../assets/anime-dusk.webp") center / cover no-repeat,
     url("../assets/dusk-cabin.webp") center / cover no-repeat,
     linear-gradient(160deg, #1b2c63, #0d1434);
-  filter: blur(6px) saturate(1.05);
+  filter: blur(5px) saturate(1.08);
   transform: scale(1.03);
 }
 .backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(12, 19, 48, 0.66), rgba(12, 19, 48, 0.42));
+  background: linear-gradient(180deg, rgba(12, 19, 48, 0.56), rgba(12, 19, 48, 0.36));
 }
 [data-theme="light"] .backdrop::after {
-  background: linear-gradient(180deg, rgba(233, 238, 248, 0.86), rgba(233, 238, 248, 0.68));
+  background: linear-gradient(180deg, rgba(233, 238, 248, 0.80), rgba(233, 238, 248, 0.62));
+}
+
+/* 飘落的花瓣：纯装饰，不拦截点击，减弱动效偏好下自动停止 */
+.petals {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.petal {
+  position: absolute;
+  top: -6vh;
+  width: 9px;
+  height: 9px;
+  border-radius: 80% 0 80% 0;
+  background: var(--warm);
+  opacity: 0.42;
+  animation: petal-fall linear infinite;
+}
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 80px), 106vh, 0) rotate(560deg); }
+}
+
+/* 原创 chibi 吉祥物 */
+.mascot {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  z-index: 35;
+  width: 86px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  filter: drop-shadow(0 8px 16px rgba(10, 16, 40, 0.3));
+  animation: mascot-float 5s ease-in-out infinite;
+}
+.mascot img { width: 100%; height: auto; }
+.mascot:hover, .mascot:focus-visible { transform: scale(1.06); }
+.mascot-bubble {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 18px;
+  width: max-content;
+  max-width: 180px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-strong);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+  font-size: 12px;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6px);
+  transition: 0.2s var(--ease);
+}
+.mascot-bubble.show { opacity: 1; visibility: visible; transform: translateX(0); }
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
 }
 
 /* ---------- 顶部导航 ---------- */
@@ -236,6 +300,8 @@ button { color: inherit; cursor: pointer; }
 
 /* ---------- 三栏布局 ---------- */
 .layout {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 210px minmax(0, 1fr) 236px;
   gap: 16px;
@@ -670,6 +736,8 @@ button { color: inherit; cursor: pointer; }
   .info-row { grid-template-columns: 76px minmax(0, 1fr); }
   .view-head h1 { font-size: 20px; }
   .nav-shell { padding: 8px 10px; }
+  .mascot { right: 10px; bottom: 10px; width: 62px; }
+  .mascot-bubble { max-width: 140px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -421,8 +421,47 @@
     });
   }
 
+  /* ---------- 二次元氛围：花瓣 + 吉祥物（纯装饰，不自动播放声音） ---------- */
+  function initAnime() {
+    const petals = $("#petals");
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement("span");
+      p.className = "petal";
+      const size = 6 + Math.random() * 7;
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      p.style.setProperty("--drift", `${Math.round((Math.random() - 0.5) * 220)}px`);
+      p.style.animationDuration = `${11 + Math.random() * 12}s`;
+      p.style.animationDelay = `${-Math.random() * 18}s`;
+      frag.appendChild(p);
+    }
+    petals.appendChild(frag);
+
+    const greetings = [
+      "欢迎来到 Hamlet 的小站！",
+      "今天也要开心写代码～",
+      "想了解我？去「关于」看看。",
+      "按 / 可以快速搜索文章哦。",
+      "记得去 GitHub 看看我的项目。"
+    ];
+    const bubble = $("#mascotBubble");
+    const mascot = $("#mascot");
+    let index = 0;
+    let timer;
+    mascot.addEventListener("click", () => {
+      bubble.textContent = greetings[index % greetings.length];
+      index++;
+      bubble.classList.add("show");
+      clearTimeout(timer);
+      timer = setTimeout(() => bubble.classList.remove("show"), 3200);
+    });
+  }
+
   /* ---------- 启动 ---------- */
   initShell();
+  initAnime();
   renderStats();
   renderUpdates();
   renderCalendar();

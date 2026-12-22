@@ -71,7 +71,9 @@ E:\我的blog网站\
 ├── js\data.js                 ★ 你主要改这个：站点信息 + 文章数据
 ├── js\app.js                  把数据渲染成页面的逻辑（暂时不用改）
 ├── assets\
-│   ├── dusk-cabin.webp        暮色小屋背景（AI 生成的氛围图）
+│   ├── anime-dusk.webp        ★ 当前背景：anime 风格暮色（AI 生成）
+│   ├── dusk-cabin.webp        备用背景：写实暮色小屋（AI 生成）
+│   ├── chibi-mascot.webp      ★ 原创 chibi 吉祥物（AI 生成 + 抠图）
 │   ├── music-cover.webp       抽象音乐封面（AI 生成）
 │   ├── ambient-demo.wav       示例环境音（程序生成的演示音频）
 │   └── avatar-placeholder.svg 字母头像占位图
@@ -122,6 +124,24 @@ E:\我的blog网站\
 > 说明：示例音轨是用 Python 的 `wave` 模块合成的几个正弦波叠加，仅用于演示播放器，不是版权音乐。
 
 
+
+---
+
+## 5.5 二次元元素说明
+
+本站加入了克制的 ACGN 气质，全部是装饰，不影响阅读：
+
+- **背景**：`assets/anime-dusk.webp`，AI 生成的 anime 风格暮色屋顶场景，不是真实地点。
+- **吉祥物**：右下角戴耳机的 chibi 角色，点击会冒出一句问候。图片在 `assets/chibi-mascot.webp`，是原创生成角色，**不代表真人**。
+- **飘落花瓣**：由 `js/app.js` 的 `initAnime()` 生成 12 片纯 CSS 花瓣，不拦截点击；系统开启「减少动态效果」时会自动停止。
+- **配色**：强调色仍是蓝色，信号色从琥珀换成了樱花粉（`#ffa8cf` / 亮色主题 `#d9557e`），在 `css/style.css` 顶部的 `--warm` 里改。
+
+想关掉：
+- 不要花瓣：删掉 `index.html` 里的 `<div class="petals" ...>` 一行即可。
+- 不要吉祥物：删掉 `index.html` 里 `<button class="mascot" ...>` 整块即可。
+- 换回写实背景：把 `css/style.css` 里 `.backdrop` 的第一行 `url("../assets/anime-dusk.webp")` 删掉，第二行就是备用背景。
+
+新增了一篇带「二次元」标签的示例文章，用来演示分类和标签如何工作；换成自己的文章时删掉 `demo: true`。
 
 ---
 
@@ -205,7 +225,9 @@ git push
 
 | 文件                       | 来源     | 用途    | 说明             |
 | ------------------------ | ------ | ----- | -------------- |
-| `dusk-cabin.webp`        | AI 生成  | 背景氛围图 | 不是真实地点，仅作氛围    |
+| `anime-dusk.webp`        | AI 生成  | 当前背景 | anime 风格暮色场景，不是真实地点 |
+| `dusk-cabin.webp`        | AI 生成  | 备用背景 | 写实暮色小屋，不是真实地点 |
+| `chibi-mascot.webp`      | AI 生成 + 抠图 | 吉祥物 | 原创角色，不代表真人 |
 | `music-cover.webp`       | AI 生成  | 播放器封面 | 抽象图案，不含真实专辑或人物 |
 | `ambient-demo.wav`       | 本地程序生成 | 演示音轨  | 可自由替换          |
 | `avatar-placeholder.svg` | 本站设计   | 头像占位  | 请换成你自己的照片      |

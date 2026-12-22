@@ -596,20 +596,19 @@
 
     const lines = [
       "你好呀，欢迎来到我的小站～",
-      "点点背景，有惊喜等着你 ✨",
+      "再点我一下，换个姿势给你看 ✨",
       "今天也要开开心心写代码！",
-      "想认识我？点右上角 Hamlet 去关于页。",
-      "星星是为你亮的 ⭐"
+      "点点背景，有惊喜等着你 ⭐",
+      "想认识我？点右上角 Hamlet 去关于页。"
     ];
     let lineIndex = 0;
     const bubble = hero.querySelector(".hero-bubble");
 
-    // 点击人物时轮换表情（与底图同一角色，仅表情不同）
-    const faces = ["assets/face-wink.webp", "assets/face-surprise.webp"];
-    const faceAlt = hero.querySelector(".face-alt");
-    let faceIndex = 0;
-    let faceTimer;
-    faces.forEach((src) => { const img = new Image(); img.src = src; }); // 预加载，避免首次点击闪空白
+    // 点击人物时轮换全身动作状态（同一角色，动作与表情都不同）
+    // 三张图已统一到相同画布尺寸，只靠透明度切换，人物不会位移或缩放
+    const poses = [...hero.querySelectorAll(".hero-pose")];
+    let poseIndex = 0;
+    poses.forEach((img) => { const pre = new Image(); pre.src = img.src; }); // 预加载，避免首次切换闪空白
 
     // 在某个坐标绽放一组粒子
     function burst(x, y, kind) {
@@ -647,15 +646,17 @@
       setTimeout(() => figure.classList.remove("tapped"), 600);
 
       const hr = hero.getBoundingClientRect();
-      burst(e.clientX - hr.left, e.clientY - hr.top, "heart");
+      const fr = figure.getBoundingClientRect();
+      // 键盘触发的 click 没有坐标，回退到人物中心
+      const px = e.clientX || (fr.left + fr.width / 2);
+      const py = e.clientY || (fr.top + fr.height / 2);
+      burst(px - hr.left, py - hr.top, "heart");
 
-      // 表情变化：淡入新表情，短暂停留后淡出恢复默认
-      if (faceAlt) {
-        faceAlt.src = faces[faceIndex % faces.length];
-        faceIndex++;
-        faceAlt.classList.add("show");
-        clearTimeout(faceTimer);
-        faceTimer = setTimeout(() => faceAlt.classList.remove("show"), 1700);
+      // 动作状态切换：淡出当前、淡入下一张，保持到下次点击
+      if (poses.length > 1) {
+        poses[poseIndex % poses.length].classList.remove("is-current");
+        poseIndex++;
+        poses[poseIndex % poses.length].classList.add("is-current");
       }
 
       if (bubble) {

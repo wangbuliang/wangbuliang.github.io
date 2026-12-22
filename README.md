@@ -77,9 +77,9 @@ E:\我的blog网站\
 │   ├── cyber-bloom.webp       ★ 轮播背景 4：樱花星河镜湖（AI 生成）
 │   ├── moonlit-lake.webp      备用背景：清亮蓝白夜湖（AI 生成）
 │   ├── night-lake.webp        备用背景：深蓝夜色湖面（AI 生成）
-│   ├── anime-girl.webp        ★ 角色默认表情：托腮微笑（AI 生成 + 抠图）
-│   ├── face-wink.webp         ★ 角色表情 2：闭眼微笑（基于同图编辑 + 抠图）
-│   ├── face-surprise.webp     ★ 角色表情 3：睁眼惊喜（基于同图编辑 + 抠图）
+│   ├── maid-pose-1.webp       ★ 角色动作 1：全身自然站立（AI 生成 + 抠图）
+│   ├── maid-pose-2.webp       ★ 角色动作 2：抬手打招呼（基于同图编辑 + 抠图）
+│   ├── maid-pose-3.webp       ★ 角色动作 3：双手端茶盘（基于同图编辑 + 抠图）
 │   ├── anime-dusk.webp        内页背景：anime 风格暮色（AI 生成）
 │   ├── dusk-cabin.webp        备用背景：写实暮色小屋（AI 生成）
 │   ├── chibi-mascot.webp      ★ 原创 chibi 吉祥物（AI 生成 + 抠图）
@@ -189,18 +189,21 @@ video: { type: "file", src: "assets/my-video.mp4", title: "视频标题" }
   - 想改顺序或换图：在 `css/style.css` 里搜索 `.hero-bg-layer.bg-`，改对应 `background-image` 文件名。
   - 想改速度：`initHeroCarousel()` 里的 `HOLD_MS`（每张停留，默认 6000）和 `FADE_MS`（淡入时长，默认 1400，需与 CSS `.hero-bg-layer` 的 `transition` 一致）。
   - 系统开启「减少动态效果」时停止轮播，静止显示第一张。
-- 角色 `assets/anime-girl.webp` 是参考你给的截图姿势（托腮微笑）生成的原创蓝发女仆，抠图后放在画面中下部，会轻轻上下浮动（呼吸感）。文字在左上——布局参考你给的站点首屏。
+- **角色是完整的全身立绘**，不再居中，站在**右下角、勋章的左边**：`maid-pose-1.webp`（自然站立）、`maid-pose-2.webp`（抬手打招呼）、`maid-pose-3.webp`（双手端茶盘）。三张是同一位原创蓝发女仆，动作和表情都不同，会轻轻上下浮动（呼吸感）。文字仍在左上。
+  - 三张图都统一到 430×1000 的透明画布、脚底对齐、人物尺寸一致，所以切换动作时**不会位移或忽大忽小**。
+  - 位置在 `css/style.css` 的 `.hero-figure`（`right` / `bottom` / `height`）；右下角那枚带旋转虚线光环的圆形霓虹**勋章**是 `.hero-medal`，中间的字母是 `.medal-core`。「序章」大字已移到左下角，避免和人物重叠。
+- **右下角勋章**：原创装饰徽记，缓慢上下浮动、外圈光环匀速旋转。
 
 **首页交互（点击有特效）**
-- **点人物**：角色会跳一下、**换一个表情**（默认微笑 → 闭眼微笑 → 睁眼惊喜，循环），冒出爱心粒子，下方气泡随机显示一句问候。支持键盘 Tab 聚焦后按回车/空格触发。
-  - 三张表情图是同一角色、同一姿势，只有表情不同（后两张用图像编辑基于第一张生成，再抠图），所以切换时是「变表情」而不是「换人」。文件：`anime-girl.webp`、`face-wink.webp`、`face-surprise.webp`；轮换列表在 `initHeroInteraction()` 的 `faces` 数组，停留时长在 `setTimeout(..., 1700)`。
+- **点人物**：角色会跳一下、**切换到下一个动作状态**（站立 → 挥手 → 端茶盘，循环），同时表情也跟着变，冒出爱心粒子，气泡显示一句问候。状态会保留到下次点击。支持键盘 Tab 聚焦后按回车/空格触发。
+  - 三张动作图叠放，只靠 `.is-current` 类的透明度切换；列表就是 `index.html` 里 `.hero-figure` 内的三个 `<img class="hero-pose">`，轮换逻辑在 `initHeroInteraction()` 的 `poses`。想加第 4 个动作，复制一个 `<img class="hero-pose" src="assets/xxx.webp">` 即可，但图片要处理成同样的 430×1000 透明画布才不会跳变。
 - **点背景**：点击位置绽放星光粒子和一圈涟漪。
 - 特效由 `js/app.js` 的 `initHeroInteraction()` 生成，粒子颜色和数量在 `burst()` 里改；气泡文字在 `lines` 数组里改。
 - 系统开启「减少动态效果」时，浮动、背景缩放、轮播都会停止，静态显示第一张背景，交互特效仍可用。
 - 大标题 `WELCOME`、副标题 `This is only the beginning`、黄绿色 `EXPLORE` 按钮——点按钮滚动到归档内容。
-- 右上角手写体 `Hamlet` 是站名标识，右下角「序章」是章节感装饰。
+- 右上角手写体 `Hamlet` 是站名标识，左下角「序章」是章节感装饰，右下角是人物与勋章。
 - 只有主页显示 Hero；点导航去归档、分类、关于等页面时它会自动隐藏，博客功能完全保留。
-- 想改成自己的：换两张图片文件即可；想改文字，在 `index.html` 里搜索 `hero-copy`、`hero-brand`、`hero-caption`。
+- 想改成自己的：换 `assets/maid-pose-*.webp` 三个图片文件即可；想改文字，在 `index.html` 里搜索 `hero-copy`、`hero-brand`、`hero-caption`、`medal-core`。
 
 ## 5.6 二次元元素说明
 
@@ -376,9 +379,9 @@ git push
 | `cyber-bloom.webp`       | AI 生成  | 首页轮播背景 4 | 樱花星河镜湖，不是真实地点 |
 | `moonlit-lake.webp`      | AI 生成  | 备用背景 | 清亮蓝白夜湖，不是真实地点 |
 | `night-lake.webp`        | AI 生成  | 备用背景 | 深蓝夜色湖面，不是真实地点 |
-| `anime-girl.webp`        | AI 生成 + 抠图 | 角色默认表情 | 托腮蓝发女仆，原创角色，不代表真人 |
-| `face-wink.webp`         | 图像编辑 + 抠图 | 角色表情 2 | 同一角色闭眼微笑 |
-| `face-surprise.webp`     | 图像编辑 + 抠图 | 角色表情 3 | 同一角色睁眼惊喜 |
+| `maid-pose-1.webp`      | AI 生成 + 抠图 | 角色动作 1 | 全身蓝发女仆，原创角色，不代表真人 |
+| `maid-pose-2.webp`       | 图像编辑 + 抠图 | 角色动作 2 | 同一角色挥手 + 开心笑 |
+| `maid-pose-3.webp`       | 图像编辑 + 抠图 | 角色动作 3 | 同一角色端茶盘 + 温柔笑 |
 | `anime-dusk.webp`        | AI 生成  | 内页背景 | anime 风格暮色场景，不是真实地点 |
 | `dusk-cabin.webp`        | AI 生成  | 备用背景 | 写实暮色小屋，不是真实地点 |
 | `chibi-mascot.webp`      | AI 生成 + 抠图 | 吉祥物 | 原创角色，不代表真人 |

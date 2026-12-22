@@ -407,39 +407,33 @@ body.is-home .mascot { display: none; }
   letter-spacing: 0.08em;
 }
 .hero-cta:hover { text-decoration: none; filter: brightness(1.08); }
+/* 全身立绘站在右下角、勋章左边；由高度推导宽度，保证三张动作图叠放对齐 */
 .hero-figure {
   position: absolute;
-  left: 50%;
-  bottom: -2%;
-  transform: translateX(-50%);
+  right: 3%;
+  left: auto;
+  bottom: 0;
   z-index: 3;
-  display: flex;
-  justify-content: center;
-  width: min(52%, 560px);
+  height: min(82vh, 760px);
+  width: auto;
+  aspect-ratio: 43 / 100;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.hero-figure img {
-  width: 100%;
-  max-width: 560px;
-  max-height: 82vh;
-  object-fit: contain;
-  object-position: bottom center;
-  filter: drop-shadow(0 18px 34px rgba(4, 8, 26, 0.5));
-  animation: heroBreathe 5s ease-in-out infinite;
-  transition: filter 0.3s ease;
-}
-/* 表情叠加层：与底图完全对齐，点击时淡入显示另一表情 */
-.hero-figure .face-alt {
+/* 三张动作图尺寸、位置完全一致，只靠透明度切换，切换时人物不会位移或缩放 */
+.hero-pose {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.32s ease;
+  filter: drop-shadow(0 18px 34px rgba(4, 8, 26, 0.5));
+  animation: heroBreathe 5s ease-in-out infinite;
+  transition: filter 0.3s ease, opacity 0.45s ease;
 }
-.hero-figure .face-alt.show { opacity: 1; }
+.hero-pose.is-current { opacity: 1; }
 .hero-figure:hover img { filter: drop-shadow(0 18px 40px rgba(255, 168, 207, 0.5)); }
 .hero-figure:focus-visible { outline: 2px solid #d9ff5a; outline-offset: 6px; border-radius: 12px; }
 /* 点击人物时的一下跳动 */
@@ -457,7 +451,7 @@ body.is-home .mascot { display: none; }
 }
 .hero-brand {
   position: absolute;
-  top: 4%;
+  top: 2.5%;
   right: 4%;
   font-family: "Segoe Script", "Brush Script MT", cursive;
   font-size: clamp(26px, 3.6vw, 52px);
@@ -467,7 +461,8 @@ body.is-home .mascot { display: none; }
 }
 .hero-caption {
   position: absolute;
-  right: 3%;
+  left: 3%;
+  right: auto;
   bottom: 1%;
   font-size: clamp(46px, 7vw, 96px);
   font-weight: 900;
@@ -476,14 +471,49 @@ body.is-home .mascot { display: none; }
   opacity: 0.95;
   text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
+/* 右下角霓虹勋章徽记：人物站在它左边 */
+.hero-medal {
+  position: absolute;
+  right: 1.2%;
+  bottom: 13%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 5.6vw, 82px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 255, 90, 0.75);
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.28), rgba(120, 90, 220, 0.3) 45%, rgba(10, 18, 48, 0.75));
+  box-shadow: 0 0 0 5px rgba(217, 255, 90, 0.09), 0 0 26px rgba(160, 120, 255, 0.55), inset 0 0 18px rgba(160, 120, 255, 0.35);
+  animation: medalFloat 4.5s ease-in-out infinite;
+}
+.hero-medal::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1px dashed rgba(217, 255, 90, 0.6);
+  animation: medalSpin 14s linear infinite;
+}
+.medal-core {
+  font: 800 clamp(22px, 2.4vw, 34px) / 1 "Segoe Script", "Brush Script MT", cursive;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(217, 255, 90, 0.8);
+}
+@keyframes medalSpin { to { transform: rotate(360deg); } }
+@keyframes medalFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
 /* 背景可点击 */
 .hero-bg { cursor: crosshair; }
 /* 角色对话气泡 */
 .hero-bubble {
   position: absolute;
-  left: 50%;
-  bottom: 8%;
-  transform: translate(-50%, 12px);
+  right: 6%;
+  left: auto;
+  bottom: 72%;
+  transform: translate(0, 12px);
   z-index: 4;
   padding: 10px 18px;
   border-radius: var(--r-pill);
@@ -498,7 +528,7 @@ body.is-home .mascot { display: none; }
   transition: opacity 0.25s ease, transform 0.25s ease;
   pointer-events: none;
 }
-.hero-bubble.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.hero-bubble.show { opacity: 1; visibility: visible; transform: translate(0, 0); }
 /* 特效层：粒子与涟漪 */
 .hero-fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
 .fx-particle {
@@ -992,10 +1022,11 @@ body.is-home .mascot { display: none; }
   .hero-inner { padding: 7vh 22px 8vh; }
   .hero-copy { position: relative; z-index: 2; padding-top: 0; max-width: 100%; }
   .hero h1 { font-size: clamp(48px, 14vw, 76px); }
-  .hero-figure { left: 50%; bottom: -1%; width: 104%; transform: translateX(-50%); }
-  .hero-figure img { max-height: 62vh; }
+  .hero-figure { right: -2%; left: auto; bottom: 0; width: auto; height: min(56vh, 470px); transform: none; }
+  .hero-medal { right: 1%; bottom: 9%; width: 52px; }
+  .hero-bubble { right: 3%; bottom: 56%; max-width: 76vw; white-space: normal; }
   .hero-brand { top: 4%; right: 6%; font-size: 26px; }
-  .hero-caption { font-size: 46px; right: 6%; bottom: 3%; }
+  .hero-caption { font-size: 46px; left: 5%; right: auto; bottom: 3%; }
 }
 
 @media (max-width: 520px) {
@@ -1021,5 +1052,5 @@ body.is-home .mascot { display: none; }
   /* 关闭动画时静止显示第一张背景，避免全部透明 */
   .hero-bg-layer { transition: none !important; }
   .hero-bg-layer.bg-1 { opacity: 1 !important; }
-  .hero-bg-layer::before, .hero-figure img { animation: none !important; }
+  .hero-bg-layer::before, .hero-pose, .hero-medal, .hero-medal::before { animation: none !important; }
 }

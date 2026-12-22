@@ -137,30 +137,48 @@
 
     <!-- 音乐 -->
     <section class="view" id="view-music">
-      <h2>背景音乐（播放器一次放一首）</h2>
-      <div class="card form music-form">
-        <div class="music-side">
-          <img id="coverPreview" class="cover" src="/site/assets/music-cover.webp" alt="封面">
-          <button class="btn" id="uploadCover">上传封面图</button>
-          <input type="file" id="coverFile" accept="image/*" class="hidden">
-          <div class="muted small" id="coverPath"></div>
-        </div>
-        <div class="music-main">
-          <label>歌名<input id="mTitle"></label>
-          <label>歌手 / 说明<input id="mArtist"></label>
-          <label>音频文件路径（assets/ 开头）
-            <div class="row-between">
-              <input id="mSrc" placeholder="assets/my-song.mp3">
-              <button class="btn" id="uploadAudio">上传音频</button>
+      <div class="row-between">
+        <h2>背景音乐（歌单，网页上可切歌）</h2>
+        <button class="btn btn-primary" id="addTrack">＋ 添加一首</button>
+      </div>
+      <div class="card no-pad">
+        <table class="table" id="trackTable">
+          <thead><tr><th>#</th><th>歌名</th><th>歌手</th><th>音频文件</th><th>操作</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="trackEditor" class="hidden">
+        <h2 id="trackEditorTitle">编辑曲目</h2>
+        <div class="card form music-form">
+          <div class="music-side">
+            <img id="coverPreview" class="cover" src="/site/assets/music-cover.webp" alt="封面">
+            <button class="btn" id="uploadCover">上传封面图</button>
+            <input type="file" id="coverFile" accept="image/*" class="hidden">
+            <div class="muted small" id="coverPath"></div>
+          </div>
+          <div class="music-main">
+            <label>歌名<input id="mTitle"></label>
+            <label>歌手 / 说明<input id="mArtist"></label>
+            <label>音频文件路径（assets/ 开头）
+              <div class="row-between">
+                <input id="mSrc" placeholder="assets/my-song.mp3">
+                <button class="btn" id="uploadAudio">上传音频</button>
+              </div>
+              <input type="file" id="audioFile" accept="audio/*" class="hidden">
+            </label>
+            <audio id="audioPreview" controls class="audio"></audio>
+            <div class="muted small">建议 mp3 格式、10MB 以内；GitHub 单文件上限 100MB。</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="saveTrack">💾 保存这首</button>
+              <button class="btn" id="cancelTrack">取消</button>
             </div>
-            <input type="file" id="audioFile" accept="audio/*" class="hidden">
-          </label>
-          <audio id="audioPreview" controls class="audio"></audio>
-          <div class="muted small">建议 mp3 格式、10MB 以内；GitHub 单文件上限 100MB。</div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="saveMusic">💾 保存音乐设置</button>
           </div>
         </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveMusic">💾 保存歌单（写入 js/data.js）</button>
       </div>
     </section>
 

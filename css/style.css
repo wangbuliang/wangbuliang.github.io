@@ -711,6 +711,73 @@ body.is-home .mascot { display: none; }
   font-size: 10px;
   color: var(--muted);
 }
+.skip-btn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.skip-btn:hover { color: var(--accent); background: var(--surface-strong); }
+.skip-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+.track-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 6px 0 0;
+  max-height: 158px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+}
+.track-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 6px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+}
+.track-item:hover { background: var(--surface); }
+.track-item.current {
+  background: var(--surface-strong);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--warm);
+}
+.track-no {
+  flex: 0 0 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+.track-item.current .track-no { color: var(--warm); }
+.track-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.track-who {
+  flex: 0 1 auto;
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.track-empty {
+  padding: 8px 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
 
 /* ---------- 中间内容 ---------- */
 .content { min-width: 0; }

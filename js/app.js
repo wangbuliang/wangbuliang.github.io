@@ -46,11 +46,10 @@
       `<a href="${esc(s.href)}" data-icon="${esc(s.icon)}" aria-label="${esc(s.label)}" title="${esc(s.label)}"${s.href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${ICONS[s.icon] || ICONS.rss}</a>`
     ).join("");
 
-    const music = SITE.music;
-    $("#musicCover").src = music.cover;
-    $("#musicTitle").textContent = music.title;
-    $("#musicArtist").textContent = music.artist;
-    $("#audio").src = music.src;
+    const music = SITE.music || {};
+    if (music.cover) $("#musicCover").src = music.cover;
+    if (music.title) $("#musicTitle").textContent = music.title;
+    if (music.artist) $("#musicArtist").textContent = music.artist;
 
     if (localStorage.getItem("hamlet-ann-dismissed") === "1") {
       $("#announcementCard").style.display = "none";
@@ -463,6 +462,13 @@
     const progress = $("#playerProgress");
     const cur = $("#playerCurrent");
     const dur = $("#playerDuration");
+    const listEl = $("#trackList");
+
+    /* 歌单：music.tracks 数组；兼容旧的单曲格式 */
+    const music = SITE.music || {};
+    const tracks = (Array.isArray(music.tracks) ? music.tracks : (music.src ? [music] : []))
+      .filter((t) => t && t.src);
+    let idx = 0;
 
     const fmt = (s) => {
       if (!isFinite(s)) return "0:00";
@@ -478,27 +484,72 @@
       cover.classList.toggle("spinning", playing);
     }
 
+    function renderList() {
+      listEl.innerHTML = tracks.map((t, i) => `
+        <li class="track-item${i === idx ? " current" : ""}" data-i="${i}">
+          <span class="track-no">${i + 1}</span>
+          <span class="track-name">${esc(t.title || "未命名")}</span>
+          <span class="track-who">${esc(t.artist || "")}</span>
+        </li>`).join("");
+      listEl.querySelectorAll(".track-item").forEach((el) =>
+        el.addEventListener("click", () => load(+el.dataset.i, true)));
+    }
+
+    function markCurrent() {
+      listEl.querySelectorAll(".track-item").forEach((el) =>
+        el.classList.toggle("current", +el.dataset.i === idx));
+    }
+
+    function load(i, autoplay) {
+      if (!tracks.length) return;
+      idx = (i + tracks.length) % tracks.length;
+      const t = tracks[idx];
+      audio.src = t.src;
+      cover.src = t.cover || "assets/music-cover.webp";
+      $("#musicTitle").textContent = t.title || "未命名";
+      $("#musicArtist").textContent = t.artist || "";
+      progress.style.width = "0%";
+      cur.textContent = "0:00";
+      markCurrent();
+      if (autoplay) {
+        audio.play().then(paint).catch(() => toast("音频加载失败，请检查音乐文件路径"));
+      } else {
+        paint();
+      }
+    }
+
     btn.addEventListener("click", () => {
       if (audio.paused) {
-        audio.play().then(paint).catch(() => toast("音频加载失败，请在 data.js 中检查音乐文件路径"));
+        audio.play().then(paint).catch(() => toast("音频加载失败，请检查音乐文件路径"));
       } else {
         audio.pause();
         paint();
       }
     });
 
+    $("#prevBtn").addEventListener("click", () => load(idx - 1, !audio.paused));
+    $("#nextBtn").addEventListener("click", () => load(idx + 1, !audio.paused));
+
     audio.addEventListener("timeupdate", () => {
       cur.textContent = fmt(audio.currentTime);
       progress.style.width = audio.duration ? `${(audio.currentTime / audio.duration) * 100}%` : "0%";
     });
     audio.addEventListener("loadedmetadata", () => { dur.textContent = fmt(audio.duration); });
-    audio.addEventListener("ended", paint);
-    audio.addEventListener("error", () => toast("示例音轨未加载，可替换成自己的音乐"));
+    audio.addEventListener("ended", () => { if (tracks.length > 1) load(idx + 1, true); else paint(); });
+    audio.addEventListener("error", () => toast("音频未加载，可到「管理后台 · 音乐」里检查文件"));
 
     $("#musicBtn").addEventListener("click", () => {
       $("#musicCard").scrollIntoView({ behavior: "smooth", block: "center" });
-      toast(SITE.music.title + " · " + SITE.music.artist);
+      const t = tracks[idx];
+      if (t) toast((t.title || "音乐") + (t.artist ? " · " + t.artist : ""));
     });
+
+    if (tracks.length) {
+      renderList();
+      load(0, false);
+    } else {
+      listEl.innerHTML = '<li class="track-empty">还没有音乐，到「管理后台 · 音乐」上传吧</li>';
+    }
   }
 
   /* ---------- 二次元氛围：花瓣 + 吉祥物（纯装饰，不自动播放声音） ---------- */

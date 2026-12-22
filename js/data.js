@@ -53,10 +53,20 @@ const SITE = {
     }
   ],
   "music": {
-    "title": "暮色环境音",
-    "artist": "示例音轨 · 可替换",
-    "cover": "assets/music-cover.webp",
-    "src": "assets/ambient-demo.wav"
+    "tracks": [
+      {
+        "title": "彼女は旅に出る",
+        "artist": "鎖那",
+        "cover": "assets/music-cover.webp",
+        "src": "assets/彼女は旅に出る_鎖那.mp3"
+      },
+      {
+        "title": "暮色环境音",
+        "artist": "示例音轨 · 可替换",
+        "cover": "assets/music-cover.webp",
+        "src": "assets/ambient-demo.wav"
+      }
+    ]
   }
 };
 

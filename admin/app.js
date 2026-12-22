@@ -69,7 +69,7 @@ async function loadAll() {
 
 function renderAll() {
   renderPosts();
-  renderMusic();
+  renderTracks();
   renderLinks();
   renderSite();
   renderDashboard();
@@ -273,17 +273,97 @@ async function uploadFile(file) {
   return data.path;
 }
 
-/* ---------------- 音乐 ---------------- */
+/* ---------------- 音乐（歌单） ---------------- */
+let editingTrack = -1;
 
-function renderMusic() {
+function getTracks() {
   const m = state.site.music || {};
-  $("#mTitle").value = m.title || "";
-  $("#mArtist").value = m.artist || "";
-  $("#mSrc").value = m.src || "";
-  $("#coverPath").textContent = m.cover || "";
-  $("#coverPreview").src = "/site/" + (m.cover || "assets/music-cover.webp");
-  $("#audioPreview").src = m.src ? "/site/" + m.src : "";
+  let list = Array.isArray(m.tracks) ? m.tracks : (m.src ? [m] : []);
+  list = list.filter((t) => t && t.src);
+  state.site.music = { tracks: list };
+  return list;
 }
+
+function renderTracks() {
+  const tracks = getTracks();
+  const tb = $("#trackTable tbody");
+  tb.innerHTML = tracks.map((t, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><b>${escapeHtml(t.title || "未命名")}</b></td>
+      <td>${escapeHtml(t.artist || "")}</td>
+      <td class="muted small">${escapeHtml(t.src || "")}</td>
+      <td>
+        <button class="btn btn-mini" data-up="${i}" title="上移">↑</button>
+        <button class="btn btn-mini" data-down="${i}" title="下移">↓</button>
+        <button class="btn btn-mini" data-edit="${i}">编辑</button>
+        <button class="btn btn-mini" data-del="${i}">删除</button>
+      </td>
+    </tr>`).join("") || '<tr><td colspan="5" class="muted">还没有曲目，点右上「添加一首」</td></tr>';
+
+  $$("#trackTable [data-up]").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.up, list = getTracks();
+    if (i > 0) {
+      [list[i - 1], list[i]] = [list[i], list[i - 1]];
+      state.site.music = { tracks: list };
+      setDirty(); renderTracks();
+    }
+  }));
+  $$("#trackTable [data-down]").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.down, list = getTracks();
+    if (i < list.length - 1) {
+      [list[i + 1], list[i]] = [list[i], list[i + 1]];
+      state.site.music = { tracks: list };
+      setDirty(); renderTracks();
+    }
+  }));
+  $$("#trackTable [data-edit]").forEach((b) => (b.onclick = () => showTrackEditor(+b.dataset.edit)));
+  $$("#trackTable [data-del]").forEach((b) => (b.onclick = async () => {
+    const i = +b.dataset.del;
+    const t = getTracks()[i];
+    if (await confirmAsk(`确定把《${t.title || t.src}》从歌单移除吗？\n（保存后才会真正写入文件）`)) {
+      getTracks().splice(i, 1);
+      setDirty(); renderTracks();
+      toast("已从歌单移除，记得保存");
+    }
+  }));
+}
+
+function showTrackEditor(i) {
+  editingTrack = i;
+  const t = (i >= 0 ? getTracks()[i] : null) || {};
+  $("#trackEditorTitle").textContent = i >= 0 ? "编辑曲目：" + (t.title || "") : "添加曲目";
+  $("#mTitle").value = t.title || "";
+  $("#mArtist").value = t.artist || "";
+  $("#mSrc").value = t.src || "";
+  $("#coverPath").textContent = t.cover || "";
+  $("#coverPreview").src = t.cover ? "/site/" + t.cover : "/site/assets/music-cover.webp";
+  $("#audioPreview").src = t.src ? "/site/" + t.src : "";
+  $("#trackEditor").classList.remove("hidden");
+  $("#mTitle").focus();
+}
+
+$("#addTrack").onclick = () => showTrackEditor(-1);
+$("#cancelTrack").onclick = () => $("#trackEditor").classList.add("hidden");
+
+$("#saveTrack").onclick = () => {
+  const src = $("#mSrc").value.trim();
+  if (!src) return toast("请填写或上传音频文件", true);
+  const t = {
+    title: $("#mTitle").value.trim() || "未命名",
+    artist: $("#mArtist").value.trim(),
+    cover: $("#coverPath").textContent || "assets/music-cover.webp",
+    src
+  };
+  const tracks = getTracks();
+  if (editingTrack >= 0 && editingTrack < tracks.length) tracks[editingTrack] = t;
+  else tracks.push(t);
+  state.site.music = { tracks };
+  $("#trackEditor").classList.add("hidden");
+  setDirty();
+  renderTracks();
+  toast("曲目已更新，记得保存歌单");
+};
 
 $("#uploadCover").onclick = () => $("#coverFile").click();
 $("#coverFile").onchange = async (e) => {
@@ -292,10 +372,8 @@ $("#coverFile").onchange = async (e) => {
   if (!file) return;
   try {
     const rel = await uploadFile(file);
-    state.site.music = state.site.music || {};
-    state.site.music.cover = rel;
-    renderMusic();
-    setDirty();
+    $("#coverPath").textContent = rel;
+    $("#coverPreview").src = "/site/" + rel;
     toast("封面已上传：" + rel);
   } catch (err) { toast(err.message, true); }
 };
@@ -307,24 +385,19 @@ $("#audioFile").onchange = async (e) => {
   if (!file) return;
   try {
     const rel = await uploadFile(file);
-    state.site.music = state.site.music || {};
-    state.site.music.src = rel;
-    renderMusic();
-    setDirty();
+    $("#mSrc").value = rel;
+    $("#audioPreview").src = "/site/" + rel;
+    if (!$("#mTitle").value.trim()) {
+      $("#mTitle").value = file.name.replace(/\.[^.]+$/, "");
+    }
     toast("音频已上传：" + rel);
   } catch (err) { toast(err.message, true); }
 };
 
 $("#saveMusic").onclick = () => {
-  state.site.music = {
-    title: $("#mTitle").value.trim(),
-    artist: $("#mArtist").value.trim(),
-    cover: state.site.music?.cover || "assets/music-cover.webp",
-    src: $("#mSrc").value.trim()
-  };
-  renderMusic();
+  state.site.music = { tracks: getTracks() };
   setDirty();
-  toast("音乐设置已更新，记得点「保存到本地」");
+  toast("歌单已更新，记得点「保存到本地」");
 };
 
 /* ---------------- 友情链接 ---------------- */

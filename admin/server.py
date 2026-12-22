@@ -127,6 +127,15 @@ def validate(data):
     music = site.get("music", {})
     if not isinstance(music, dict):
         errors.append("music 必须是对象")
+    else:
+        tracks = music.get("tracks")
+        if tracks is not None:
+            if not isinstance(tracks, list):
+                errors.append("music.tracks 必须是数组")
+            else:
+                for i, t in enumerate(tracks):
+                    if not isinstance(t, dict) or not (t.get("src") or "").strip():
+                        errors.append(f"第 {i + 1} 首曲目缺少音频路径 src")
     return errors
 
 

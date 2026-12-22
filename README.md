@@ -71,8 +71,9 @@ E:\我的blog网站\
 ├── js\data.js                 ★ 你主要改这个：站点信息 + 文章数据
 ├── js\app.js                  把数据渲染成页面的逻辑（暂时不用改）
 ├── assets\
-│   ├── night-lake.webp        ★ 首页 Hero 背景：夜色湖面（AI 生成）
-│   ├── anime-girl.webp        ★ 首页 Hero 角色：蓝发少女（由用户提供的图片抠图）
+│   ├── moonlit-lake.webp      ★ 首页 Hero 背景：清亮蓝白夜湖（AI 生成）
+│   ├── night-lake.webp        备用背景：深蓝夜色湖面（AI 生成）
+│   ├── anime-girl.webp        ★ 首页 Hero 角色：蓝发女仆少女（由用户提供的图片抠图）
 │   ├── anime-dusk.webp        内页背景：anime 风格暮色（AI 生成）
 │   ├── dusk-cabin.webp        备用背景：写实暮色小屋（AI 生成）
 │   ├── chibi-mascot.webp      ★ 原创 chibi 吉祥物（AI 生成 + 抠图）
@@ -134,7 +135,7 @@ E:\我的blog网站\
 
 首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Hamlet 自己的：
 
-- 夜色湖面背景 `assets/night-lake.webp`（AI 生成的装饰素材），角色 `assets/anime-girl.webp` 由你提供的第二张图片抠图而来。
+- 背景 `assets/moonlit-lake.webp` 是 AI 生成的清亮蓝白夜湖，配色与角色搭配；角色 `assets/anime-girl.webp` 由你提供的女仆装图片抠图而来。人物居中占据画面中下部，文字在左上——布局参考你给的站点的首屏。想换背景，把 `css/style.css` 里 `.hero-bg` 的 `moonlit-lake.webp` 改成 `night-lake.webp` 即可。
 - 大标题 `WELCOME`、副标题 `This is only the beginning`、黄绿色 `EXPLORE` 按钮——点按钮滚动到归档内容。
 - 右上角手写体 `Hamlet` 是站名标识，右下角「序章」是章节感装饰。
 - 只有主页显示 Hero；点导航去归档、分类、关于等页面时它会自动隐藏，博客功能完全保留。
@@ -239,8 +240,9 @@ git push
 
 | 文件                       | 来源     | 用途    | 说明             |
 | ------------------------ | ------ | ----- | -------------- |
-| `night-lake.webp`        | AI 生成  | 首页 Hero 背景 | 夜色湖面场景，不是真实地点 |
-| `anime-girl.webp`        | 用户提供图片 + 抠图 | 首页 Hero 角色 | 蓝发少女，请自行确认图片授权 |
+| `moonlit-lake.webp`      | AI 生成  | 首页 Hero 背景 | 清亮蓝白夜湖，不是真实地点 |
+| `night-lake.webp`        | AI 生成  | 备用背景 | 深蓝夜色湖面，不是真实地点 |
+| `anime-girl.webp`        | 用户提供图片 + 抠图 | 首页 Hero 角色 | 蓝发女仆少女，请自行确认图片授权 |
 | `anime-dusk.webp`        | AI 生成  | 内页背景 | anime 风格暮色场景，不是真实地点 |
 | `dusk-cabin.webp`        | AI 生成  | 备用背景 | 写实暮色小屋，不是真实地点 |
 | `chibi-mascot.webp`      | AI 生成 + 抠图 | 吉祥物 | 原创角色，不代表真人 |

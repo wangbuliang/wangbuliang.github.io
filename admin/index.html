@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamlet 博客管理后台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-logo">H</div>
+      <div>
+        <div class="brand-name">Hamlet 博客</div>
+        <div class="brand-sub">本地管理后台</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">📊 仪表盘</button>
+      <button class="nav-item" data-view="posts">📝 文章管理</button>
+      <button class="nav-item" data-view="music">🎵 音乐</button>
+      <button class="nav-item" data-view="links">🔗 友情链接</button>
+      <button class="nav-item" data-view="site">⚙️ 站点设置</button>
+      <button class="nav-item" data-view="publish">🚀 发布上线</button>
+    </nav>
+    <div class="side-foot">
+      <a href="/site/" target="_blank" class="side-link">本地预览站点 ↗</a>
+      <a href="https://wangbuliang.github.io/" target="_blank" class="side-link">线上网站 ↗</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <h1 id="viewTitle">仪表盘</h1>
+      <div class="top-right">
+        <span id="dirtyFlag" class="pill pill-warn hidden">有未保存修改</span>
+        <span id="saveFlag" class="pill pill-ok hidden">已保存</span>
+        <button id="quickSave" class="btn btn-primary">💾 保存到本地</button>
+      </div>
+    </header>
+
+    <!-- 仪表盘 -->
+    <section class="view active" id="view-dashboard">
+      <div class="grid cards">
+        <div class="card stat"><div class="stat-num" id="statPosts">–</div><div class="stat-label">文章数</div></div>
+        <div class="card stat"><div class="stat-num" id="statBranch">–</div><div class="stat-label">Git 分支</div></div>
+        <div class="card stat"><div class="stat-num" id="statDirty">–</div><div class="stat-label">工作区状态</div></div>
+        <div class="card stat"><div class="stat-num" id="statTime">–</div><div class="stat-label">本次启动</div></div>
+      </div>
+      <div class="card">
+        <h2>快速开始</h2>
+        <div class="quick-row">
+          <button class="btn btn-primary" data-goto="posts">✍️ 写一篇新文章</button>
+          <button class="btn" data-goto="music">🎵 换一首背景音乐</button>
+          <button class="btn" data-goto="publish">🚀 保存并发布</button>
+        </div>
+        <ol class="steps">
+          <li>在「文章管理」里写内容、传图片 —— 自动放进 <code>assets/</code></li>
+          <li>点右上角「保存到本地」—— 写入 <code>js/data.js</code></li>
+          <li>到「发布上线」点一键发布 —— 自动 <code>git push</code>，一两分钟后线上就能看到</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>最近提交</h2>
+        <ul class="log" id="dashLog"><li class="muted">读取中…</li></ul>
+      </div>
+    </section>
+
+    <!-- 文章管理 -->
+    <section class="view" id="view-posts">
+      <div id="postListWrap">
+        <div class="row-between">
+          <h2>全部文章 <span class="muted" id="postCount"></span></h2>
+          <button class="btn btn-primary" id="newPostBtn">＋ 写新文章</button>
+        </div>
+        <div class="card no-pad">
+          <table class="table" id="postTable">
+            <thead><tr><th>标题</th><th>日期</th><th>分类</th><th>标签</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="postEditor" class="hidden">
+        <div class="row-between">
+          <h2 id="editorTitle">写新文章</h2>
+          <button class="btn" id="backToList">← 返回列表</button>
+        </div>
+        <div class="card form">
+          <label>标题 *<input id="fTitle" placeholder="文章标题"></label>
+          <div class="two">
+            <label>文章 id（网址标识，英文，定了别改）*
+              <input id="fId" placeholder="my-first-article">
+            </label>
+            <label>发布日期 *<input id="fDate" type="date"></label>
+          </div>
+          <div class="two">
+            <label>分类<input id="fCategory" placeholder="生活 / 技术 / 学习笔记…"></label>
+            <label>标签（逗号分隔）<input id="fTags" placeholder="前端, 记录"></label>
+          </div>
+          <label>摘要（列表里的一句话）<input id="fExcerpt" placeholder="一句话介绍这篇文章"></label>
+          <label class="check"><input type="checkbox" id="fDemo"> 示例文章（页面上会显示「示例」标记）</label>
+          <label>正文（支持 HTML：&lt;p&gt; 段落、&lt;img&gt; 图片、&lt;h2&gt; 小标题）
+            <div class="toolbar">
+              <button type="button" class="btn btn-mini" id="insertP">插入段落</button>
+              <button type="button" class="btn btn-mini" id="insertH2">插入小标题</button>
+              <button type="button" class="btn btn-mini" id="insertImg">上传并插图片</button>
+              <input type="file" id="imgUpload" accept="image/*" class="hidden">
+            </div>
+            <textarea id="fContent" rows="16" placeholder="<p>正文写在这里。</p>"></textarea>
+          </label>
+          <details class="adv">
+            <summary>可选：插入视频</summary>
+            <div class="two">
+              <label>视频类型
+                <select id="fVideoType">
+                  <option value="">无</option>
+                  <option value="iframe">在线嵌入（B站/YouTube）</option>
+                  <option value="file">本地视频文件</option>
+                </select>
+              </label>
+              <label>视频标题<input id="fVideoTitle" placeholder="演示视频"></label>
+            </div>
+            <label>视频地址
+              <input id="fVideoSrc" placeholder="iframe 粘播放器链接；本地文件先上传到 assets/ 再填 assets/xxx.mp4">
+            </label>
+          </details>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="savePost">💾 保存文章</button>
+            <button class="btn" id="cancelEdit">取消</button>
+            <a class="btn btn-ghost hidden" id="previewPost" target="_blank">在线预览 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 音乐 -->
+    <section class="view" id="view-music">
+      <h2>背景音乐（播放器一次放一首）</h2>
+      <div class="card form music-form">
+        <div class="music-side">
+          <img id="coverPreview" class="cover" src="/site/assets/music-cover.webp" alt="封面">
+          <button class="btn" id="uploadCover">上传封面图</button>
+          <input type="file" id="coverFile" accept="image/*" class="hidden">
+          <div class="muted small" id="coverPath"></div>
+        </div>
+        <div class="music-main">
+          <label>歌名<input id="mTitle"></label>
+          <label>歌手 / 说明<input id="mArtist"></label>
+          <label>音频文件路径（assets/ 开头）
+            <div class="row-between">
+              <input id="mSrc" placeholder="assets/my-song.mp3">
+              <button class="btn" id="uploadAudio">上传音频</button>
+            </div>
+            <input type="file" id="audioFile" accept="audio/*" class="hidden">
+          </label>
+          <audio id="audioPreview" controls class="audio"></audio>
+          <div class="muted small">建议 mp3 格式、10MB 以内；GitHub 单文件上限 100MB。</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveMusic">💾 保存音乐设置</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 友情链接 -->
+    <section class="view" id="view-links">
+      <div class="row-between">
+        <h2>友情链接</h2>
+        <button class="btn btn-primary" id="addLink">＋ 添加链接</button>
+      </div>
+      <div class="card no-pad">
+        <table class="table" id="linkTable">
+          <thead><tr><th>名称</th><th>网址</th><th>说明</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveLinks">💾 保存链接</button>
+      </div>
+    </section>
+
+    <!-- 站点设置 -->
+    <section class="view" id="view-site">
+      <h2>站点设置</h2>
+      <div class="card form">
+        <div class="two">
+          <label>站名<input id="sName"></label>
+          <label>浏览器标题<input id="sTitle"></label>
+        </div>
+        <label>一句话简介（Hero 副标题）<input id="sTagline"></label>
+        <label>站点描述<input id="sDescription"></label>
+        <label>公告栏文字<input id="sAnnouncement"></label>
+        <div class="two">
+          <label>GitHub 主页<input id="sGithub"></label>
+          <label>邮箱<input id="sEmail"></label>
+        </div>
+        <label>头像路径<input id="sAvatar" placeholder="assets/avatar-character.webp"></label>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveSite">💾 保存站点设置</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 发布上线 -->
+    <section class="view" id="view-publish">
+      <h2>发布上线</h2>
+      <div class="card">
+        <div class="row-between">
+          <h3>Git 状态</h3>
+          <button class="btn btn-mini" id="refreshGit">刷新</button>
+        </div>
+        <div class="kv">
+          <div><span class="muted">分支</span><b id="pubBranch">–</b></div>
+          <div><span class="muted">远程</span><b id="pubRemote">–</b></div>
+          <div><span class="muted">改动</span><b id="pubDirty">–</b></div>
+        </div>
+        <ul class="log" id="pubChanges"></ul>
+      </div>
+      <div class="card form">
+        <label>提交说明（写这次改了什么）
+          <input id="commitMsg" placeholder="例如：添加一篇文章《我的第一天》">
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-big" id="doPublish">🚀 保存并发布到 GitHub</button>
+          <button class="btn" id="saveOnly">只保存不发布</button>
+        </div>
+        <div class="muted small">发布会依次执行 git add / commit / push。成功后等 1～2 分钟刷新线上网站即可。</div>
+      </div>
+      <div class="card">
+        <h3>发布输出</h3>
+        <pre class="console" id="pubOutput">（还没有发布过）</pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="confirmMask" class="mask hidden">
+  <div class="dialog">
+    <p id="confirmText">确定吗？</p>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="confirmYes">确定</button>
+      <button class="btn" id="confirmNo">取消</button>
+    </div>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

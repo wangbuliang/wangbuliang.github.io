@@ -1,0 +1,469 @@
+/* Hamlet 博客管理后台前端逻辑（无依赖） */
+"use strict";
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+let state = { site: {}, giscus: {}, posts: [] };
+let dirty = false;
+let editingId = null;          // null = 新文章
+let confirmCb = null;
+
+/* ---------------- 基础 ---------------- */
+
+function toast(msg, isErr = false) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.toggle("err", isErr);
+  t.classList.remove("hidden");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.add("hidden"), 3200);
+}
+
+function confirmAsk(text) {
+  return new Promise((res) => {
+    $("#confirmText").textContent = text;
+    $("#confirmMask").classList.remove("hidden");
+    confirmCb = res;
+  });
+}
+
+$("#confirmYes").onclick = () => {
+  $("#confirmMask").classList.add("hidden");
+  confirmCb && confirmCb(true);
+};
+$("#confirmNo").onclick = () => {
+  $("#confirmMask").classList.add("hidden");
+  confirmCb && confirmCb(false);
+};
+
+function setDirty(v = true) {
+  dirty = v;
+  $("#dirtyFlag").classList.toggle("hidden", !v);
+  if (v) $("#saveFlag").classList.add("hidden");
+}
+
+function markSaved() {
+  setDirty(false);
+  $("#saveFlag").classList.remove("hidden");
+  setTimeout(() => $("#saveFlag").classList.add("hidden"), 2500);
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, opts);
+  let data = {};
+  try { data = await r.json(); } catch { /* ignore */ }
+  if (!r.ok || data.ok === false) {
+    throw new Error(data.error || `请求失败（${r.status}）`);
+  }
+  return data;
+}
+
+async function loadAll() {
+  const data = await api("/api/data");
+  state.site = data.site || {};
+  state.giscus = data.giscus || {};
+  state.posts = data.posts || [];
+  renderAll();
+}
+
+function renderAll() {
+  renderPosts();
+  renderMusic();
+  renderLinks();
+  renderSite();
+  renderDashboard();
+}
+
+/* ---------------- 视图切换 ---------------- */
+
+const viewTitles = {
+  dashboard: "仪表盘", posts: "文章管理", music: "音乐",
+  links: "友情链接", site: "站点设置", publish: "发布上线"
+};
+
+function goto(view) {
+  $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  $$(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+  $("#viewTitle").textContent = viewTitles[view] || view;
+  if (location.hash.slice(1) !== view) history.replaceState(null, "", "#" + view);
+  if (view === "publish") refreshGit();
+  if (view === "posts") showList();
+}
+
+$$(".nav-item").forEach((b) => (b.onclick = () => goto(b.dataset.view)));
+$$("[data-goto]").forEach((b) => (b.onclick = () => goto(b.dataset.goto)));
+
+/* ---------------- 仪表盘 ---------------- */
+
+async function renderDashboard() {
+  $("#statPosts").textContent = state.posts.length;
+  $("#statTime").textContent = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+  try {
+    const st = await api("/api/status");
+    $("#statBranch").textContent = st.branch || "–";
+    $("#statDirty").textContent = st.dirty ? "有改动" : "干净";
+    $("#dashLog").innerHTML = (st.log || []).map((l) => `<li>${escapeHtml(l)}</li>`).join("") || '<li class="muted">暂无提交</li>';
+  } catch (e) {
+    $("#dashLog").innerHTML = `<li class="muted">读取失败：${escapeHtml(e.message)}</li>`;
+  }
+}
+
+/* ---------------- 文章 ---------------- */
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderPosts() {
+  const tb = $("#postTable tbody");
+  $("#postCount").textContent = `共 ${state.posts.length} 篇`;
+  tb.innerHTML = state.posts.map((p, i) => `
+    <tr>
+      <td><b>${escapeHtml(p.title)}</b><div class="muted small">/post/${escapeHtml(p.id)}</div></td>
+      <td>${escapeHtml(p.date || "")}</td>
+      <td>${escapeHtml(p.category || "")}</td>
+      <td>${(p.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</td>
+      <td>${p.demo ? '<span class="badge badge-demo">示例</span>' : '<span class="badge badge-ok">正式</span>'}</td>
+      <td>
+        <button class="btn btn-mini" data-edit="${i}">编辑</button>
+        <button class="btn btn-mini" data-del="${i}">删除</button>
+      </td>
+    </tr>`).join("");
+
+  $$("#postTable [data-edit]").forEach((b) => (b.onclick = () => editPost(+b.dataset.edit)));
+  $$("#postTable [data-del]").forEach((b) => (b.onclick = async () => {
+    const p = state.posts[+b.dataset.del];
+    if (await confirmAsk(`确定删除《${p.title}》吗？\n（保存后才会真正写入文件）`)) {
+      state.posts.splice(+b.dataset.del, 1);
+      setDirty();
+      renderPosts();
+      toast("已从列表移除，记得点「保存到本地」");
+    }
+  }));
+}
+
+function showList() {
+  $("#postListWrap").classList.remove("hidden");
+  $("#postEditor").classList.add("hidden");
+}
+
+function showEditor() {
+  $("#postListWrap").classList.add("hidden");
+  $("#postEditor").classList.remove("hidden");
+}
+
+function editPost(index) {
+  const p = state.posts[index];
+  editingId = p.id;
+  $("#editorTitle").textContent = "编辑文章：" + p.title;
+  $("#fTitle").value = p.title || "";
+  $("#fId").value = p.id || "";
+  $("#fDate").value = p.date || "";
+  $("#fCategory").value = p.category || "";
+  $("#fTags").value = (p.tags || []).join(", ");
+  $("#fExcerpt").value = p.excerpt || "";
+  $("#fDemo").checked = !!p.demo;
+  $("#fContent").value = p.content || "";
+  const v = p.video || {};
+  $("#fVideoType").value = v.type || "";
+  $("#fVideoSrc").value = v.src || "";
+  $("#fVideoTitle").value = v.title || "";
+  $("#previewPost").href = "https://wangbuliang.github.io/#/post/" + encodeURIComponent(p.id);
+  $("#previewPost").classList.remove("hidden");
+  showEditor();
+}
+
+$("#newPostBtn").onclick = () => {
+  editingId = null;
+  $("#editorTitle").textContent = "写新文章";
+  $("#fTitle").value = "";
+  $("#fId").value = "";
+  $("#fDate").value = new Date().toISOString().slice(0, 10);
+  $("#fCategory").value = "";
+  $("#fTags").value = "";
+  $("#fExcerpt").value = "";
+  $("#fDemo").checked = false;
+  $("#fContent").value = "<p></p>";
+  $("#fVideoType").value = "";
+  $("#fVideoSrc").value = "";
+  $("#fVideoTitle").value = "";
+  $("#previewPost").classList.add("hidden");
+  showEditor();
+  $("#fTitle").focus();
+};
+
+$("#backToList").onclick = showList;
+$("#cancelEdit").onclick = showList;
+
+$("#savePost").onclick = () => {
+  const id = $("#fId").value.trim();
+  const title = $("#fTitle").value.trim();
+  if (!title) return toast("标题不能为空", true);
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) return toast("文章 id 只能用英文、数字、短横线、下划线", true);
+  const dup = state.posts.find((p) => p.id === id && p.id !== editingId);
+  if (dup) return toast(`id「${id}」已被《${dup.title}》使用`, true);
+
+  const videoType = $("#fVideoType").value;
+  const post = {
+    id,
+    date: $("#fDate").value || new Date().toISOString().slice(0, 10),
+    category: $("#fCategory").value.trim(),
+    tags: $("#fTags").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+    title,
+    excerpt: $("#fExcerpt").value.trim(),
+    content: $("#fContent").value
+  };
+  if ($("#fDemo").checked) post.demo = true;
+  if (videoType && $("#fVideoSrc").value.trim()) {
+    post.video = {
+      type: videoType,
+      src: $("#fVideoSrc").value.trim(),
+      title: $("#fVideoTitle").value.trim() || "视频"
+    };
+  }
+
+  if (editingId && editingId !== id) {
+    const old = state.posts.find((p) => p.id === editingId);
+    if (old) Object.assign(old, post);
+  } else if (editingId) {
+    Object.assign(state.posts.find((p) => p.id === editingId), post);
+  } else {
+    state.posts.unshift(post);
+  }
+  editingId = id;
+  setDirty();
+  renderPosts();
+  toast("文章已更新，记得点「保存到本地」");
+};
+
+/* 正文小工具 */
+function insertAtCursor(ta, text) {
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = s + text.length;
+  setDirty();
+}
+
+$("#insertP").onclick = () => insertAtCursor($("#fContent"), "\n<p>新的一段</p>");
+$("#insertH2").onclick = () => insertAtCursor($("#fContent"), "\n<h2>小标题</h2>");
+$("#insertImg").onclick = () => $("#imgUpload").click();
+$("#imgUpload").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const rel = await uploadFile(file);
+    insertAtCursor($("#fContent"), `\n<p><img src="${rel}" alt="${file.name}"></p>`);
+    toast("图片已上传：" + rel);
+  } catch (err) {
+    toast(err.message, true);
+  }
+};
+$("#fContent").addEventListener("input", () => setDirty());
+
+/* ---------------- 上传 ---------------- */
+
+async function uploadFile(file) {
+  const data = await api("/api/upload?name=" + encodeURIComponent(file.name), {
+    method: "POST",
+    body: file
+  });
+  return data.path;
+}
+
+/* ---------------- 音乐 ---------------- */
+
+function renderMusic() {
+  const m = state.site.music || {};
+  $("#mTitle").value = m.title || "";
+  $("#mArtist").value = m.artist || "";
+  $("#mSrc").value = m.src || "";
+  $("#coverPath").textContent = m.cover || "";
+  $("#coverPreview").src = "/site/" + (m.cover || "assets/music-cover.webp");
+  $("#audioPreview").src = m.src ? "/site/" + m.src : "";
+}
+
+$("#uploadCover").onclick = () => $("#coverFile").click();
+$("#coverFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const rel = await uploadFile(file);
+    state.site.music = state.site.music || {};
+    state.site.music.cover = rel;
+    renderMusic();
+    setDirty();
+    toast("封面已上传：" + rel);
+  } catch (err) { toast(err.message, true); }
+};
+
+$("#uploadAudio").onclick = () => $("#audioFile").click();
+$("#audioFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const rel = await uploadFile(file);
+    state.site.music = state.site.music || {};
+    state.site.music.src = rel;
+    renderMusic();
+    setDirty();
+    toast("音频已上传：" + rel);
+  } catch (err) { toast(err.message, true); }
+};
+
+$("#saveMusic").onclick = () => {
+  state.site.music = {
+    title: $("#mTitle").value.trim(),
+    artist: $("#mArtist").value.trim(),
+    cover: state.site.music?.cover || "assets/music-cover.webp",
+    src: $("#mSrc").value.trim()
+  };
+  renderMusic();
+  setDirty();
+  toast("音乐设置已更新，记得点「保存到本地」");
+};
+
+/* ---------------- 友情链接 ---------------- */
+
+function renderLinks() {
+  const tb = $("#linkTable tbody");
+  const links = state.site.links || [];
+  tb.innerHTML = links.map((l, i) => `
+    <tr data-i="${i}">
+      <td><input data-f="name" value="${escapeHtml(l.name || "")}"></td>
+      <td><input data-f="url" value="${escapeHtml(l.url || "")}"></td>
+      <td><input data-f="desc" value="${escapeHtml(l.desc || "")}"></td>
+      <td><button class="btn btn-mini" data-del="${i}">删除</button></td>
+    </tr>`).join("");
+  $$("#linkTable [data-del]").forEach((b) => (b.onclick = () => {
+    state.site.links.splice(+b.dataset.del, 1);
+    setDirty();
+    renderLinks();
+  }));
+  $$("#linkTable input").forEach((inp) => (inp.oninput = () => {
+    const tr = inp.closest("tr");
+    state.site.links[+tr.dataset.i][inp.dataset.f] = inp.value;
+    setDirty();
+  }));
+}
+
+$("#addLink").onclick = () => {
+  state.site.links = state.site.links || [];
+  state.site.links.push({ name: "新链接", url: "https://", desc: "" });
+  setDirty();
+  renderLinks();
+};
+
+$("#saveLinks").onclick = () => {
+  setDirty();
+  toast("链接已更新，记得点「保存到本地」");
+};
+
+/* ---------------- 站点设置 ---------------- */
+
+function renderSite() {
+  const s = state.site;
+  $("#sName").value = s.name || "";
+  $("#sTitle").value = s.title || "";
+  $("#sTagline").value = s.tagline || "";
+  $("#sDescription").value = s.description || "";
+  $("#sAnnouncement").value = s.announcement || "";
+  $("#sGithub").value = s.github || "";
+  $("#sEmail").value = s.email || "";
+  $("#sAvatar").value = s.avatar || "";
+}
+
+$("#saveSite").onclick = () => {
+  Object.assign(state.site, {
+    name: $("#sName").value.trim(),
+    title: $("#sTitle").value.trim(),
+    tagline: $("#sTagline").value.trim(),
+    description: $("#sDescription").value.trim(),
+    announcement: $("#sAnnouncement").value.trim(),
+    github: $("#sGithub").value.trim(),
+    email: $("#sEmail").value.trim(),
+    avatar: $("#sAvatar").value.trim()
+  });
+  setDirty();
+  toast("站点设置已更新，记得点「保存到本地」");
+};
+
+/* ---------------- 保存 / 发布 ---------------- */
+
+async function saveLocal() {
+  await api("/api/data", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(state)
+  });
+  markSaved();
+  toast("已保存到 js/data.js ✔");
+  renderDashboard();
+}
+
+$("#quickSave").onclick = async () => {
+  try { await saveLocal(); } catch (e) { toast(e.message, true); }
+};
+$("#saveOnly").onclick = async () => {
+  try {
+    await saveLocal();
+    toast("已保存（未发布到 GitHub）");
+  } catch (e) { toast(e.message, true); }
+};
+
+async function refreshGit() {
+  try {
+    const st = await api("/api/status");
+    $("#pubBranch").textContent = st.branch || "–";
+    $("#pubRemote").textContent = st.remote || "–";
+    $("#pubDirty").textContent = st.dirty ? "有未提交改动" : "干净";
+    $("#pubChanges").innerHTML = (st.changes || []).map((l) => `<li>${escapeHtml(l)}</li>`).join("") || '<li class="muted">没有改动</li>';
+    $("#statBranch").textContent = st.branch || "–";
+    $("#statDirty").textContent = st.dirty ? "有改动" : "干净";
+    $("#dashLog").innerHTML = (st.log || []).map((l) => `<li>${escapeHtml(l)}</li>`).join("") || '<li class="muted">暂无提交</li>';
+  } catch (e) {
+    toast("读取 git 状态失败：" + e.message, true);
+  }
+}
+
+$("#refreshGit").onclick = refreshGit;
+
+$("#doPublish").onclick = async () => {
+  const btn = $("#doPublish");
+  btn.disabled = true;
+  btn.textContent = "发布中…（首次约 10 秒）";
+  $("#pubOutput").textContent = "正在保存并推送…";
+  try {
+    if (dirty) await saveLocal();
+    const r = await api("/api/publish", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: $("#commitMsg").value })
+    });
+    $("#pubOutput").textContent = r.output + "\n\n✅ 发布成功！1～2 分钟后刷新 https://wangbuliang.github.io/";
+    toast("发布成功 🎉");
+    $("#commitMsg").value = "";
+    refreshGit();
+    renderDashboard();
+  } catch (e) {
+    $("#pubOutput").textContent = "❌ 发布失败：\n" + e.message;
+    toast("发布失败，详见输出", true);
+    refreshGit();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🚀 保存并发布到 GitHub";
+  }
+};
+
+/* ---------------- 启动 ---------------- */
+
+loadAll()
+  .then(() => {
+    const v = location.hash.slice(1);
+    if (v && viewTitles[v]) goto(v);
+  })
+  .catch((e) => toast("加载数据失败：" + e.message, true));

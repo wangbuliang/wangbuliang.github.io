@@ -459,6 +459,90 @@
       clearTimeout(timer);
       timer = setTimeout(() => bubble.classList.remove("show"), 3200);
     });
+
+    initHeroInteraction();
+  }
+
+  /* ---------- 首页 Hero 点击交互与特效 ---------- */
+  function initHeroInteraction() {
+    const hero = $("#hero");
+    if (!hero) return;
+    const figure = hero.querySelector(".hero-figure");
+    const bg = hero.querySelector(".hero-bg");
+    const fx = hero.querySelector(".hero-fx");
+    if (!figure || !bg || !fx) return;
+
+    const lines = [
+      "你好呀，欢迎来到我的小站～",
+      "点点背景，有惊喜等着你 ✨",
+      "今天也要开开心心写代码！",
+      "想认识我？点右上角 Hamlet 去关于页。",
+      "星星是为你亮的 ⭐"
+    ];
+    let lineIndex = 0;
+    const bubble = hero.querySelector(".hero-bubble");
+
+    // 在某个坐标绽放一组粒子
+    function burst(x, y, kind) {
+      const colors = kind === "heart"
+        ? ["#ff8fb1", "#ffb3c8", "#ffa8cf", "#fff1f6"]
+        : ["#ffffff", "#bfe4ff", "#d9ff5a", "#ffd9f0"];
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("span");
+        p.className = "fx-particle" + (kind === "heart" ? " heart" : "");
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = 50 + Math.random() * 90;
+        p.style.left = x + "px";
+        p.style.top = y + "px";
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        p.style.setProperty("--dy", Math.sin(angle) * dist - 40 + "px");
+        p.style.animationDelay = Math.random() * 0.08 + "s";
+        fx.appendChild(p);
+        setTimeout(() => p.remove(), 1100);
+      }
+      const ring = document.createElement("span");
+      ring.className = "fx-ring";
+      ring.style.left = x + "px";
+      ring.style.top = y + "px";
+      fx.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+    }
+
+    // 点击人物：跳动 + 爱心粒子 + 气泡
+    figure.addEventListener("click", (e) => {
+      figure.classList.remove("tapped");
+      void figure.offsetWidth;
+      figure.classList.add("tapped");
+      setTimeout(() => figure.classList.remove("tapped"), 600);
+
+      const r = figure.getBoundingClientRect();
+      const hr = hero.getBoundingClientRect();
+      burst(e.clientX - hr.left, e.clientY - hr.top, "heart");
+
+      if (bubble) {
+        bubble.textContent = lines[lineIndex % lines.length];
+        lineIndex++;
+        bubble.classList.add("show");
+        clearTimeout(bubble._timer);
+        bubble._timer = setTimeout(() => bubble.classList.remove("show"), 2600);
+      }
+    });
+
+    // 键盘操作：回车/空格等同点击人物
+    figure.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        figure.click();
+      }
+    });
+
+    // 点击背景：星光粒子 + 涟漪
+    bg.addEventListener("click", (e) => {
+      const r = hero.getBoundingClientRect();
+      burst(e.clientX - r.left, e.clientY - r.top, "star");
+    });
   }
 
   /* ---------- 启动 ---------- */

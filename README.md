@@ -77,7 +77,7 @@ E:\我的blog网站\
 │   ├── fairy-sky.webp         ★ 首页轮播背景 4：云端城堡（AI 生成）
 │   ├── moonlit-lake.webp      备用背景：清亮蓝白夜湖（AI 生成）
 │   ├── night-lake.webp        备用背景：深蓝夜色湖面（AI 生成）
-│   ├── anime-girl.webp        ★ 首页 Hero 角色：蓝发女仆少女（由用户提供的图片抠图）
+│   ├── anime-girl.webp        ★ 首页 Hero 角色：托腮蓝发女仆（AI 生成 + 抠图）
 │   ├── anime-dusk.webp        内页背景：anime 风格暮色（AI 生成）
 │   ├── dusk-cabin.webp        备用背景：写实暮色小屋（AI 生成）
 │   ├── chibi-mascot.webp      ★ 原创 chibi 吉祥物（AI 生成 + 抠图）
@@ -139,11 +139,17 @@ E:\我的blog网站\
 
 首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Hamlet 自己的：
 
-- **背景轮播**：首页背景是 4 张二次元童话风格的 AI 生成图，自动交叉淡入淡出，24 秒一轮（每张显示约 6 秒）。依次是 `fairy-lake.webp`（童话蓝湖）、`fairy-castle.webp`（樱花城堡）、`fairy-forest.webp`（魔法森林）、`fairy-sky.webp`（云端城堡），都是蓝紫粉梦幻配色，和女仆角色的白蓝色调搭配。
+- **背景轮播**：首页背景是 4 张二次元童话风格的 AI 生成图，自动交叉淡入淡出，24 秒一轮（每张显示约 6 秒）。依次是 `fairy-lake.webp`（童话蓝湖）、`fairy-castle.webp`（樱花城堡）、`fairy-forest.webp`（魔法森林）、`fairy-sky.webp`（云端城堡），都是蓝紫粉梦幻配色，和女仆角色的白蓝色调搭配。每张背景在显示期间还会缓慢放大、平移（Ken Burns 动态效果），不是静止贴图。
   - 想改顺序或换图：在 `css/style.css` 里搜索 `.hero-bg-layer.bg-`，改对应的 `background-image` 文件名即可。
   - 想改轮播速度：改 `.hero-bg-layer` 的 `animation: heroBgCycle 24s` 数值；同时把下面 `.bg-2/3/4` 的 `animation-delay`（6s / 12s / 18s）按「总时长 ÷ 4」相应调整。
   - 系统开启「减少动态效果」时会自动停止轮播，静止显示第一张。
-- 角色 `assets/anime-girl.webp` 由你提供的女仆装图片抠图而来。人物居中占据画面中下部，文字在左上——布局参考你给的站点首屏。
+- 角色 `assets/anime-girl.webp` 是参考你给的截图姿势（托腮微笑）生成的原创蓝发女仆，抠图后放在画面中下部，会轻轻上下浮动（呼吸感）。文字在左上——布局参考你给的站点首屏。
+
+**首页交互（点击有特效）**
+- **点人物**：角色会跳一下，冒出爱心粒子，下方气泡随机显示一句问候。支持键盘 Tab 聚焦后按回车/空格触发。
+- **点背景**：点击位置绽放星光粒子和一圈涟漪。
+- 特效由 `js/app.js` 的 `initHeroInteraction()` 生成，粒子颜色和数量在 `burst()` 里改；气泡文字在 `lines` 数组里改。
+- 系统开启「减少动态效果」时，浮动、背景缩放、轮播都会停止，静态显示第一张背景，交互特效仍可用。
 - 大标题 `WELCOME`、副标题 `This is only the beginning`、黄绿色 `EXPLORE` 按钮——点按钮滚动到归档内容。
 - 右上角手写体 `Hamlet` 是站名标识，右下角「序章」是章节感装饰。
 - 只有主页显示 Hero；点导航去归档、分类、关于等页面时它会自动隐藏，博客功能完全保留。
@@ -254,7 +260,7 @@ git push
 | `fairy-sky.webp`         | AI 生成  | 首页轮播背景 4 | 云端城堡，不是真实地点 |
 | `moonlit-lake.webp`      | AI 生成  | 备用背景 | 清亮蓝白夜湖，不是真实地点 |
 | `night-lake.webp`        | AI 生成  | 备用背景 | 深蓝夜色湖面，不是真实地点 |
-| `anime-girl.webp`        | 用户提供图片 + 抠图 | 首页 Hero 角色 | 蓝发女仆少女，请自行确认图片授权 |
+| `anime-girl.webp`        | AI 生成 + 抠图 | 首页 Hero 角色 | 托腮蓝发女仆，原创角色，不代表真人 |
 | `anime-dusk.webp`        | AI 生成  | 内页背景 | anime 风格暮色场景，不是真实地点 |
 | `dusk-cabin.webp`        | AI 生成  | 备用背景 | 写实暮色小屋，不是真实地点 |
 | `chibi-mascot.webp`      | AI 生成 + 抠图 | 吉祥物 | 原创角色，不代表真人 |

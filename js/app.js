@@ -268,10 +268,12 @@
 
   /* ---------- 路由 ---------- */
   function render() {
-    const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")) || "archive";
+    const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")) || "home";
     const [name, param] = hash.split("/");
     const fn = views[name] || views.archive;
     content.innerHTML = fn(param || "");
+    $("#hero").hidden = name !== "home";
+    document.body.classList.toggle("is-home", name === "home");
     document.querySelectorAll(".nav-list a").forEach((a) => {
       const target = a.getAttribute("href").replace("#/", "").split("/")[0];
       a.classList.toggle("is-active", target === name);
@@ -467,6 +469,7 @@
   renderCalendar();
   initSearch();
   initPlayer();
+  if (!location.hash) location.hash = "#/home";
   render();
 
   window.addEventListener("hashchange", render);

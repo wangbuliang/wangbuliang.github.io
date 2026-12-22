@@ -71,7 +71,9 @@ E:\我的blog网站\
 ├── js\data.js                 ★ 你主要改这个：站点信息 + 文章数据
 ├── js\app.js                  把数据渲染成页面的逻辑（暂时不用改）
 ├── assets\
-│   ├── anime-dusk.webp        ★ 当前背景：anime 风格暮色（AI 生成）
+│   ├── night-lake.webp        ★ 首页 Hero 背景：夜色湖面（AI 生成）
+│   ├── anime-girl.webp        ★ 首页 Hero 角色：原创动漫少女（AI 生成 + 抠图）
+│   ├── anime-dusk.webp        内页背景：anime 风格暮色（AI 生成）
 │   ├── dusk-cabin.webp        备用背景：写实暮色小屋（AI 生成）
 │   ├── chibi-mascot.webp      ★ 原创 chibi 吉祥物（AI 生成 + 抠图）
 │   ├── music-cover.webp       抽象音乐封面（AI 生成）
@@ -127,12 +129,22 @@ E:\我的blog网站\
 
 ---
 
-## 5.5 二次元元素说明
+## 5.5 首页全屏 Hero
+
+首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Hamlet 自己的：
+
+- 夜色湖面背景 `assets/night-lake.webp`，原创动漫少女角色 `assets/anime-girl.webp`（都是 AI 生成的装饰素材，不是真人）。
+- 大标题 `WELCOME`、副标题 `This is only the beginning`、黄绿色 `EXPLORE` 按钮——点按钮滚动到归档内容。
+- 右上角手写体 `Hamlet` 是站名标识，右下角「序章」是章节感装饰。
+- 只有主页显示 Hero；点导航去归档、分类、关于等页面时它会自动隐藏，博客功能完全保留。
+- 想改成自己的：换两张图片文件即可；想改文字，在 `index.html` 里搜索 `hero-copy`、`hero-brand`、`hero-caption`。
+
+## 5.6 二次元元素说明
 
 本站加入了克制的 ACGN 气质，全部是装饰，不影响阅读：
 
 - **背景**：`assets/anime-dusk.webp`，AI 生成的 anime 风格暮色屋顶场景，不是真实地点。
-- **吉祥物**：右下角戴耳机的 chibi 角色，点击会冒出一句问候。图片在 `assets/chibi-mascot.webp`，是原创生成角色，**不代表真人**。
+- **吉祥物**：右下角戴耳机的 chibi 角色，点击会冒出一句问候。图片在 `assets/chibi-mascot.webp`，是原创生成角色，**不代表真人**。首页已有大角色，所以吉祥物只在内页出现。
 - **飘落花瓣**：由 `js/app.js` 的 `initAnime()` 生成 12 片纯 CSS 花瓣，不拦截点击；系统开启「减少动态效果」时会自动停止。
 - **配色**：强调色仍是蓝色，信号色从琥珀换成了樱花粉（`#ffa8cf` / 亮色主题 `#d9557e`），在 `css/style.css` 顶部的 `--warm` 里改。
 
@@ -225,7 +237,9 @@ git push
 
 | 文件                       | 来源     | 用途    | 说明             |
 | ------------------------ | ------ | ----- | -------------- |
-| `anime-dusk.webp`        | AI 生成  | 当前背景 | anime 风格暮色场景，不是真实地点 |
+| `night-lake.webp`        | AI 生成  | 首页 Hero 背景 | 夜色湖面场景，不是真实地点 |
+| `anime-girl.webp`        | AI 生成 + 抠图 | 首页 Hero 角色 | 原创动漫角色，不代表真人 |
+| `anime-dusk.webp`        | AI 生成  | 内页背景 | anime 风格暮色场景，不是真实地点 |
 | `dusk-cabin.webp`        | AI 生成  | 备用背景 | 写实暮色小屋，不是真实地点 |
 | `chibi-mascot.webp`      | AI 生成 + 抠图 | 吉祥物 | 原创角色，不代表真人 |
 | `music-cover.webp`       | AI 生成  | 播放器封面 | 抽象图案，不含真实专辑或人物 |

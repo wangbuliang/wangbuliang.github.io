@@ -317,14 +317,17 @@ body.is-home .mascot { display: none; }
   z-index: -2;
   filter: saturate(1.08);
 }
-/* 四张童话背景交叉淡入淡出，24 秒一轮（每张 6 秒），并缓慢缩放平移（Ken Burns） */
+/* 四张赛博朋克童话背景：JS 控制的丝滑交叉淡化（不闪黑），24 秒一轮 */
+/* 关键：下一张淡入时，旧层保持不透明在下面兜底；淡入完成后才撤掉旧层，全程不露底色 */
 .hero-bg-layer {
   position: absolute;
   inset: 0;
   overflow: hidden;
   opacity: 0;
-  animation: heroBgCycle 24s infinite;
+  transition: opacity 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
 }
+.hero-bg-layer.is-active { opacity: 1; }
 .hero-bg-layer::before {
   content: "";
   position: absolute;
@@ -334,21 +337,10 @@ body.is-home .mascot { display: none; }
   background-repeat: no-repeat;
   animation: heroBgDrift 24s ease-in-out infinite;
 }
-.hero-bg-layer.bg-1 { animation-delay: 0s; }
-.hero-bg-layer.bg-2 { animation-delay: 6s; }
-.hero-bg-layer.bg-3 { animation-delay: 12s; }
-.hero-bg-layer.bg-4 { animation-delay: 18s; }
-.hero-bg-layer.bg-1::before { background-image: url("../assets/fairy-lake.webp"); }
-.hero-bg-layer.bg-2::before { background-image: url("../assets/fairy-castle.webp"); }
-.hero-bg-layer.bg-3::before { background-image: url("../assets/fairy-forest.webp"); }
-.hero-bg-layer.bg-4::before { background-image: url("../assets/fairy-sky.webp"); }
-@keyframes heroBgCycle {
-  0%   { opacity: 0; }
-  4%   { opacity: 1; }
-  21%  { opacity: 1; }
-  25%  { opacity: 0; }
-  100% { opacity: 0; }
-}
+.hero-bg-layer.bg-1::before { background-image: url("../assets/cyber-lake.webp"); }
+.hero-bg-layer.bg-2::before { background-image: url("../assets/cyber-castle.webp"); }
+.hero-bg-layer.bg-3::before { background-image: url("../assets/cyber-forest.webp"); }
+.hero-bg-layer.bg-4::before { background-image: url("../assets/cyber-sky.webp"); }
 @keyframes heroBgDrift {
   0%   { transform: scale(1.02) translate(0, 0); }
   50%  { transform: scale(1.12) translate(-1.5%, -1%); }
@@ -437,6 +429,17 @@ body.is-home .mascot { display: none; }
   animation: heroBreathe 5s ease-in-out infinite;
   transition: filter 0.3s ease;
 }
+/* 表情叠加层：与底图完全对齐，点击时淡入显示另一表情 */
+.hero-figure .face-alt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+.hero-figure .face-alt.show { opacity: 1; }
 .hero-figure:hover img { filter: drop-shadow(0 18px 40px rgba(255, 168, 207, 0.5)); }
 .hero-figure:focus-visible { outline: 2px solid #d9ff5a; outline-offset: 6px; border-radius: 12px; }
 /* 点击人物时的一下跳动 */
@@ -987,7 +990,7 @@ body.is-home .mascot { display: none; }
     scroll-behavior: auto !important;
   }
   /* 关闭动画时静止显示第一张背景，避免全部透明 */
-  .hero-bg-layer { animation: none !important; }
+  .hero-bg-layer { transition: none !important; }
   .hero-bg-layer.bg-1 { opacity: 1 !important; }
   .hero-bg-layer::before, .hero-figure img { animation: none !important; }
 }

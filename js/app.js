@@ -460,7 +460,51 @@
       timer = setTimeout(() => bubble.classList.remove("show"), 3200);
     });
 
+    initHeroCarousel();
     initHeroInteraction();
+  }
+
+  /* ---------- 首页背景轮播（无闪黑交叉淡化） ---------- */
+  function initHeroCarousel() {
+    const hero = $("#hero");
+    if (!hero) return;
+    const layers = [...hero.querySelectorAll(".hero-bg-layer")];
+    if (layers.length < 2) return;
+
+    // 依据 CSS 的 transition 时长，留一点余量再撤掉旧层
+    const FADE_MS = 1400;
+    const HOLD_MS = 6000;   // 每张停留 6 秒，4 张共 24 秒一轮
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let z = 1;
+    layers.forEach((layer) => { layer.style.zIndex = 0; });
+    layers[0].style.zIndex = ++z;
+    // 首帧直接不透明，避免页面刚打开时第一层淡入而短暂露底
+    layers[0].style.transition = "none";
+    layers[0].classList.add("is-active");
+    void layers[0].offsetWidth;
+    layers[0].style.transition = "";
+
+    if (reduce) return;  // 减少动态效果：静止显示第一张
+
+    let current = 0;
+    setInterval(() => {
+      const prev = layers[current];
+      current = (current + 1) % layers.length;
+      const next = layers[current];
+
+      // 下一张放到最上层，先保持透明，再淡入
+      next.style.zIndex = ++z;
+      // 强制一次重排，确保从 opacity:0 开始过渡
+      void next.offsetWidth;
+      next.classList.add("is-active");
+
+      // 淡入完成后才撤掉旧层，此时旧层已被完全遮住
+      setTimeout(() => {
+        prev.classList.remove("is-active");
+        prev.style.zIndex = 0;
+      }, FADE_MS + 120);
+    }, HOLD_MS);
   }
 
   /* ---------- 首页 Hero 点击交互与特效 ---------- */
@@ -481,6 +525,13 @@
     ];
     let lineIndex = 0;
     const bubble = hero.querySelector(".hero-bubble");
+
+    // 点击人物时轮换表情（与底图同一角色，仅表情不同）
+    const faces = ["assets/face-wink.webp", "assets/face-surprise.webp"];
+    const faceAlt = hero.querySelector(".face-alt");
+    let faceIndex = 0;
+    let faceTimer;
+    faces.forEach((src) => { const img = new Image(); img.src = src; }); // 预加载，避免首次点击闪空白
 
     // 在某个坐标绽放一组粒子
     function burst(x, y, kind) {
@@ -517,9 +568,17 @@
       figure.classList.add("tapped");
       setTimeout(() => figure.classList.remove("tapped"), 600);
 
-      const r = figure.getBoundingClientRect();
       const hr = hero.getBoundingClientRect();
       burst(e.clientX - hr.left, e.clientY - hr.top, "heart");
+
+      // 表情变化：淡入新表情，短暂停留后淡出恢复默认
+      if (faceAlt) {
+        faceAlt.src = faces[faceIndex % faces.length];
+        faceIndex++;
+        faceAlt.classList.add("show");
+        clearTimeout(faceTimer);
+        faceTimer = setTimeout(() => faceAlt.classList.remove("show"), 1700);
+      }
 
       if (bubble) {
         bubble.textContent = lines[lineIndex % lines.length];

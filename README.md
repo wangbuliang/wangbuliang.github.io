@@ -71,13 +71,15 @@ E:\我的blog网站\
 ├── js\data.js                 ★ 你主要改这个：站点信息 + 文章数据
 ├── js\app.js                  把数据渲染成页面的逻辑（暂时不用改）
 ├── assets\
-│   ├── fairy-lake.webp        ★ 首页轮播背景 1：童话蓝湖夜色（AI 生成）
-│   ├── fairy-castle.webp      ★ 首页轮播背景 2：樱花城堡（AI 生成）
-│   ├── fairy-forest.webp      ★ 首页轮播背景 3：魔法森林（AI 生成）
-│   ├── fairy-sky.webp         ★ 首页轮播背景 4：云端城堡（AI 生成）
+│   ├── cyber-lake.webp        ★ 轮播背景 1：霓虹蓝湖（AI 生成）
+│   ├── cyber-castle.webp     ★ 轮播背景 2：霓虹樱花城堡（AI 生成）
+│   ├── cyber-forest.webp      ★ 轮播背景 3：全息魔法森林（AI 生成）
+│   ├── cyber-sky.webp         ★ 轮播背景 4：云端霓虹城堡（AI 生成）
 │   ├── moonlit-lake.webp      备用背景：清亮蓝白夜湖（AI 生成）
 │   ├── night-lake.webp        备用背景：深蓝夜色湖面（AI 生成）
-│   ├── anime-girl.webp        ★ 首页 Hero 角色：托腮蓝发女仆（AI 生成 + 抠图）
+│   ├── anime-girl.webp        ★ 角色默认表情：托腮微笑（AI 生成 + 抠图）
+│   ├── face-wink.webp         ★ 角色表情 2：闭眼微笑（基于同图编辑 + 抠图）
+│   ├── face-surprise.webp     ★ 角色表情 3：睁眼惊喜（基于同图编辑 + 抠图）
 │   ├── anime-dusk.webp        内页背景：anime 风格暮色（AI 生成）
 │   ├── dusk-cabin.webp        备用背景：写实暮色小屋（AI 生成）
 │   ├── chibi-mascot.webp      ★ 原创 chibi 吉祥物（AI 生成 + 抠图）
@@ -139,14 +141,16 @@ E:\我的blog网站\
 
 首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Hamlet 自己的：
 
-- **背景轮播**：首页背景是 4 张二次元童话风格的 AI 生成图，自动交叉淡入淡出，24 秒一轮（每张显示约 6 秒）。依次是 `fairy-lake.webp`（童话蓝湖）、`fairy-castle.webp`（樱花城堡）、`fairy-forest.webp`（魔法森林）、`fairy-sky.webp`（云端城堡），都是蓝紫粉梦幻配色，和女仆角色的白蓝色调搭配。每张背景在显示期间还会缓慢放大、平移（Ken Burns 动态效果），不是静止贴图。
-  - 想改顺序或换图：在 `css/style.css` 里搜索 `.hero-bg-layer.bg-`，改对应的 `background-image` 文件名即可。
-  - 想改轮播速度：改 `.hero-bg-layer` 的 `animation: heroBgCycle 24s` 数值；同时把下面 `.bg-2/3/4` 的 `animation-delay`（6s / 12s / 18s）按「总时长 ÷ 4」相应调整。
-  - 系统开启「减少动态效果」时会自动停止轮播，静止显示第一张。
+- **背景轮播**：4 张「赛博朋克 × 二次元童话」风格的 AI 生成图，霓虹蓝紫粉配色，和蓝发女仆角色搭配。依次是 `cyber-lake.webp`（霓虹蓝湖）、`cyber-castle.webp`（霓虹樱花城堡）、`cyber-forest.webp`（全息魔法森林）、`cyber-sky.webp`（云端霓虹城堡）。每张显示 6 秒，24 秒一轮，且显示期间缓慢放大平移（Ken Burns 动态效果）。
+  - **不闪黑的原理**：由 `js/app.js` 的 `initHeroCarousel()` 控制。切换时把下一张放到最上层淡入，而旧层**保持不透明在下面兜底**，等淡入结束才撤掉旧层。所以任意时刻底下都有一张完整背景，不会露出深色底色。之前的纯 CSS 方案是「旧的先淡出、新的才淡入」，中间两层全透明就闪黑，已弃用。
+  - 想改顺序或换图：在 `css/style.css` 里搜索 `.hero-bg-layer.bg-`，改对应 `background-image` 文件名。
+  - 想改速度：`initHeroCarousel()` 里的 `HOLD_MS`（每张停留，默认 6000）和 `FADE_MS`（淡入时长，默认 1400，需与 CSS `.hero-bg-layer` 的 `transition` 一致）。
+  - 系统开启「减少动态效果」时停止轮播，静止显示第一张。
 - 角色 `assets/anime-girl.webp` 是参考你给的截图姿势（托腮微笑）生成的原创蓝发女仆，抠图后放在画面中下部，会轻轻上下浮动（呼吸感）。文字在左上——布局参考你给的站点首屏。
 
 **首页交互（点击有特效）**
-- **点人物**：角色会跳一下，冒出爱心粒子，下方气泡随机显示一句问候。支持键盘 Tab 聚焦后按回车/空格触发。
+- **点人物**：角色会跳一下、**换一个表情**（默认微笑 → 闭眼微笑 → 睁眼惊喜，循环），冒出爱心粒子，下方气泡随机显示一句问候。支持键盘 Tab 聚焦后按回车/空格触发。
+  - 三张表情图是同一角色、同一姿势，只有表情不同（后两张用图像编辑基于第一张生成，再抠图），所以切换时是「变表情」而不是「换人」。文件：`anime-girl.webp`、`face-wink.webp`、`face-surprise.webp`；轮换列表在 `initHeroInteraction()` 的 `faces` 数组，停留时长在 `setTimeout(..., 1700)`。
 - **点背景**：点击位置绽放星光粒子和一圈涟漪。
 - 特效由 `js/app.js` 的 `initHeroInteraction()` 生成，粒子颜色和数量在 `burst()` 里改；气泡文字在 `lines` 数组里改。
 - 系统开启「减少动态效果」时，浮动、背景缩放、轮播都会停止，静态显示第一张背景，交互特效仍可用。
@@ -254,13 +258,15 @@ git push
 
 | 文件                       | 来源     | 用途    | 说明             |
 | ------------------------ | ------ | ----- | -------------- |
-| `fairy-lake.webp`        | AI 生成  | 首页轮播背景 1 | 童话蓝湖夜色，不是真实地点 |
-| `fairy-castle.webp`      | AI 生成  | 首页轮播背景 2 | 樱花城堡，不是真实地点 |
-| `fairy-forest.webp`      | AI 生成  | 首页轮播背景 3 | 魔法森林，不是真实地点 |
-| `fairy-sky.webp`         | AI 生成  | 首页轮播背景 4 | 云端城堡，不是真实地点 |
+| `cyber-lake.webp`        | AI 生成  | 首页轮播背景 1 | 霓虹蓝湖，不是真实地点 |
+| `cyber-castle.webp`      | AI 生成  | 首页轮播背景 2 | 霓虹樱花城堡，不是真实地点 |
+| `cyber-forest.webp`      | AI 生成  | 首页轮播背景 3 | 全息魔法森林，不是真实地点 |
+| `cyber-sky.webp`         | AI 生成  | 首页轮播背景 4 | 云端霓虹城堡，不是真实地点 |
 | `moonlit-lake.webp`      | AI 生成  | 备用背景 | 清亮蓝白夜湖，不是真实地点 |
 | `night-lake.webp`        | AI 生成  | 备用背景 | 深蓝夜色湖面，不是真实地点 |
-| `anime-girl.webp`        | AI 生成 + 抠图 | 首页 Hero 角色 | 托腮蓝发女仆，原创角色，不代表真人 |
+| `anime-girl.webp`        | AI 生成 + 抠图 | 角色默认表情 | 托腮蓝发女仆，原创角色，不代表真人 |
+| `face-wink.webp`         | 图像编辑 + 抠图 | 角色表情 2 | 同一角色闭眼微笑 |
+| `face-surprise.webp`     | 图像编辑 + 抠图 | 角色表情 3 | 同一角色睁眼惊喜 |
 | `anime-dusk.webp`        | AI 生成  | 内页背景 | anime 风格暮色场景，不是真实地点 |
 | `dusk-cabin.webp`        | AI 生成  | 备用背景 | 写实暮色小屋，不是真实地点 |
 | `chibi-mascot.webp`      | AI 生成 + 抠图 | 吉祥物 | 原创角色，不代表真人 |

@@ -58,13 +58,15 @@ const SITE = {
         "title": "彼女は旅に出る",
         "artist": "鎖那",
         "cover": "assets/music-cover.webp",
-        "src": "assets/彼女は旅に出る_鎖那.mp3"
+        "src": "assets/彼女は旅に出る_鎖那.mp3",
+        "lyrics": "[00:00.00] ♪ 彼女は旅に出る ♪\n[00:12.00] 这里是同步歌词示例\n[00:24.00] 点「歌词 → 编辑歌词」可粘贴 LRC\n[00:36.00] 也可在管理后台为每首歌保存歌词\n[00:48.00] 点击任意一行可跳转到对应时间\n[01:00.00] 拖动进度条、切换倍速都没问题\n[01:15.00] ♪ 享受音乐吧 ♪"
       },
       {
         "title": "暮色环境音",
         "artist": "示例音轨 · 可替换",
         "cover": "assets/music-cover.webp",
-        "src": "assets/ambient-demo.wav"
+        "src": "assets/ambient-demo.wav",
+        "lyrics": "[00:00.00] ♪ 暮色环境音 ♪\n[00:05.00] 示例音轨 · 可替换\n[00:10.00] 在管理后台上传你的音乐与歌词\n[00:15.00] ♪ 20 秒后自动切到下一首 ♪"
       }
     ]
   }

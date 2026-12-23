@@ -461,21 +461,107 @@
     const audio = $("#audio");
     const btn = $("#playBtn");
     const cover = $("#musicCover");
-    const progress = $("#playerProgress");
+    const seek = $("#playerSeek");
     const cur = $("#playerCurrent");
     const dur = $("#playerDuration");
     const listEl = $("#trackList");
+    const speedBtn = $("#speedBtn");
+    const lyricsToggle = $("#lyricsToggle");
+    const lyricsBox = $("#lyricsBox");
+    const lyricsScroll = $("#lyricsScroll");
+    const lyricsEditor = $("#lyricsEditor");
+    const lyricsInput = $("#lyricsInput");
+    const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
     /* 歌单：music.tracks 数组；兼容旧的单曲格式 */
     const music = SITE.music || {};
     const tracks = (Array.isArray(music.tracks) ? music.tracks : (music.src ? [music] : []))
       .filter((t) => t && t.src);
     let idx = 0;
+    let lyricsLines = [];
+    let activeLine = -1;
+    let rateIdx = 2;
+    let userScrollUntil = 0;
+    let seeking = false;
 
     const fmt = (s) => {
       if (!isFinite(s)) return "0:00";
       return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
     };
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+      del(k) { try { localStorage.removeItem(k); } catch (_) {} }
+    };
+    const lyricsKey = (t) => "hamlet-lyrics-" + (t.src || "");
+
+    /* 解析 LRC：[mm:ss.xx]歌词，支持一行多时间戳 */
+    function parseLRC(text) {
+      const lines = [];
+      (text || "").split(/\r?\n/).forEach((raw) => {
+        const tags = [...raw.matchAll(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+        if (!tags.length) return;
+        const content = raw.replace(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g, "").trim();
+        if (!content) return;
+        tags.forEach((m) => {
+          const frac = m[3] ? Number(m[3]) / Math.pow(10, m[3].length) : 0;
+          lines.push({ t: Number(m[1]) * 60 + Number(m[2]) + frac, text: content });
+        });
+      });
+      return lines.sort((a, b) => a.t - b.t);
+    }
+
+    function paintSeek() {
+      const ratio = audio.duration ? Math.min(1, audio.currentTime / audio.duration) : 0;
+      seek.value = String(Math.round(ratio * 1000));
+      seek.style.setProperty("--progress", (ratio * 100).toFixed(1) + "%");
+    }
+
+    function paintSpeed() {
+      const rate = SPEEDS[rateIdx];
+      audio.playbackRate = rate;
+      speedBtn.textContent = (rate === 1 ? "1" : String(rate)) + "×";
+      speedBtn.title = "当前播放速度 " + rate + "×，点击切换";
+    }
+
+    function renderLyrics() {
+      const t = tracks[idx];
+      let text = t ? store.get(lyricsKey(t)) : null;
+      if (text === null) text = t && t.lyrics ? t.lyrics : "";
+      lyricsLines = parseLRC(text);
+      activeLine = -1;
+      lyricsInput.value = text;
+      if (!lyricsLines.length) {
+        lyricsScroll.innerHTML = '<div class="lyrics-empty">暂无歌词，点「编辑歌词」粘贴 LRC 格式歌词</div>';
+        return;
+      }
+      lyricsScroll.innerHTML = lyricsLines.map((l, i) =>
+        `<div class="lyric-line" data-i="${i}" data-t="${l.t}">${esc(l.text)}</div>`).join("");
+      lyricsScroll.querySelectorAll(".lyric-line").forEach((el) =>
+        el.addEventListener("click", () => {
+          audio.currentTime = Number(el.dataset.t);
+          paintSeek();
+          updateLyrics(true);
+        }));
+    }
+
+    function updateLyrics(force) {
+      if (!lyricsLines.length) return;
+      const now = audio.currentTime;
+      let found = -1;
+      for (let i = 0; i < lyricsLines.length; i++) {
+        if (lyricsLines[i].t <= now + 0.15) found = i;
+        else break;
+      }
+      if (found === activeLine && !force) return;
+      activeLine = found;
+      const els = lyricsScroll.querySelectorAll(".lyric-line");
+      els.forEach((el, i) => el.classList.toggle("active", i === found));
+      if (found >= 0 && Date.now() > userScrollUntil) {
+        const el = els[found];
+        if (el) lyricsScroll.scrollTop = el.offsetTop - lyricsScroll.clientHeight / 2 + el.offsetHeight / 2;
+      }
+    }
 
     function paint() {
       const playing = !audio.paused;
@@ -510,8 +596,12 @@
       cover.src = t.cover || "assets/music-cover.webp";
       $("#musicTitle").textContent = t.title || "未命名";
       $("#musicArtist").textContent = t.artist || "";
-      progress.style.width = "0%";
+      dur.textContent = "0:00";
       cur.textContent = "0:00";
+      seeking = false;
+      paintSeek();
+      paintSpeed();
+      renderLyrics();
       markCurrent();
       if (autoplay) {
         audio.play().then(paint).catch(() => toast("音频加载失败，请检查音乐文件路径"));
@@ -532,11 +622,70 @@
     $("#prevBtn").addEventListener("click", () => load(idx - 1, !audio.paused));
     $("#nextBtn").addEventListener("click", () => load(idx + 1, !audio.paused));
 
+    /* 拖动进度条调整播放位置 */
+    seek.addEventListener("input", () => {
+      if (!isFinite(audio.duration) || audio.duration <= 0) return;
+      seeking = true;
+      const t = (Number(seek.value) / 1000) * audio.duration;
+      audio.currentTime = t;
+      cur.textContent = fmt(t);
+      seek.style.setProperty("--progress", (Number(seek.value) / 10).toFixed(1) + "%");
+      updateLyrics(true);
+    });
+    seek.addEventListener("change", () => { seeking = false; });
+    seek.addEventListener("pointerup", () => { seeking = false; });
+
+    /* 倍速切换 */
+    const savedRate = Number(store.get("hamlet-speed"));
+    const savedIdx = SPEEDS.indexOf(savedRate);
+    if (savedIdx >= 0) rateIdx = savedIdx;
+    speedBtn.addEventListener("click", () => {
+      rateIdx = (rateIdx + 1) % SPEEDS.length;
+      paintSpeed();
+      store.set("hamlet-speed", String(SPEEDS[rateIdx]));
+      toast("播放速度：" + SPEEDS[rateIdx] + "×");
+    });
+
+    /* 歌词面板与本机编辑 */
+    lyricsToggle.addEventListener("click", () => {
+      const opening = lyricsBox.hidden;
+      lyricsBox.hidden = !opening;
+      lyricsToggle.setAttribute("aria-expanded", String(opening));
+      if (opening) { renderLyrics(); updateLyrics(true); }
+    });
+    lyricsScroll.addEventListener("scroll", () => { userScrollUntil = Date.now() + 4000; });
+    $("#lyricsEditBtn").addEventListener("click", () => {
+      lyricsEditor.hidden = !lyricsEditor.hidden;
+      if (!lyricsEditor.hidden) lyricsInput.focus();
+    });
+    $("#lyricsSave").addEventListener("click", () => {
+      const t = tracks[idx];
+      if (!t) return;
+      store.set(lyricsKey(t), lyricsInput.value.trim());
+      renderLyrics();
+      updateLyrics(true);
+      lyricsEditor.hidden = true;
+      toast("歌词已保存到本机浏览器");
+    });
+    $("#lyricsReset").addEventListener("click", () => {
+      const t = tracks[idx];
+      if (!t) return;
+      store.del(lyricsKey(t));
+      lyricsInput.value = t.lyrics || "";
+      renderLyrics();
+      updateLyrics(true);
+      lyricsEditor.hidden = true;
+      toast("已恢复默认歌词");
+    });
+    $("#lyricsCancel").addEventListener("click", () => { lyricsEditor.hidden = true; });
+
     audio.addEventListener("timeupdate", () => {
       cur.textContent = fmt(audio.currentTime);
-      progress.style.width = audio.duration ? `${(audio.currentTime / audio.duration) * 100}%` : "0%";
+      if (!seeking) paintSeek();
+      updateLyrics(false);
     });
-    audio.addEventListener("loadedmetadata", () => { dur.textContent = fmt(audio.duration); });
+    audio.addEventListener("seeked", () => { seeking = false; });
+    audio.addEventListener("loadedmetadata", () => { dur.textContent = fmt(audio.duration); paintSeek(); });
     audio.addEventListener("ended", () => { if (tracks.length > 1) load(idx + 1, true); else paint(); });
     audio.addEventListener("error", () => toast("音频未加载，可到「管理后台 · 音乐」里检查文件"));
 

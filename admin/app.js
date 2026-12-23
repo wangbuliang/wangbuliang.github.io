@@ -379,13 +379,14 @@ function renderTracks() {
       <td><b>${escapeHtml(t.title || "未命名")}</b></td>
       <td>${escapeHtml(t.artist || "")}</td>
       <td class="muted small">${escapeHtml(t.src || "")}</td>
+      <td>${t.lyrics ? "✓" : "—"}</td>
       <td>
         <button class="btn btn-mini" data-up="${i}" title="上移">↑</button>
         <button class="btn btn-mini" data-down="${i}" title="下移">↓</button>
         <button class="btn btn-mini" data-edit="${i}">编辑</button>
         <button class="btn btn-mini" data-del="${i}">删除</button>
       </td>
-    </tr>`).join("") || '<tr><td colspan="5" class="muted">还没有曲目，点右上「添加一首」</td></tr>';
+    </tr>`).join("") || '<tr><td colspan="6" class="muted">还没有曲目，点右上「添加一首」</td></tr>';
 
   $$("#trackTable [data-up]").forEach((b) => (b.onclick = () => {
     const i = +b.dataset.up, list = getTracks();
@@ -422,6 +423,7 @@ function showTrackEditor(i) {
   $("#mTitle").value = t.title || "";
   $("#mArtist").value = t.artist || "";
   $("#mSrc").value = t.src || "";
+  $("#mLyrics").value = t.lyrics || "";
   $("#coverPath").textContent = t.cover || "";
   $("#coverPreview").src = t.cover ? "/site/" + t.cover : "/site/assets/music-cover.webp";
   $("#audioPreview").src = t.src ? "/site/" + t.src : "";
@@ -439,7 +441,8 @@ $("#saveTrack").onclick = () => {
     title: $("#mTitle").value.trim() || "未命名",
     artist: $("#mArtist").value.trim(),
     cover: $("#coverPath").textContent || "assets/music-cover.webp",
-    src
+    src,
+    lyrics: $("#mLyrics").value.trim()
   };
   const tracks = getTracks();
   if (editingTrack >= 0 && editingTrack < tracks.length) tracks[editingTrack] = t;

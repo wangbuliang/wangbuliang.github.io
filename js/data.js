@@ -160,13 +160,6 @@ const SITE = {
       "url": "https://musopen.org/",
       "desc": "公共领域古典音乐录音与乐谱，免费下载用于学习和创作。",
       "tag": "公版古典"
-    },
-    {
-      "category": "图书",
-      "name": "【联调测试】临时资源",
-      "url": "https://example.com/",
-      "desc": "验证后台新增并同步",
-      "tag": "测试"
     }
   ],
   "music": {

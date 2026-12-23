@@ -242,7 +242,7 @@
     <section class="view" id="view-comments">
       <h2>评论管理</h2>
       <div class="card">
-        <p class="muted small">评论对所有访客公开可见（挂在 GitHub Discussions 上）。在这里你可以直接<b>回复</b>和<b>删除</b>任意文章的评论——用你自己的 GitHub 账号（wangbuliang）登录 giscus 后即可操作；置顶/锁定等高级操作去 GitHub Discussions。</p>
+        <p class="muted small">评论对所有访客公开可见，由服务端同步保存到 GitHub Discussions。在这里可以查看并<b>删除</b>任意文章的评论；置顶/锁定等高级操作去 GitHub Discussions。</p>
         <label>选择文章查看它的评论
           <select id="commentPost"></select>
         </label>
@@ -254,7 +254,7 @@
         <div id="adminGiscus"></div>
         <div class="muted small" id="giscusHint"></div>
         <div class="btn-row" id="adminGiscusRetryRow" style="margin-top:10px">
-          <button class="btn btn-mini" id="adminGiscusRetry" type="button">评论区加载不出来？重新加载</button>
+          <button class="btn btn-mini" id="adminGiscusRetry" type="button">刷新评论</button>
         </div>
       </div>
     </section>

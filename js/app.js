@@ -67,7 +67,6 @@
       document.documentElement.dataset.theme = next;
       localStorage.setItem("hamlet-theme", next);
       toast(next === "dark" ? "已切换到暮色主题" : "已切换到晨光主题");
-      syncGiscusTheme();
     });
 
     $("#githubBtn").href = SITE.github;
@@ -233,13 +232,18 @@
         </article>
         <section class="card comments" aria-labelledby="commentsTitle">
           <h2 id="commentsTitle">评论</h2>
-          <p class="comments-note">评论对所有访客公开可见。使用 GitHub 账号登录后即可留言，评论保存在本仓库的 Discussions 里。</p>
-          <div id="giscusContainer"></div>
+          <p class="comments-note">评论对所有访客公开可见，由本站服务端同步保存到本仓库的 GitHub Discussions 里。</p>
+          <div id="commentsList" class="comments-list"></div>
+          <form id="commentForm" class="comment-form">
+            <div class="comment-form-row">
+              <input id="commentAuthor" type="text" maxlength="24" placeholder="你的昵称" autocomplete="nickname" required>
+              <button type="submit" id="commentSubmit">发表评论</button>
+            </div>
+            <textarea id="commentText" rows="3" maxlength="1500" placeholder="写下你的想法…" required></textarea>
+            <p class="comment-status" id="commentStatus"></p>
+          </form>
           <div class="comments-fallback" id="giscusFallback">
-            <span>评论没显示？</span>
-            <button type="button" id="giscusRetry">重新加载</button>
-            <span>·</span>
-            <a href="https://github.com/wangbuliang/wangbuliang.github.io/discussions" target="_blank" rel="noopener">去 GitHub Discussions 留言 ↗</a>
+            <a href="https://github.com/wangbuliang/wangbuliang.github.io/discussions" target="_blank" rel="noopener">在 GitHub Discussions 查看 ↗</a>
           </div>
         </section>`;
     },
@@ -309,82 +313,91 @@
     $("#navList").classList.remove("open");
     $("#navToggle").setAttribute("aria-expanded", "false");
     window.scrollTo({ top: 0, behavior: "instant" });
-    if (name === "post") mountGiscus(param || "");
+    if (name === "post") mountComments(param || "");
   }
 
-  /* ---------- Giscus 评论 ---------- */
-  let giscusPostId = "";
-  let giscusAttempt = 0;
-  let giscusTimer = 0;
+  /* ---------- 评论（服务端代理 GitHub Discussions，不依赖 giscus.app） ---------- */
+  const COMMENTS_API = "https://hamlet-blog-admin.app.workbuddy.host";
+  const COMMENTS_SHARE = "3TFT6JP7OQ";
+  let currentPostId = "";
 
-  function giscusTheme() {
-    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
-  }
+  const commentsUrl = (path) =>
+    COMMENTS_API + path + (path.includes("?") ? "&" : "?") + "sharecode=" + COMMENTS_SHARE;
 
-  /* 切换站点明暗主题时，同步通知评论区 iframe */
-  function syncGiscusTheme() {
-    const frame = document.querySelector("iframe.giscus-frame");
-    if (frame && frame.contentWindow) {
-      frame.contentWindow.postMessage(
-        { giscus: { setConfig: { theme: giscusTheme() } } },
-        "https://giscus.app"
-      );
-    }
-  }
-
-  /* 每篇文章用 specific + term 映射到独立的一条 Discussion；
-   * 因为本站是 #/post/xxx 的哈希路由，pathname 恒为 "/"，不能直接用 pathname 映射。 */
-  function mountGiscus(postId, retry) {
-    const box = $("#giscusContainer");
+  function renderCommentsList(list) {
+    const box = $("#commentsList");
     if (!box) return;
-    clearTimeout(giscusTimer);
-    giscusPostId = postId;
-    giscusAttempt = retry ? giscusAttempt + 1 : 0;
-    box.innerHTML = ""; // 切换文章时清掉旧 iframe，避免重复挂载
-    const cfg = typeof GISCUS !== "undefined" ? GISCUS : null;
-    if (!cfg || !cfg.repoId || !cfg.categoryId) {
-      // 未配置时：本地预览给出引导，线上静默，不让访客看到技术提示
-      const local = location.protocol === "file:" ||
-        location.hostname === "127.0.0.1" || location.hostname === "localhost";
-      if (local) {
-        box.innerHTML = '<p class="comments-hint">评论区待启用：按 README 6.5 节把 <code>repoId</code> 和 <code>categoryId</code> 填进 <code>js/data.js</code>，刷新后这里会自动变成评论区。</p>';
-      }
+    if (!list.length) {
+      box.innerHTML = '<p class="comments-empty">还没有评论，来抢沙发吧～</p>';
       return;
     }
-    const script = document.createElement("script");
-    /* 重试时加时间戳绕开浏览器缓存的失败连接，并改为立即加载 */
-    script.src = "https://giscus.app/client.js" + (giscusAttempt ? "?retry=" + Date.now() : "");
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    const attrs = {
-      "data-repo": cfg.repo,
-      "data-repo-id": cfg.repoId,
-      "data-category": cfg.category,
-      "data-category-id": cfg.categoryId,
-      "data-mapping": "specific",
-      "data-term": postId,
-      "data-strict": "0",
-      "data-reactions-enabled": "1",
-      "data-emit-metadata": "0",
-      "data-input-position": "bottom",
-      "data-theme": giscusTheme(),
-      "data-lang": cfg.lang
-    };
-    if (!giscusAttempt) attrs["data-loading"] = "lazy";
-    Object.keys(attrs).forEach((k) => script.setAttribute(k, attrs[k]));
-    script.onerror = () => {
-      box.innerHTML = '<p class="comments-hint">评论组件暂时连不上 giscus.app，可点下方「重新加载」或前往 GitHub Discussions 留言。</p>';
-      const fb = $("#giscusFallback");
-      if (fb) fb.hidden = false;
-    };
-    box.appendChild(script);
-    /* 超时仍未生成 iframe 时提示可重试（不覆盖已加载的 iframe） */
-    giscusTimer = setTimeout(() => {
-      if (!box.querySelector("iframe.giscus-frame")) {
-        script.onerror();
-      }
-    }, 9000);
+    box.innerHTML = list.map((c) => {
+      const initial = esc((c.author || "?").trim().slice(0, 1).toUpperCase());
+      const date = c.createdAt
+        ? new Date(c.createdAt).toLocaleString("zh-CN", { hour12: false })
+        : "";
+      return `<div class="comment-item">
+        <div class="comment-avatar">${initial}</div>
+        <div class="comment-body">
+          <div class="comment-meta"><strong>${esc(c.author)}</strong><span>${esc(date)}</span></div>
+          <div class="comment-text">${esc(c.text)}</div>
+        </div>
+      </div>`;
+    }).join("");
   }
+
+  async function loadComments(postId) {
+    const box = $("#commentsList");
+    if (!box) return;
+    box.innerHTML = '<p class="comments-hint">评论加载中…</p>';
+    try {
+      const r = await fetch(
+        commentsUrl("/api/comments?post=" + encodeURIComponent(postId)),
+        { cache: "no-store" }
+      );
+      const d = await r.json();
+      if (!r.ok || d.ok === false) throw new Error(d.error || "加载失败");
+      renderCommentsList(d.comments || []);
+      const link = $("#giscusFallback a");
+      if (link && d.discussionUrl) link.href = d.discussionUrl;
+    } catch (e) {
+      box.innerHTML = '<p class="comments-hint">评论暂时加载失败：' + esc(e.message) +
+        ' <button type="button" id="commentsRetry">重试</button></p>';
+    }
+  }
+
+  function mountComments(postId) {
+    currentPostId = postId;
+    loadComments(postId);
+  }
+
+  document.addEventListener("submit", async (e) => {
+    if (!e.target.matches("#commentForm")) return;
+    e.preventDefault();
+    const author = $("#commentAuthor").value.trim();
+    const text = $("#commentText").value.trim();
+    const status = $("#commentStatus");
+    const btn = $("#commentSubmit");
+    if (!author || !text) { status.textContent = "请填写昵称和评论内容"; return; }
+    btn.disabled = true;
+    status.textContent = "发表中…";
+    try {
+      const r = await fetch(commentsUrl("/api/comments"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ post: currentPostId, author, body: text })
+      });
+      const d = await r.json();
+      if (!r.ok || d.ok === false) throw new Error(d.error || "发表失败");
+      $("#commentText").value = "";
+      status.textContent = "评论已发布 ✔";
+      loadComments(currentPostId);
+    } catch (err) {
+      status.textContent = "发表失败：" + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   /* ---------- 右栏：统计 / 动态 / 日历 ---------- */
   function daysBetween(a, b) {
@@ -1195,8 +1208,8 @@
 
   window.addEventListener("hashchange", render);
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#giscusRetry")) {
-      if (giscusPostId) mountGiscus(giscusPostId, true);
+    if (e.target.closest("#commentsRetry")) {
+      if (currentPostId) loadComments(currentPostId);
     }
   });
   $("#prevMonth").addEventListener("click", () => {

@@ -200,3 +200,8 @@ code { background: #eef0fb; padding: 1px 7px; border-radius: 6px; font-size: 13p
   .main { padding: 16px; }
   .two { grid-template-columns: 1fr; }
 }
+
+.admin-comment-list { display: flex; flex-direction: column; gap: 10px; }
+.admin-comment { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fafaff; }
+.admin-comment p { margin: 8px 0 10px; white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+#giscusHint a { color: var(--accent); }

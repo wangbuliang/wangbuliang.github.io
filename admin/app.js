@@ -97,7 +97,15 @@ $$("[data-goto]").forEach((b) => (b.onclick = () => goto(b.dataset.goto)));
 
 /* ---------------- 评论管理（Giscus 挂载） ---------------- */
 
+/* ---------------- 评论管理（服务端代理 GitHub Discussions） ---------------- */
+const COMMENTS_API = "https://hamlet-blog-admin.app.workbuddy.host";
+const COMMENTS_SHARE = "3TFT6JP7OQ";
+const commentsApiUrl = (p) => COMMENTS_API + p + (p.includes("?") ? "&" : "?") + "sharecode=" + COMMENTS_SHARE;
+const commentAuthHeaders = () =>
+  typeof getToken === "function" ? { "X-Admin-Token": getToken() } : {};
+
 let commentsInited = false;
+let adminCommentTerm = "";
 
 function renderComments() {
   const sel = $("#commentPost");
@@ -110,46 +118,51 @@ function renderComments() {
   if (prev && posts.some((p) => p.id === prev)) sel.value = prev;
   if (!commentsInited) {
     commentsInited = true;
-    sel.onchange = () => mountAdminGiscus(sel.value);
-    $("#adminGiscusRetry").onclick = () => mountAdminGiscus(adminGiscusTerm, true);
-    $("#giscusHint").innerHTML =
-      "登录提示：评论区右上角「Login with GitHub」用 <code>wangbuliang</code> 账号登录后，自己的评论会有删除按钮，别人的评论也可以作为仓库管理员删除。";
+    sel.onchange = () => mountAdminComments(sel.value);
+    $("#adminGiscusRetry").onclick = () => mountAdminComments(sel.value);
   }
-  mountAdminGiscus(sel.value || (posts[0] && posts[0].id));
+  mountAdminComments(sel.value || (posts[0] && posts[0].id));
 }
 
-let adminGiscusTerm = "";
-let adminGiscusAttempt = 0;
-
-function mountAdminGiscus(term, retry = false) {
+async function mountAdminComments(term) {
   const box = $("#adminGiscus");
   if (!box || !term) return;
-  adminGiscusTerm = term;
-  adminGiscusAttempt = retry ? adminGiscusAttempt + 1 : 0;
-  const g = state.giscus || {};
-  box.innerHTML = "";
-  if (!g.repoId || !g.categoryId) {
-    box.innerHTML = '<p class="muted">Giscus 还没配置好（缺少 repoId / categoryId），无法加载评论。</p>';
-    return;
+  adminCommentTerm = term;
+  box.innerHTML = '<p class="muted">评论加载中…</p>';
+  try {
+    const r = await fetch(commentsApiUrl("/api/comments?post=" + encodeURIComponent(term)), { cache: "no-store" });
+    const d = await r.json();
+    if (!r.ok || d.ok === false) throw new Error(d.error || "加载失败");
+    const list = d.comments || [];
+    $("#giscusHint").innerHTML = d.discussionUrl
+      ? `共 ${list.length} 条评论 · <a href="${escAttr(d.discussionUrl)}" target="_blank" rel="noopener">查看对应 Discussion ↗</a>`
+      : "暂无对应 Discussion";
+    if (!list.length) { box.innerHTML = '<p class="muted">这篇文章还没有评论。</p>'; return; }
+    box.innerHTML = '<div class="admin-comment-list">' + list.map((c) =>
+      `<div class="admin-comment">
+        <div><strong>${escAttr(c.author)}</strong> <span class="muted small">${escAttr(c.createdAt ? new Date(c.createdAt).toLocaleString("zh-CN", { hour12: false }) : "")}</span></div>
+        <p>${escAttr(c.text)}</p>
+        <button type="button" class="btn btn-mini btn-danger" data-del="${escAttr(c.id)}">删除</button>
+      </div>`).join("") + '</div>';
+    box.querySelectorAll("[data-del]").forEach((btn) => {
+      btn.onclick = async () => {
+        if (!await confirmAsk("确定删除这条评论吗？删除后不可恢复。")) return;
+        try {
+          const rr = await fetch(commentsApiUrl("/api/comments/delete"), {
+            method: "POST",
+            headers: Object.assign({ "Content-Type": "application/json" }, commentAuthHeaders()),
+            body: JSON.stringify({ id: btn.dataset.del })
+          });
+          const dd = await rr.json();
+          if (!rr.ok || dd.ok === false) throw new Error(dd.error || "删除失败");
+          toast("评论已删除");
+          mountAdminComments(adminCommentTerm);
+        } catch (e) { toast(e.message, true); }
+      };
+    });
+  } catch (e) {
+    box.innerHTML = '<p class="muted">评论加载失败：' + escAttr(e.message) + '</p>';
   }
-  const s = document.createElement("script");
-  s.src = "https://giscus.app/client.js" + (adminGiscusAttempt ? "?retry=" + Date.now() : "");
-  s.async = true;
-  s.crossOrigin = "anonymous";
-  s.onerror = () => { box.innerHTML = '<p class="muted">giscus.app 暂时连不上，可点下方「重新加载」或去 GitHub Discussions 管理。</p>'; };
-  s.setAttribute("data-repo", g.repo || "wangbuliang/wangbuliang.github.io");
-  s.setAttribute("data-repo-id", g.repoId);
-  s.setAttribute("data-category", g.category || "Announcements");
-  s.setAttribute("data-category-id", g.categoryId);
-  s.setAttribute("data-mapping", "specific");
-  s.setAttribute("data-term", term);
-  s.setAttribute("data-strict", "0");
-  s.setAttribute("data-reactions-enabled", "1");
-  s.setAttribute("data-emit-metadata", "0");
-  s.setAttribute("data-input-position", "top");
-  s.setAttribute("data-theme", "light");
-  s.setAttribute("data-lang", g.lang || "zh-CN");
-  box.appendChild(s);
 }
 
 function escAttr(v) {

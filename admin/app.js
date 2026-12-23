@@ -9,6 +9,140 @@ let dirty = false;
 let editingId = null;          // null = 新文章
 let confirmCb = null;
 
+/* ---------------- Markdown 双向转换 ----------------
+   编辑器里用 Markdown 写作；保存时自动转 HTML 存进博客；
+   打开文章时把已存的 HTML 转回 Markdown 显示。 */
+
+function mdEscape(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function mdInline(text) {
+  const stash = [];
+  const keep = (html) => { stash.push(html); return "\u0001" + (stash.length - 1) + "\u0001"; };
+  // 先保护行内代码
+  text = String(text).replace(/`([^`\n]+)`/g, (m, c) => keep("<code>" + mdEscape(c) + "</code>"));
+  text = mdEscape(text);
+  // 图片 / 链接
+  text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a, u) => keep('<img src="' + mdEscape(u) + '" alt="' + mdEscape(a) + '">'));
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, a, u) => keep('<a href="' + mdEscape(u) + '" target="_blank" rel="noopener">' + a + "</a>"));
+  text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  return text.replace(/\u0001(\d+)\u0001/g, (m, i) => stash[+i]);
+}
+
+function markdownToHtml(md) {
+  const lines = String(md || "").replace(/\r\n?/g, "\n").split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    // 代码块
+    if (/^```/.test(line.trim())) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i].trim())) { buf.push(lines[i]); i++; }
+      i++;
+      out.push("<pre><code>" + mdEscape(buf.join("\n")) + "</code></pre>");
+      continue;
+    }
+    // 标题
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { const lv = h[1].length; out.push("<h" + lv + ">" + mdInline(h[2]) + "</h" + lv + ">"); i++; continue; }
+    // 分割线
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { out.push("<hr>"); i++; continue; }
+    // 引用
+    if (/^\s*>/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) { buf.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+      out.push("<blockquote>" + markdownToHtml(buf.join("\n")) + "</blockquote>");
+      continue;
+    }
+    // 列表
+    if (/^\s*([-*+]|\d+\.)\s+/.test(line)) {
+      const ordered = /^\s*\d+\.\s+/.test(line);
+      const tag = ordered ? "ol" : "ul";
+      const re = ordered ? /^\s*\d+\.\s+/ : /^\s*[-*+]\s+/;
+      const items = [];
+      while (i < lines.length && re.test(lines[i])) {
+        items.push("<li>" + mdInline(lines[i].replace(re, "")) + "</li>");
+        i++;
+      }
+      out.push("<" + tag + ">" + items.join("") + "</" + tag + ">");
+      continue;
+    }
+    // 普通段落（软换行转 <br>）
+    const buf = [line];
+    i++;
+    while (i < lines.length && lines[i].trim() &&
+           !/^(#{1,4}\s|```|\s*>|\s*([-*+]|\d+\.)\s)/.test(lines[i])) {
+      buf.push(lines[i]); i++;
+    }
+    out.push("<p>" + buf.map(mdInline).join("<br>") + "</p>");
+  }
+  return out.join("\n");
+}
+
+function htmlToMarkdown(html) {
+  const doc = new DOMParser().parseFromString("<div id='mdroot'>" + String(html || "") + "</div>", "text/html");
+  const root = doc.getElementById("mdroot");
+  const inline = (node) => {
+    let s = "";
+    node.childNodes.forEach((ch) => {
+      if (ch.nodeType === 3) { s += ch.textContent; return; }
+      if (ch.nodeType !== 1) return;
+      const t = ch.tagName.toLowerCase();
+      const inner = inline(ch);
+      if (t === "strong" || t === "b") s += "**" + inner + "**";
+      else if (t === "em" || t === "i") s += "*" + inner + "*";
+      else if (t === "code") s += "`" + ch.textContent + "`";
+      else if (t === "a") s += "[" + inner + "](" + (ch.getAttribute("href") || "") + ")";
+      else if (t === "img") s += "![" + (ch.getAttribute("alt") || "") + "](" + (ch.getAttribute("src") || "") + ")";
+      else if (t === "br") s += "  \n";
+      else s += inner;
+    });
+    return s;
+  };
+  const blocks = [];
+  let lastList = null;
+  const pushBlock = (text) => { blocks.push(text); lastList = null; };
+  const pushItem = (prefix, marker, text) => {
+    const cur = prefix + marker;
+    if (lastList && lastList.prefix === prefix && lastList.marker === marker) {
+      lastList.block.text += "\n" + cur + text;
+    } else {
+      const block = { text: cur + text };
+      blocks.push(block);
+      lastList = { prefix, marker, block };
+    }
+  };
+  const convert = (container, prefix) => {
+    container.childNodes.forEach((node) => {
+      if (node.nodeType === 3) {
+        if (node.textContent.trim()) pushBlock(prefix + node.textContent.trim());
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const t = node.tagName.toLowerCase();
+      if (/^h[1-4]$/.test(t)) pushBlock(prefix + "#".repeat(+t[1]) + " " + inline(node).trim());
+      else if (t === "p") pushBlock(prefix + inline(node).trim());
+      else if (t === "blockquote") convert(node, prefix + "> ");
+      else if (t === "ul" || t === "ol") {
+        node.querySelectorAll(":scope > li").forEach((li, idx) => {
+          pushItem(prefix, t === "ol" ? "1. " : "- ", inline(li).trim());
+        });
+      } else if (t === "pre") {
+        pushBlock(prefix + "```\n" + node.textContent.replace(/\n$/, "") + "\n```");
+      } else if (t === "hr") pushBlock(prefix + "---");
+      else if (t === "div" || t === "section" || t === "article") convert(node, prefix);
+      else pushBlock(prefix + inline(node).trim());
+    });
+  };
+  convert(root, "");
+  return blocks.map((b) => (typeof b === "string" ? b : b.text)).join("\n\n");
+}
+
 /* ---------------- 基础 ---------------- */
 
 function toast(msg, isErr = false) {
@@ -243,7 +377,7 @@ function editPost(index) {
   $("#fCover").value = p.cover || "";
   renderPostCoverPreview(p.cover || "");
   $("#fDemo").checked = !!p.demo;
-  $("#fContent").value = p.content || "";
+  $("#fContent").value = htmlToMarkdown(p.content || "");
   const v = p.video || {};
   $("#fVideoType").value = v.type || "";
   $("#fVideoSrc").value = v.src || "";
@@ -290,7 +424,7 @@ $("#newPostBtn").onclick = () => {
   $("#fCover").value = "";
   renderPostCoverPreview("");
   $("#fDemo").checked = false;
-  $("#fContent").value = "<p></p>";
+  $("#fContent").value = "";
   $("#fVideoType").value = "";
   $("#fVideoSrc").value = "";
   $("#fVideoTitle").value = "";
@@ -319,7 +453,7 @@ $("#savePost").onclick = () => {
     title,
     excerpt: $("#fExcerpt").value.trim(),
     cover: $("#fCover").value.trim(),
-    content: $("#fContent").value
+    content: markdownToHtml($("#fContent").value)
   };
   if ($("#fDemo").checked) post.demo = true;
   if (videoType && $("#fVideoSrc").value.trim()) {
@@ -353,8 +487,19 @@ function insertAtCursor(ta, text) {
   setDirty();
 }
 
-$("#insertP").onclick = () => insertAtCursor($("#fContent"), "\n<p>新的一段</p>");
-$("#insertH2").onclick = () => insertAtCursor($("#fContent"), "\n<h2>小标题</h2>");
+function wrapSelection(ta, before, after) {
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e) || "加粗文字";
+  ta.value = ta.value.slice(0, s) + before + sel + after + ta.value.slice(e);
+  ta.focus();
+  ta.selectionStart = s + before.length;
+  ta.selectionEnd = s + before.length + sel.length;
+  setDirty();
+}
+
+$("#insertP").onclick = () => insertAtCursor($("#fContent"), "\n\n");
+$("#insertH2").onclick = () => insertAtCursor($("#fContent"), "\n\n## 小标题\n\n");
+$("#insertBold").onclick = () => wrapSelection($("#fContent"), "**", "**");
 $("#insertImg").onclick = () => $("#imgUpload").click();
 $("#imgUpload").onchange = async (e) => {
   const file = e.target.files[0];
@@ -362,7 +507,7 @@ $("#imgUpload").onchange = async (e) => {
   if (!file) return;
   try {
     const rel = await uploadFile(file);
-    insertAtCursor($("#fContent"), `\n<p><img src="${rel}" alt="${file.name}"></p>`);
+    insertAtCursor($("#fContent"), `\n\n![${file.name.replace(/\.[a-z0-9]+$/i, "")}](${rel})\n\n`);
     toast("图片已上传：" + rel);
   } catch (err) {
     toast(err.message, true);

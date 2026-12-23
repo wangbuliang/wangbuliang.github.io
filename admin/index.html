@@ -111,14 +111,18 @@
             <img id="postCoverPreview" class="cover hidden" alt="封面预览">
           </label>
           <label class="check"><input type="checkbox" id="fDemo"> 示例文章（页面上会显示「示例」标记）</label>
-          <label>正文（支持 HTML：&lt;p&gt; 段落、&lt;img&gt; 图片、&lt;h2&gt; 小标题）
+          <label>正文（用 Markdown 写作：空行分段、## 小标题、**加粗**、- 列表、&gt; 引用、![图片](地址)）
             <div class="toolbar">
               <button type="button" class="btn btn-mini" id="insertP">插入段落</button>
               <button type="button" class="btn btn-mini" id="insertH2">插入小标题</button>
+            <div class="toolbar">
+              <button type="button" class="btn btn-mini" id="insertP">插入段落</button>
+              <button type="button" class="btn btn-mini" id="insertH2">插入小标题</button>
+              <button type="button" class="btn btn-mini" id="insertBold">加粗</button>
               <button type="button" class="btn btn-mini" id="insertImg">上传并插图片</button>
               <input type="file" id="imgUpload" accept="image/*" class="hidden">
             </div>
-            <textarea id="fContent" rows="16" placeholder="<p>正文写在这里。</p>"></textarea>
+            <textarea id="fContent" rows="16" placeholder="直接写正文即可，不用写 HTML 标签。例如：&#10;&#10;## 小标题&#10;&#10;第一段文字，**重点**会自动加粗。&#10;&#10;- 列表项一&#10;- 列表项二"></textarea>
           </label>
           <details class="adv">
             <summary>可选：插入视频</summary>

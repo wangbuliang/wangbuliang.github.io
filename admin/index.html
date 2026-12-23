@@ -177,10 +177,15 @@
               <input type="file" id="audioFile" accept="audio/*" class="hidden">
             </label>
             <audio id="audioPreview" controls class="audio"></audio>
-            <label>同步歌词（LRC 格式，可留空）
-              <textarea id="mLyrics" rows="5" placeholder="[00:00.00]第一行歌词&#10;[00:08.50]第二行歌词"></textarea>
-            </label>
-            <div class="muted small">建议 mp3 格式、10MB 以内；GitHub 单文件上限 100MB。歌词支持 [mm:ss.xx] 时间标签。</div>
+            <div class="lyric-edit">
+              <div class="row-between lyric-edit-head">
+                <label class="lyric-title" for="mLyrics">同步歌词设置（LRC 格式，可留空）</label>
+                <button class="btn btn-mini" id="lyricsStampBtn" type="button" title="按上方试听播放器的当前时间插入时间标签">＋ 插入当前时间</button>
+              </div>
+              <textarea id="mLyrics" rows="7" spellcheck="false" placeholder="[00:00.00]第一行歌词&#10;[00:08.50]第二行歌词"></textarea>
+              <div class="lyric-preview" id="mLyricsPreview"></div>
+            </div>
+            <div class="muted small">建议 mp3 格式、10MB 以内；GitHub 单文件上限 100MB。歌词支持 [mm:ss.xx] 时间标签，一行可写多个时间标签。保存后访客端会随播放自动高亮并滚动到对应歌词，访客端不可修改歌词。</div>
             <div class="btn-row">
               <button class="btn btn-primary" id="saveTrack">💾 保存这首</button>
               <button class="btn" id="cancelTrack">取消</button>

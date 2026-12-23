@@ -469,8 +469,7 @@
     const lyricsToggle = $("#lyricsToggle");
     const lyricsBox = $("#lyricsBox");
     const lyricsScroll = $("#lyricsScroll");
-    const lyricsEditor = $("#lyricsEditor");
-    const lyricsInput = $("#lyricsInput");
+    const lyricsLocate = $("#lyricsLocate");
     const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
     /* 歌单：music.tracks 数组；兼容旧的单曲格式 */
@@ -479,10 +478,15 @@
       .filter((t) => t && t.src);
     let idx = 0;
     let lyricsLines = [];
+    let lyricEls = [];
+    let lineCenters = [];
     let activeLine = -1;
     let rateIdx = 2;
     let userScrollUntil = 0;
     let seeking = false;
+    let rafId = 0;
+    let programmaticTop = -1;
+    let programmaticUntil = 0;
 
     const fmt = (s) => {
       if (!isFinite(s)) return "0:00";
@@ -493,7 +497,6 @@
       set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
       del(k) { try { localStorage.removeItem(k); } catch (_) {} }
     };
-    const lyricsKey = (t) => "hamlet-lyrics-" + (t.src || "");
 
     /* 解析 LRC：[mm:ss.xx]歌词，支持一行多时间戳 */
     function parseLRC(text) {
@@ -524,43 +527,83 @@
       speedBtn.title = "当前播放速度 " + rate + "×，点击切换";
     }
 
+    /* 歌词只由管理后台写入 js/data.js；访客端仅展示与跳转 */
     function renderLyrics() {
       const t = tracks[idx];
-      let text = t ? store.get(lyricsKey(t)) : null;
-      if (text === null) text = t && t.lyrics ? t.lyrics : "";
+      const text = t && t.lyrics ? t.lyrics : "";
       lyricsLines = parseLRC(text);
       activeLine = -1;
-      lyricsInput.value = text;
+      lyricEls = [];
+      lineCenters = [];
+      userScrollUntil = 0;
+      lyricsLocate.hidden = true;
       if (!lyricsLines.length) {
-        lyricsScroll.innerHTML = '<div class="lyrics-empty">暂无歌词，点「编辑歌词」粘贴 LRC 格式歌词</div>';
+        lyricsScroll.innerHTML = '<div class="lyrics-empty">暂无歌词，可到「管理后台 · 音乐」里为这首歌添加 LRC 歌词</div>';
         return;
       }
       lyricsScroll.innerHTML = lyricsLines.map((l, i) =>
         `<div class="lyric-line" data-i="${i}" data-t="${l.t}">${esc(l.text)}</div>`).join("");
-      lyricsScroll.querySelectorAll(".lyric-line").forEach((el) =>
-        el.addEventListener("click", () => {
-          audio.currentTime = Number(el.dataset.t);
-          paintSeek();
-          updateLyrics(true);
-        }));
+      lyricEls = Array.from(lyricsScroll.querySelectorAll(".lyric-line"));
+      lyricEls.forEach((el) => el.addEventListener("click", () => {
+        const t = Number(el.dataset.t);
+        audio.currentTime = t;
+        seeking = false;
+        cur.textContent = fmt(t);
+        paintSeek();
+        userScrollUntil = 0;
+        lyricsLocate.hidden = true;
+        measureLyrics();
+        syncLyrics(t, true);
+      }));
+      measureLyrics();
+      syncLyrics(audio.currentTime, true);
     }
 
-    function updateLyrics(force) {
+    /* 缓存每行居中时的 scrollTop，避免逐帧读取布局 */
+    function measureLyrics() {
+      lineCenters = lyricEls.map((el) =>
+        Math.max(0, el.offsetTop - (lyricsScroll.clientHeight - el.offsetHeight) / 2));
+    }
+
+    function applyScroll(top) {
+      const max = Math.max(0, lyricsScroll.scrollHeight - lyricsScroll.clientHeight);
+      const clamped = Math.min(max, Math.max(0, top));
+      programmaticTop = clamped;
+      programmaticUntil = Date.now() + 140;
+      lyricsScroll.scrollTop = clamped;
+    }
+
+    /* 网易云式同步：当前行高亮，并在两句之间平滑滚动到视觉中心 */
+    function syncLyrics(now, immediate) {
       if (!lyricsLines.length) return;
-      const now = audio.currentTime;
       let found = -1;
       for (let i = 0; i < lyricsLines.length; i++) {
-        if (lyricsLines[i].t <= now + 0.15) found = i;
+        if (lyricsLines[i].t <= now + 0.06) found = i;
         else break;
       }
-      if (found === activeLine && !force) return;
-      activeLine = found;
-      const els = lyricsScroll.querySelectorAll(".lyric-line");
-      els.forEach((el, i) => el.classList.toggle("active", i === found));
-      if (found >= 0 && Date.now() > userScrollUntil) {
-        const el = els[found];
-        if (el) lyricsScroll.scrollTop = el.offsetTop - lyricsScroll.clientHeight / 2 + el.offsetHeight / 2;
+      if (found !== activeLine || immediate) {
+        activeLine = found;
+        lyricEls.forEach((el, i) => {
+          el.classList.toggle("active", i === found);
+          el.classList.toggle("near", Math.abs(i - found) === 1);
+        });
       }
+      if (Date.now() < userScrollUntil) return;
+
+      const curIdx = Math.max(0, found);
+      const start = lineCenters[curIdx] || 0;
+      let target = start;
+      const nextIdx = curIdx + 1;
+      if (!immediate && nextIdx < lyricsLines.length) {
+        const t0 = lyricsLines[curIdx].t;
+        const t1 = lyricsLines[nextIdx].t;
+        if (t1 > t0) {
+          const p = Math.min(1, Math.max(0, (now - t0) / (t1 - t0)));
+          const eased = p * p * (3 - 2 * p);
+          target = start + ((lineCenters[nextIdx] || start) - start) * eased;
+        }
+      }
+      applyScroll(target);
     }
 
     function paint() {
@@ -622,7 +665,7 @@
     $("#prevBtn").addEventListener("click", () => load(idx - 1, !audio.paused));
     $("#nextBtn").addEventListener("click", () => load(idx + 1, !audio.paused));
 
-    /* 拖动进度条调整播放位置 */
+    /* 拖动进度条调整播放位置，歌词立即同步跳转 */
     seek.addEventListener("input", () => {
       if (!isFinite(audio.duration) || audio.duration <= 0) return;
       seeking = true;
@@ -630,10 +673,16 @@
       audio.currentTime = t;
       cur.textContent = fmt(t);
       seek.style.setProperty("--progress", (Number(seek.value) / 10).toFixed(1) + "%");
-      updateLyrics(true);
+      userScrollUntil = 0;
+      lyricsLocate.hidden = true;
+      syncLyrics(t, true);
     });
-    seek.addEventListener("change", () => { seeking = false; });
-    seek.addEventListener("pointerup", () => { seeking = false; });
+    const endSeek = () => {
+      seeking = false;
+      if (lyricsLines.length) syncLyrics(audio.currentTime, true);
+    };
+    seek.addEventListener("change", endSeek);
+    seek.addEventListener("pointerup", endSeek);
 
     /* 倍速切换 */
     const savedRate = Number(store.get("hamlet-speed"));
@@ -646,46 +695,63 @@
       toast("播放速度：" + SPEEDS[rateIdx] + "×");
     });
 
-    /* 歌词面板与本机编辑 */
+    /* 歌词面板：自动跟随播放；用户手动滚动时暂让位，可一键回到当前句 */
     lyricsToggle.addEventListener("click", () => {
       const opening = lyricsBox.hidden;
       lyricsBox.hidden = !opening;
       lyricsToggle.setAttribute("aria-expanded", String(opening));
-      if (opening) { renderLyrics(); updateLyrics(true); }
+      if (opening) {
+        measureLyrics();
+        syncLyrics(audio.currentTime, true);
+      }
     });
-    lyricsScroll.addEventListener("scroll", () => { userScrollUntil = Date.now() + 4000; });
-    $("#lyricsEditBtn").addEventListener("click", () => {
-      lyricsEditor.hidden = !lyricsEditor.hidden;
-      if (!lyricsEditor.hidden) lyricsInput.focus();
+    lyricsScroll.addEventListener("scroll", () => {
+      const now = Date.now();
+      if (now < programmaticUntil && Math.abs(lyricsScroll.scrollTop - programmaticTop) < 2) return;
+      userScrollUntil = now + 3500;
+      lyricsLocate.hidden = false;
     });
-    $("#lyricsSave").addEventListener("click", () => {
-      const t = tracks[idx];
-      if (!t) return;
-      store.set(lyricsKey(t), lyricsInput.value.trim());
-      renderLyrics();
-      updateLyrics(true);
-      lyricsEditor.hidden = true;
-      toast("歌词已保存到本机浏览器");
+    lyricsLocate.addEventListener("click", () => {
+      userScrollUntil = 0;
+      lyricsLocate.hidden = true;
+      measureLyrics();
+      syncLyrics(audio.currentTime, true);
     });
-    $("#lyricsReset").addEventListener("click", () => {
-      const t = tracks[idx];
-      if (!t) return;
-      store.del(lyricsKey(t));
-      lyricsInput.value = t.lyrics || "";
-      renderLyrics();
-      updateLyrics(true);
-      lyricsEditor.hidden = true;
-      toast("已恢复默认歌词");
+    window.addEventListener("resize", () => {
+      if (!lyricsBox.hidden) {
+        measureLyrics();
+        syncLyrics(audio.currentTime, true);
+      }
     });
-    $("#lyricsCancel").addEventListener("click", () => { lyricsEditor.hidden = true; });
 
+    /* 播放中逐帧刷新进度与歌词滚动，让高亮与滚动严格跟随播放时间 */
+    function tick() {
+      rafId = 0;
+      if (!audio.paused && !seeking) {
+        cur.textContent = fmt(audio.currentTime);
+        paintSeek();
+        syncLyrics(audio.currentTime, false);
+      }
+      if (!audio.paused) rafId = requestAnimationFrame(tick);
+    }
+    function startTick() { if (!rafId) rafId = requestAnimationFrame(tick); }
+    function stopTick() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    }
+
+    audio.addEventListener("play", () => { paint(); startTick(); });
+    audio.addEventListener("pause", () => { paint(); stopTick(); });
     audio.addEventListener("timeupdate", () => {
       cur.textContent = fmt(audio.currentTime);
       if (!seeking) paintSeek();
-      updateLyrics(false);
+      syncLyrics(audio.currentTime, false);
     });
-    audio.addEventListener("seeked", () => { seeking = false; });
-    audio.addEventListener("loadedmetadata", () => { dur.textContent = fmt(audio.duration); paintSeek(); });
+    audio.addEventListener("seeked", () => { seeking = false; syncLyrics(audio.currentTime, true); });
+    audio.addEventListener("loadedmetadata", () => {
+      dur.textContent = fmt(audio.duration);
+      paintSeek();
+      syncLyrics(audio.currentTime, true);
+    });
     audio.addEventListener("ended", () => { if (tracks.length > 1) load(idx + 1, true); else paint(); });
     audio.addEventListener("error", () => toast("音频未加载，可到「管理后台 · 音乐」里检查文件"));
 

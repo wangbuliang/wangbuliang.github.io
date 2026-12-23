@@ -370,6 +370,64 @@ function getTracks() {
   return list;
 }
 
+/* 与前台一致的 LRC 解析，仅用于后台预览与统计 */
+function parseLRCAdmin(text) {
+  const lines = [];
+  (text || "").split(/\r?\n/).forEach((raw) => {
+    const tags = [...raw.matchAll(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+    if (!tags.length) return;
+    const content = raw.replace(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g, "").trim();
+    if (!content) return;
+    tags.forEach((m) => {
+      const frac = m[3] ? Number(m[3]) / Math.pow(10, m[3].length) : 0;
+      lines.push({ t: Number(m[1]) * 60 + Number(m[2]) + frac, text: content });
+    });
+  });
+  return lines.sort((a, b) => a.t - b.t);
+}
+
+function fmtLrcTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  const cs = Math.round((sec - Math.floor(sec)) * 100);
+  return `[${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}]`;
+}
+
+function updateLyricsPreview() {
+  const box = $("#mLyricsPreview");
+  const lines = parseLRCAdmin($("#mLyrics").value);
+  if (!lines.length) {
+    box.innerHTML = $("#mLyrics").value.trim()
+      ? '<span class="lp-warn">尚未识别到有效时间标签，请使用 [mm:ss.xx] 格式</span>'
+      : '<span>暂无歌词 · 可直接编辑，或边试听边点「插入当前时间」逐句打轴</span>';
+    return;
+  }
+  box.innerHTML = `<div class="small" style="margin-bottom:4px">已识别 ${lines.length} 句歌词（保存后按时间顺序同步）</div>` +
+    lines.slice(0, 12).map((l) =>
+      `<div class="lp-line"><span class="lp-time">${fmtLrcTime(l.t)}</span><span>${escapeHtml(l.text)}</span></div>`).join("") +
+    (lines.length > 12 ? '<div class="small">… 其余 ' + (lines.length - 12) + ' 句</div>' : "");
+}
+
+$("#mLyrics").addEventListener("input", updateLyricsPreview);
+
+$("#lyricsStampBtn").onclick = () => {
+  const audio = $("#audioPreview");
+  const sec = isFinite(audio.currentTime) ? audio.currentTime : 0;
+  const stamp = fmtLrcTime(sec);
+  const ta = $("#mLyrics");
+  const start = ta.selectionStart ?? ta.value.length;
+  const end = ta.selectionEnd ?? start;
+  const before = ta.value.slice(0, start);
+  const after = ta.value.slice(end);
+  const prefix = before && !before.endsWith("\n") ? "\n" : "";
+  const insert = prefix + stamp + "歌词内容";
+  ta.value = before + insert + after;
+  ta.focus();
+  ta.setSelectionRange(before.length + prefix.length + stamp.length, before.length + insert.length);
+  updateLyricsPreview();
+  toast("已插入 " + stamp + "，输入该句歌词后继续试听打轴");
+};
+
 function renderTracks() {
   const tracks = getTracks();
   const tb = $("#trackTable tbody");
@@ -379,7 +437,7 @@ function renderTracks() {
       <td><b>${escapeHtml(t.title || "未命名")}</b></td>
       <td>${escapeHtml(t.artist || "")}</td>
       <td class="muted small">${escapeHtml(t.src || "")}</td>
-      <td>${t.lyrics ? "✓" : "—"}</td>
+      <td>${(() => { const n = parseLRCAdmin(t.lyrics).length; return n ? `<span class="badge badge-ok">${n} 句</span>` : '<span class="muted">—</span>'; })()}</td>
       <td>
         <button class="btn btn-mini" data-up="${i}" title="上移">↑</button>
         <button class="btn btn-mini" data-down="${i}" title="下移">↓</button>
@@ -424,6 +482,7 @@ function showTrackEditor(i) {
   $("#mArtist").value = t.artist || "";
   $("#mSrc").value = t.src || "";
   $("#mLyrics").value = t.lyrics || "";
+  updateLyricsPreview();
   $("#coverPath").textContent = t.cover || "";
   $("#coverPreview").src = t.cover ? "/site/" + t.cover : "/site/assets/music-cover.webp";
   $("#audioPreview").src = t.src ? "/site/" + t.src : "";

@@ -147,19 +147,10 @@
         </div>
         <div class="lyrics-box" id="lyricsBox" hidden>
           <div class="lyrics-head">
-            <span>同步歌词 · 点击某行跳转</span>
-            <button class="lyrics-mini" id="lyricsEditBtn">编辑歌词</button>
+            <span>同步歌词 · 点击某行跳转 · 在管理后台设置</span>
+            <button class="lyrics-mini" id="lyricsLocate" hidden>回到当前</button>
           </div>
           <div class="lyrics-scroll" id="lyricsScroll"></div>
-          <div class="lyrics-editor" id="lyricsEditor" hidden>
-            <textarea id="lyricsInput" rows="6" spellcheck="false"
-              placeholder="[00:00.00]第一行歌词&#10;[00:08.50]第二行歌词"></textarea>
-            <div class="lyrics-actions">
-              <button class="lyrics-mini primary" id="lyricsSave">保存</button>
-              <button class="lyrics-mini" id="lyricsReset">恢复默认</button>
-              <button class="lyrics-mini" id="lyricsCancel">取消</button>
-            </div>
-          </div>
         </div>
         <ul class="track-list" id="trackList"></ul>
         <audio id="audio" preload="metadata"></audio>

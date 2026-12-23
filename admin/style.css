@@ -144,6 +144,26 @@ code { background: #eef0fb; padding: 1px 7px; border-radius: 6px; font-size: 13p
 .cover { width: 180px; height: 180px; object-fit: cover; border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 10px; background: #eee; }
 .music-main { flex: 1; min-width: 260px; }
 .audio { width: 100%; margin: 10px 0; }
+.lyric-edit {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  background: #fafaff;
+}
+.lyric-edit-head { margin-bottom: 4px; }
+.lyric-title { margin: 0 !important; color: var(--ink) !important; font-size: 13.5px; font-weight: 600; }
+#mLyrics { font-size: 13px; }
+.lyric-preview {
+  margin-top: 8px;
+  max-height: 110px;
+  overflow: auto;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.lyric-preview .lp-line { display: flex; gap: 10px; padding: 2px 0; border-bottom: 1px dashed var(--line); }
+.lyric-preview .lp-time { color: var(--accent); font-family: Consolas, monospace; flex: none; }
+.lyric-preview .lp-warn { color: var(--warn); }
 
 /* 发布 */
 .kv { display: flex; gap: 26px; flex-wrap: wrap; margin-bottom: 10px; }

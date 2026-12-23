@@ -235,11 +235,11 @@
           <p class="comments-note">评论对所有访客公开可见，由本站服务端同步保存到本仓库的 GitHub Discussions 里。</p>
           <div id="commentsList" class="comments-list"></div>
           <form id="commentForm" class="comment-form">
-            <div class="comment-form-row">
-              <input id="commentAuthor" type="text" maxlength="24" placeholder="你的昵称" autocomplete="nickname" required>
+            <input id="commentAuthor" type="text" maxlength="24" placeholder="你的昵称" autocomplete="nickname" required>
+            <textarea id="commentText" rows="3" maxlength="1500" placeholder="写下你的想法…" required></textarea>
+            <div class="comment-form-actions">
               <button type="submit" id="commentSubmit">发表评论</button>
             </div>
-            <textarea id="commentText" rows="3" maxlength="1500" placeholder="写下你的想法…" required></textarea>
             <p class="comment-status" id="commentStatus"></p>
           </form>
           <div class="comments-fallback" id="giscusFallback">

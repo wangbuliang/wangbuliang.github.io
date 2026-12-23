@@ -55,7 +55,7 @@
     function openChat() {
       panel.hidden = false;
       if (!msgs.childElementCount) {
-        addBubble("bot", "呀，你点到我啦～我是党纪委书记雪月酱，我必须为你服务");
+        addBubble("bot", "呀，你点到我啦～我是党纪委书记梨兮酱，我必须为你服务");
       }
       setTimeout(function () { input.focus(); }, 60);
     }

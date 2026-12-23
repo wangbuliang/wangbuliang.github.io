@@ -8,7 +8,7 @@ const SITE = {
   "name": "Hamlet",
   "title": "Hamlet's Blog",
   "tagline": "一名正在学习网站开发的初学者",
-  "description": "【同步测试】手机端改的简介",
+  "description": "记录学习、生活与项目的小站",
   "greeting": "",
   "heroSubtitle": "欢迎来到我的小站",
   "heroLead": "这里用最基础的网页技术搭建，记录学习、生活与项目。",

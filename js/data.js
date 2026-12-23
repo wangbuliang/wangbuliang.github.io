@@ -162,7 +162,7 @@ const SITE = {
       "tag": "公版古典"
     },
     {
-      "category": "图书",
+      "category": "音乐",
       "name": "free MUSIC",
       "url": "https://music.txqq.pro/",
       "desc": "",

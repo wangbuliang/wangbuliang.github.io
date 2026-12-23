@@ -11,7 +11,7 @@ const SITE = {
   "description": "太阳都坠落了，为什么不逃跑呢？",
   "greeting": "",
   "heroSubtitle": "终将...",
-  "heroLead": "此中没有争议",
+  "heroLead": "",
   "avatar": "assets/avatar-character.webp",
   "announcement": "亿万颗太阳流淌在破碎的镜子上",
   "github": "https://github.com/wangbuliang",

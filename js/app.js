@@ -699,10 +699,11 @@
       ctx.globalCompositeOperation = "lighter";
 
       meteorTimer -= dt;
-      if (meteorTimer <= 0) {
+      const minMeteors = mobile ? 3 : 5;
+      if (meteorTimer <= 0 || meteors.length < minMeteors) {
         spawnMeteor();
-        if (Math.random() > 0.55) spawnMeteor(); // 偶尔双流星
-        meteorTimer = 0.5 + Math.random() * 1.1;
+        if (meteors.length < minMeteors && Math.random() > 0.5) spawnMeteor();
+        meteorTimer = 0.18 + Math.random() * 0.35;
       }
       fireworkTimer -= dt;
       if (fireworkTimer <= 0) {

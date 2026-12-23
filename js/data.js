@@ -174,6 +174,20 @@ const SITE = {
       "url": "https://www.gequbao.com",
       "desc": "",
       "tag": ""
+    },
+    {
+      "category": "其他",
+      "name": "学习",
+      "url": "https://leetcode.cn/",
+      "desc": "",
+      "tag": ""
+    },
+    {
+      "category": "图书",
+      "name": "deepseek",
+      "url": "https://www.deepseek.com/",
+      "desc": "",
+      "tag": ""
     }
   ],
   "music": {

@@ -227,6 +227,17 @@ const GISCUS = {
 
 const POSTS = [
   {
+    "id": "my",
+    "date": "2026-12-23",
+    "category": "",
+    "tags": [],
+    "title": "测试",
+    "excerpt": "",
+    "cover": "",
+    "content": "<p>测试</p>",
+    "demo": true
+  },
+  {
     "id": "hello-blog",
     "date": "2026-12-23",
     "category": "生活",

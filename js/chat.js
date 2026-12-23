@@ -179,6 +179,15 @@
         bot.classList.remove("pending");
         if (err && err.name === "AbortError") {
           bot.textContent = "想太久了，再问我一次吧～";
+        } else if (location.hostname === "wangbuliang.github.io" && !err.code) {
+          bot.textContent = "这个镜像地址暂未开通 AI 对话，去正式版找我聊吧～ ";
+          var link = document.createElement("a");
+          link.href = "https://hamlet-mascot.app.workbuddy.host/?sharecode=3OVZNS4NQO";
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "点这里打开正式版";
+          link.style.textDecoration = "underline";
+          bot.appendChild(link);
         } else {
           bot.textContent = errorMessage(err);
         }

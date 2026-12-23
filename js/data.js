@@ -7,13 +7,13 @@
 const SITE = {
   "name": "Hamlet",
   "title": "Hamlet's Blog",
-  "tagline": "一名正在学习网站开发的初学者",
-  "description": "记录学习、生活与项目的小站",
+  "tagline": "悲剧式的复仇者",
+  "description": "太阳都坠落了，为什么不逃跑呢？",
   "greeting": "",
-  "heroSubtitle": "欢迎来到我的小站",
-  "heroLead": "这里用最基础的网页技术搭建，记录学习、生活与项目。",
+  "heroSubtitle": "终将...",
+  "heroLead": "此中没有争议",
   "avatar": "assets/avatar-character.webp",
-  "announcement": "欢迎来到 Hamlet 的小站。这里会慢慢记录网站开发的学习过程，也会写些生活随笔。",
+  "announcement": "亿万颗太阳流淌在破碎的镜子上",
   "github": "https://github.com/wangbuliang",
   "email": "hello@example.com",
   "social": [

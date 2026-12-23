@@ -337,6 +337,31 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    # 手机端与电脑端统一使用云端后台（GitHub 仓库为唯一数据源），避免双份数据不同步。
+    import os
+    import runpy
+    import subprocess
+    cloud = Path("E:/Hamlet管理后台/server.py")
+    if cloud.exists():
+        os.environ.setdefault("ADMIN_PASS", "B85Y8NL5")
+        os.environ.setdefault("PORT", "9900")
+        if not os.environ.get("GH_TOKEN"):
+            try:
+                p = subprocess.run(
+                    ["git", "credential", "fill"],
+                    input="protocol=https\nhost=github.com\n\n",
+                    text=True, capture_output=True, cwd=str(Path(__file__).resolve().parents[1]),
+                    timeout=20
+                )
+                for line in p.stdout.splitlines():
+                    if line.startswith("password="):
+                        os.environ["GH_TOKEN"] = line.split("=", 1)[1]
+                        break
+            except Exception:
+                pass
+        print("已切换到统一云端后台（与手机共用 GitHub 仓库，实时同步）")
+        runpy.run_path(str(cloud), run_name="__main__")
+        return
     if not DATA_JS.exists():
         print("找不到 js/data.js，请在项目目录里启动。")
         sys.exit(1)

@@ -218,23 +218,38 @@
 
     <!-- 站点设置 -->
     <section class="view" id="view-site">
-      <h2>站点设置</h2>
+      <h2>个人资料与站点设置</h2>
       <div class="card form">
+        <div class="avatar-editor">
+          <img id="sAvatarPreview" class="avatar-preview" src="" alt="头像预览">
+          <div class="avatar-controls">
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="sAvatarUpload">📷 上传新头像</button>
+              <button class="btn" type="button" id="sAvatarReset">恢复默认</button>
+            </div>
+            <input type="file" id="sAvatarFile" accept="image/*" hidden>
+            <label>头像路径<input id="sAvatar" placeholder="assets/avatar-character.webp"></label>
+            <div class="muted small">支持 JPG / PNG / WebP；上传后自动写入仓库 assets/ 并替换首页头像。</div>
+          </div>
+        </div>
         <div class="two">
-          <label>站名<input id="sName"></label>
+          <label>你的名字（首页名片与页脚）<input id="sName"></label>
           <label>浏览器标题<input id="sTitle"></label>
         </div>
-        <label>一句话简介（Hero 副标题）<input id="sTagline"></label>
-        <label>站点描述<input id="sDescription"></label>
+        <label>身份标签（首页头像下方那行小字）<input id="sTagline"></label>
+        <label>个人简介（首页「你好，我是…」下方）<textarea id="sDescription" rows="2"></textarea></label>
+        <label>首页开场标题（留空则自动用「你好，我是 + 名字」）<input id="sGreeting" placeholder="你好，我是 Hamlet"></label>
+        <label>首页欢迎副标题<input id="sHeroSubtitle" placeholder="欢迎来到我的小站"></label>
+        <label>首页简介补充文字<input id="sHeroLead" placeholder="这里用最基础的网页技术搭建，记录学习、生活与项目。"></label>
         <label>公告栏文字<input id="sAnnouncement"></label>
         <div class="two">
           <label>GitHub 主页<input id="sGithub"></label>
           <label>邮箱<input id="sEmail"></label>
         </div>
-        <label>头像路径<input id="sAvatar" placeholder="assets/avatar-character.webp"></label>
         <div class="btn-row">
-          <button class="btn btn-primary" id="saveSite">💾 保存站点设置</button>
+          <button class="btn btn-primary" id="saveSite">💾 保存个人资料</button>
         </div>
+        <div class="muted small">改完点右上角「保存数据」写入仓库；手机和电脑共用同一个后台，保存后两边都会同步。</div>
       </div>
     </section>
 

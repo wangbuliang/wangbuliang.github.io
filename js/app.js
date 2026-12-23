@@ -35,12 +35,23 @@
 
   /* ---------- 外壳初始化 ---------- */
   function initShell() {
+    const initial = (SITE.name || "H").trim().slice(0, 1).toUpperCase();
     $("#avatar").src = SITE.avatar;
+    $("#avatar").alt = (SITE.name || "站主") + " 的头像";
     $("#profileName").textContent = SITE.name;
     $("#profileTagline").textContent = SITE.tagline;
     $("#announcementText").textContent = SITE.announcement;
     $("#year").textContent = new Date().getFullYear();
     document.title = SITE.title;
+    const setText = (sel, val) => { const el = $(sel); if (el) el.textContent = val; };
+    setText("#brandName", SITE.title || SITE.name);
+    setText("#brandMark", initial);
+    setText("#heroBrand", SITE.name);
+    setText("#medalCore", initial);
+    setText("#footerName", SITE.name);
+    setText("#mascotBubble", (SITE.heroSubtitle || "欢迎来到我的小站") + "！");
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = SITE.description || "";
 
     $("#socialRow").innerHTML = SITE.social.map((s) =>
       `<a href="${esc(s.href)}" data-icon="${esc(s.icon)}" aria-label="${esc(s.label)}" title="${esc(s.label)}"${s.href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${ICONS[s.icon] || ICONS.rss}</a>`
@@ -145,8 +156,8 @@
       const latest = sortedPosts.slice(0, 3);
       return `
         <section class="card">
-          ${viewHead("你好，我是 " + SITE.name, "欢迎来到我的小站")}
-          <p class="view-lead">${esc(SITE.description)}。这里用最基础的网页技术搭建，记录学习、生活与项目。</p>
+          ${viewHead(SITE.greeting || ("你好，我是 " + SITE.name), SITE.heroSubtitle || "欢迎来到我的小站")}
+          <p class="view-lead">${esc(SITE.description)}${SITE.heroLead ? "。" + esc(SITE.heroLead) : ""}</p>
           <div class="chips">
             <a class="chip" href="#/archive">浏览全部归档</a>
             <a class="chip" href="#/about">关于这个站</a>
@@ -255,11 +266,10 @@
           <dl class="info-grid">
             <div class="info-row"><dt>名字</dt><dd>${esc(SITE.name)}</dd></div>
             <div class="info-row"><dt>身份</dt><dd>${esc(SITE.tagline)}</dd></div>
-            <div class="info-row"><dt>这个站</dt><dd>${esc(SITE.description)}；纯 HTML / CSS / JavaScript，托管在 GitHub Pages。</dd></div>
-            <div class="info-row"><dt>邮箱</dt><dd><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>（示例地址，请替换）</dd></div>
-            <div class="info-row"><dt>GitHub</dt><dd><a href="${esc(SITE.github)}" target="_blank" rel="noopener">${esc(SITE.github)}</a></dd></div>
+            <div class="info-row"><dt>这个站</dt><dd>${esc(SITE.description)}</dd></div>
+            ${SITE.email ? `<div class="info-row"><dt>邮箱</dt><dd><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></dd></div>` : ""}
+            ${SITE.github ? `<div class="info-row"><dt>GitHub</dt><dd><a href="${esc(SITE.github)}" target="_blank" rel="noopener">${esc(SITE.github)}</a></dd></div>` : ""}
           </dl>
-          <p class="view-lead" style="margin-top:18px">想把内容换成自己的？打开项目里的 <code>js/data.js</code>，按注释修改即可。</p>
         </section>`;
     },
 

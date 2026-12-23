@@ -16,8 +16,8 @@
   <header class="site-header">
     <nav class="nav-shell" aria-label="主导航">
       <a class="brand" href="#/home">
-        <span class="brand-mark" aria-hidden="true">H</span>
-        <span class="brand-name">Hamlet's Blog</span>
+        <span class="brand-mark" id="brandMark" aria-hidden="true">H</span>
+        <span class="brand-name" id="brandName">Hamlet's Blog</span>
       </a>
 
       <button class="icon-btn nav-toggle" id="navToggle" aria-label="展开导航菜单" aria-expanded="false">
@@ -91,9 +91,9 @@
         <img class="hero-pose" src="assets/maid-pose-3.webp" alt="" aria-hidden="true">
       </div>
     </div>
-    <div class="hero-brand" aria-hidden="true">Hamlet</div>
+    <div class="hero-brand" id="heroBrand" aria-hidden="true">Hamlet</div>
     <div class="hero-caption" aria-hidden="true">PROLOGUE</div>
-    <div class="hero-medal" aria-hidden="true"><span class="medal-core">H</span></div>
+    <div class="hero-medal" aria-hidden="true"><span class="medal-core" id="medalCore">H</span></div>
     <div class="hero-bubble" aria-hidden="true"></div>
     <div class="hero-fx" aria-hidden="true"></div>
   </section>
@@ -101,7 +101,7 @@
   <main class="layout" id="main">
     <aside class="rail rail-left" aria-label="站点信息">
       <section class="card profile">
-        <img class="avatar" id="avatar" alt="Hamlet 的头像占位图，可替换为本人照片" src="assets/avatar-placeholder.svg">
+        <img class="avatar" id="avatar" alt="站主头像" src="assets/avatar-placeholder.svg">
         <h2 class="profile-name" id="profileName">Hamlet</h2>
         <p class="profile-tagline" id="profileTagline">一名正在学习网站开发的初学者</p>
         <div class="social-row" id="socialRow" aria-label="社交链接"></div>
@@ -186,7 +186,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>© <span id="year"></span> Hamlet · 用纯 HTML / CSS / JavaScript 构建</span>
+    <span>© <span id="year"></span> <span id="footerName">Hamlet</span> · 用纯 HTML / CSS / JavaScript 构建</span>
     <span><a href="#/about">关于</a> · <a href="#/links">链接</a> · <a href="https://github.com/wangbuliang" target="_blank" rel="noopener">GitHub</a></span>
   </footer>
 
@@ -224,7 +224,7 @@
 
   <button class="mascot" id="mascot" aria-label="博客吉祥物，点击打个招呼">
     <img src="assets/chibi-mascot.webp" alt="">
-    <span class="mascot-bubble" id="mascotBubble">欢迎来到 Hamlet 的小站！</span>
+    <span class="mascot-bubble" id="mascotBubble">欢迎来到小站！</span>
   </button>
 
   <script src="js/data.js"></script>

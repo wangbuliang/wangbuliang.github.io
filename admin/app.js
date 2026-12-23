@@ -606,17 +606,48 @@ $("#saveLinks").onclick = () => {
 
 /* ---------------- 站点设置 ---------------- */
 
+function renderAvatarPreview() {
+  const p = $("#sAvatar").value.trim() || "assets/avatar-placeholder.svg";
+  const url = /^https?:\/\//.test(p) ? p : "https://wangbuliang.github.io/" + p.replace(/^\/+/, "");
+  $("#sAvatarPreview").src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
+  $("#sAvatarPreview").onerror = () => { $("#sAvatarPreview").src = "https://wangbuliang.github.io/assets/avatar-placeholder.svg"; };
+}
+
 function renderSite() {
   const s = state.site;
   $("#sName").value = s.name || "";
   $("#sTitle").value = s.title || "";
   $("#sTagline").value = s.tagline || "";
   $("#sDescription").value = s.description || "";
+  $("#sGreeting").value = s.greeting || "";
+  $("#sHeroSubtitle").value = s.heroSubtitle || "";
+  $("#sHeroLead").value = s.heroLead || "";
   $("#sAnnouncement").value = s.announcement || "";
   $("#sGithub").value = s.github || "";
   $("#sEmail").value = s.email || "";
   $("#sAvatar").value = s.avatar || "";
+  renderAvatarPreview();
 }
+
+$("#sAvatar").addEventListener("input", renderAvatarPreview);
+$("#sAvatarUpload").onclick = () => $("#sAvatarFile").click();
+$("#sAvatarReset").onclick = () => {
+  $("#sAvatar").value = "assets/avatar-character.webp";
+  renderAvatarPreview();
+  setDirty();
+};
+$("#sAvatarFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const rel = await uploadFile(file);
+    $("#sAvatar").value = rel;
+    renderAvatarPreview();
+    setDirty();
+    toast("头像已上传：" + rel + "，记得点「保存数据」");
+  } catch (err) { toast(err.message, true); }
+};
 
 $("#saveSite").onclick = () => {
   Object.assign(state.site, {
@@ -624,13 +655,16 @@ $("#saveSite").onclick = () => {
     title: $("#sTitle").value.trim(),
     tagline: $("#sTagline").value.trim(),
     description: $("#sDescription").value.trim(),
+    greeting: $("#sGreeting").value.trim(),
+    heroSubtitle: $("#sHeroSubtitle").value.trim(),
+    heroLead: $("#sHeroLead").value.trim(),
     announcement: $("#sAnnouncement").value.trim(),
     github: $("#sGithub").value.trim(),
     email: $("#sEmail").value.trim(),
     avatar: $("#sAvatar").value.trim()
   });
   setDirty();
-  toast("站点设置已更新，记得点「保存到本地」");
+  toast("个人资料已更新，记得点「保存数据」");
 };
 
 /* ---------------- 保存 / 发布 ---------------- */

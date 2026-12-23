@@ -657,8 +657,8 @@
         vy: Math.sin(angle) * speed,
         life: 0,
         max: 0.9 + Math.random() * 0.7,
-        len: 70 + Math.random() * 90,
-        w: mobile ? 1.4 : 2
+        len: 130 + Math.random() * 130,
+        w: mobile ? 2.2 : 2.8
       });
     }
 
@@ -722,9 +722,11 @@
         const tx = m.x - m.vx * (m.len / 900);
         const ty = m.y - m.vy * (m.len / 900);
         const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
-        grad.addColorStop(0, `rgba(255,255,255,${0.95 * fade})`);
-        grad.addColorStop(0.35, `rgba(186,226,255,${0.55 * fade})`);
+        grad.addColorStop(0, `rgba(255,255,255,${fade})`);
+        grad.addColorStop(0.35, `rgba(186,226,255,${0.78 * fade})`);
         grad.addColorStop(1, "rgba(186,226,255,0)");
+        ctx.shadowColor = `rgba(186,226,255,${0.9 * fade})`;
+        ctx.shadowBlur = 12;
         ctx.strokeStyle = grad;
         ctx.lineWidth = m.w;
         ctx.lineCap = "round";
@@ -732,6 +734,7 @@
         ctx.moveTo(m.x, m.y);
         ctx.lineTo(tx, ty);
         ctx.stroke();
+        ctx.shadowBlur = 0;
         ctx.fillStyle = `rgba(255,255,255,${0.9 * fade})`;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.w * 1.1, 0, Math.PI * 2);

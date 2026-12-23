@@ -208,10 +208,31 @@ code { background: #eef0fb; padding: 1px 7px; border-radius: 6px; font-size: 13p
 
 /* 个人资料编辑器 */
 .avatar-editor { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
-.avatar-preview { width: 96px; height: 96px; object-fit: cover; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-strong); flex: 0 0 auto; }
+.avatar-preview { width: 96px; height: 96px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-strong); flex: 0 0 auto; }
 .avatar-controls { flex: 1 1 auto; min-width: 0; }
 .avatar-controls label { margin-top: 8px; }
 @media (max-width: 640px) {
   .avatar-editor { flex-direction: column; align-items: center; }
   .avatar-controls { width: 100%; }
+}
+
+/* 手机端表格可左右滑动（.card.no-pad 的 overflow:hidden 会挡住滚动，这里提高优先级覆盖） */
+.swipe-tip { display: none; }
+@media (max-width: 700px) {
+  .swipe-tip { display: inline; font-weight: 400; }
+  .card.no-pad {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+  .table { min-width: 640px; width: max-content; }
+  #postTable { min-width: 700px; }
+  #trackTable { min-width: 680px; }
+  #resourceTable { min-width: 620px; }
+  #linkTable { min-width: 520px; }
+  .table th, .table td { padding: 10px 12px; white-space: nowrap; }
+  .table td input { min-width: 88px; }
+  .brand-sub { white-space: nowrap; }
+  .side { flex-wrap: wrap; }
 }

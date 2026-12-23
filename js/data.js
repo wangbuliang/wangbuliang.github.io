@@ -55,6 +55,113 @@ const SITE = {
       "desc": "这个博客免费托管的地方"
     }
   ],
+  "resources": [
+  {
+    "category": "图书",
+    "name": "国家图书馆 · 读者云门户",
+    "url": "http://read.nlc.cn/",
+    "desc": "国家图书馆馆藏数字化资源，涵盖古籍、图书、期刊、音视频，可在线阅读。",
+    "tag": "部分需读者卡"
+  },
+  {
+    "category": "图书",
+    "name": "Project Gutenberg 古登堡计划",
+    "url": "https://www.gutenberg.org/",
+    "desc": "7.5 万+ 公版电子书，含中文作品，可免费在线阅读或下载 EPUB。",
+    "tag": "公版 · 免注册"
+  },
+  {
+    "category": "图书",
+    "name": "Standard Ebooks",
+    "url": "https://standardebooks.org/",
+    "desc": "对公版名著重新排版校对，提供高质量 EPUB / AZW3 免费下载。",
+    "tag": "公版 · CC0"
+  },
+  {
+    "category": "图书",
+    "name": "Open Library 开放图书馆",
+    "url": "https://openlibrary.org/",
+    "desc": "收录数百万册书目，支持免费在线借阅与检索。",
+    "tag": "需注册"
+  },
+  {
+    "category": "图书",
+    "name": "国家哲学社会科学文献中心",
+    "url": "https://www.ncpssd.org/",
+    "desc": "免费开放的哲学社会科学期刊、图书与学术资源平台。",
+    "tag": "免费开放"
+  },
+  {
+    "category": "短视频",
+    "name": "Pexels 视频",
+    "url": "https://www.pexels.com/zh-cn/videos/",
+    "desc": "高清免费视频素材库，中文界面，可商用免署名。",
+    "tag": "免费商用"
+  },
+  {
+    "category": "短视频",
+    "name": "Pixabay 视频",
+    "url": "https://pixabay.com/zh/videos/",
+    "desc": "21 万+ 免费视频片段，支持中文搜索，含 4K 素材。",
+    "tag": "免费商用"
+  },
+  {
+    "category": "短视频",
+    "name": "Mixkit",
+    "url": "https://mixkit.co/",
+    "desc": "免费库存视频、视频模板与音效，无需注册、无需署名。",
+    "tag": "免注册"
+  },
+  {
+    "category": "短视频",
+    "name": "Coverr",
+    "url": "https://coverr.co/",
+    "desc": "免费 4K 背景短片，适合网站封面与视频背景。",
+    "tag": "免费商用"
+  },
+  {
+    "category": "短视频",
+    "name": "哔哩哔哩",
+    "url": "https://www.bilibili.com/",
+    "desc": "免费短视频与长视频观看学习平台，内容覆盖广泛。",
+    "tag": "在线观看"
+  },
+  {
+    "category": "音乐",
+    "name": "Pixabay 音乐",
+    "url": "https://pixabay.com/zh/music/",
+    "desc": "免费商用 BGM 曲库，按曲风与情绪筛选，免署名。",
+    "tag": "免署名"
+  },
+  {
+    "category": "音乐",
+    "name": "爱给网 · CC 配乐",
+    "url": "https://www.aigei.com/music/",
+    "desc": "中文站 CC 协议免费商用配乐与音效，下载前请核对单曲授权。",
+    "tag": "看单曲协议"
+  },
+  {
+    "category": "音乐",
+    "name": "耳聆网",
+    "url": "https://www.ear0.com/",
+    "desc": "国内非营利 CC 协议音效平台，实地环境录音很有特色。",
+    "tag": "CC 协议"
+  },
+  {
+    "category": "音乐",
+    "name": "Free Music Archive",
+    "url": "https://freemusicarchive.org/",
+    "desc": "独立音乐人社区，可按 CC 协议筛选下载 MP3。",
+    "tag": "逐曲看许可"
+  },
+  {
+    "category": "音乐",
+    "name": "Musopen",
+    "url": "https://musopen.org/",
+    "desc": "公共领域古典音乐录音与乐谱，免费下载用于学习和创作。",
+    "tag": "公版古典"
+  }
+],
   "music": {
     "tracks": [
       {

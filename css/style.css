@@ -1489,3 +1489,28 @@ body.is-home .mascot { display: none; }
 @media (max-width: 520px) {
   .comment-form input { max-width: none; }
 }
+
+/* 免费资源栏目 */
+.resource-group { margin-top: 20px; }
+.resource-group-title { font-size: 15px; margin-bottom: 10px; display: flex; align-items: baseline; gap: 8px; }
+.resource-group-title .muted { font-size: 12px; font-weight: 400; }
+.resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.resource-card {
+  display: block; padding: 14px 16px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface); color: var(--ink);
+  text-decoration: none; transition: transform .16s ease, border-color .16s ease;
+}
+.resource-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.resource-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.resource-cat {
+  font-size: 10px; letter-spacing: .06em; padding: 2px 8px;
+  border-radius: var(--r-pill); background: var(--surface-strong); color: var(--accent);
+}
+.resource-arrow { color: var(--muted); font-size: 14px; }
+.resource-card h4 { font-size: 14px; margin: 0 0 6px; }
+.resource-card p { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 0; }
+.resource-tag { display: inline-block; margin-top: 8px; font-size: 10.5px; color: var(--warm); }
+@media (max-width: 520px) {
+  .resource-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .resource-card { padding: 12px; }
+}

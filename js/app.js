@@ -283,6 +283,34 @@
         </section>`;
     },
 
+    resources() {
+      const list = (SITE.resources || []).filter((r) => r && r.name && r.url);
+      const cats = [...new Set(list.map((r) => r.category || "其他"))];
+      const blocks = cats.map((cat) => {
+        const items = list.filter((r) => (r.category || "其他") === cat);
+        return `<div class="resource-group">
+          <h3 class="resource-group-title">${esc(cat)} <span class="muted">${items.length} 个</span></h3>
+          <div class="resource-grid">${items.map((r) => `
+            <a class="resource-card" href="${esc(r.url)}" target="_blank" rel="noopener">
+              <div class="resource-card-top">
+                <span class="resource-cat">${esc(cat)}</span>
+                <span class="resource-arrow" aria-hidden="true">↗</span>
+              </div>
+              <h4>${esc(r.name)}</h4>
+              <p>${esc(r.desc || "")}</p>
+              ${r.tag ? `<span class="resource-tag">${esc(r.tag)}</span>` : ""}
+            </a>`).join("")}</div>
+        </div>`;
+      }).join("");
+      return `
+        <section class="card">
+          ${viewHead("免费资源", "图书 · 短视频 · 音乐")}
+          <p class="view-lead">整理了一批正版免费的图书、短视频与音乐站点，点卡片直接打开。你也可以到管理后台「资源库」里自己增删。</p>
+          ${blocks || '<p class="empty">还没有资源，去管理后台「资源库」添加吧。</p>'}
+          <p class="comments-note">温馨提示：各站授权条款不同，商用前请核对原站许可说明；本站仅提供导航，不托管第三方内容。</p>
+        </section>`;
+    },
+
     updates() {
       return `
         <section class="card">

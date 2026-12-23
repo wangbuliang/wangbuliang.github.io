@@ -71,6 +71,7 @@ function renderAll() {
   renderPosts();
   renderTracks();
   renderLinks();
+  renderResources();
   renderSite();
   renderDashboard();
 }
@@ -79,7 +80,7 @@ function renderAll() {
 
 const viewTitles = {
   dashboard: "仪表盘", posts: "文章管理", music: "音乐",
-  links: "友情链接", site: "站点设置", comments: "评论管理", publish: "发布上线"
+  links: "友情链接", resources: "资源库", site: "站点设置", comments: "评论管理", publish: "发布上线"
 };
 
 function goto(view) {
@@ -602,6 +603,84 @@ $("#addLink").onclick = () => {
 $("#saveLinks").onclick = () => {
   setDirty();
   toast("链接已更新，记得点「保存到本地」");
+};
+
+/* ---------------- 资源库 ---------------- */
+
+let resourceEditIdx = -1;
+
+function renderResources() {
+  const tb = $("#resourceTable tbody");
+  const list = state.site.resources || [];
+  $("#resourceCount").textContent = "共 " + list.length + " 个";
+  tb.innerHTML = list.map((r, i) => `
+    <tr>
+      <td><span class="tag">${escapeHtml(r.category || "其他")}</span></td>
+      <td>${escapeHtml(r.name || "")}</td>
+      <td><a href="${escapeHtml(r.url || "#")}" target="_blank" rel="noopener">${escapeHtml(r.url || "")}</a></td>
+      <td>${escapeHtml(r.desc || "")}${r.tag ? " · " + escapeHtml(r.tag) : ""}</td>
+      <td>
+        <button class="btn btn-mini" data-edit="${i}">编辑</button>
+        <button class="btn btn-mini btn-danger" data-del="${i}">删除</button>
+      </td>
+    </tr>`).join("") || '<tr><td colspan="5" class="muted">还没有资源，点「＋ 添加资源」开始</td></tr>';
+  $$("#resourceTable [data-edit]").forEach((b) => (b.onclick = () => openResourceEditor(+b.dataset.edit)));
+  $$("#resourceTable [data-del]").forEach((b) => (b.onclick = async () => {
+    const r = state.site.resources[+b.dataset.del];
+    if (await confirmAsk(`确定删除资源「${r.name}」吗？\n（保存后才会真正写入文件）`)) {
+      state.site.resources.splice(+b.dataset.del, 1);
+      setDirty();
+      renderResources();
+      toast("已从列表移除，记得点「保存数据」");
+    }
+  }));
+}
+
+function openResourceEditor(i) {
+  const r = i >= 0 ? (state.site.resources || [])[i] : {};
+  resourceEditIdx = i;
+  $("#resourceEditorTitle").textContent = i >= 0 ? "编辑资源" : "添加资源";
+  $("#rCategory").value = r.category || "图书";
+  $("#rTag").value = r.tag || "";
+  $("#rName").value = r.name || "";
+  $("#rUrl").value = r.url || "";
+  $("#rDesc").value = r.desc || "";
+  $("#resourceListWrap").classList.add("hidden");
+  $("#resourceEditor").classList.remove("hidden");
+  $("#rName").focus();
+}
+
+function closeResourceEditor() {
+  $("#resourceEditor").classList.add("hidden");
+  $("#resourceListWrap").classList.remove("hidden");
+  resourceEditIdx = -1;
+}
+
+$("#addResource").onclick = () => openResourceEditor(-1);
+$("#resourceBack").onclick = closeResourceEditor;
+$("#cancelResource").onclick = closeResourceEditor;
+$("#saveResource").onclick = () => {
+  const name = $("#rName").value.trim();
+  const url = $("#rUrl").value.trim();
+  if (!name || !url) { toast("请填写资源名称和网址", true); return; }
+  if (!/^https?:\/\//i.test(url)) { toast("网址请以 http:// 或 https:// 开头", true); return; }
+  const item = {
+    category: $("#rCategory").value,
+    name, url,
+    desc: $("#rDesc").value.trim(),
+    tag: $("#rTag").value.trim()
+  };
+  state.site.resources = state.site.resources || [];
+  if (resourceEditIdx >= 0) state.site.resources[resourceEditIdx] = item;
+  else state.site.resources.push(item);
+  setDirty();
+  closeResourceEditor();
+  renderResources();
+  toast("资源已更新，记得点「保存数据」");
+};
+$("#saveResources").onclick = () => {
+  setDirty();
+  toast("资源库已更新，记得点「保存数据」");
 };
 
 /* ---------------- 站点设置 ---------------- */

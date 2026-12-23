@@ -20,6 +20,7 @@
       <button class="nav-item active" data-view="dashboard">📊 仪表盘</button>
       <button class="nav-item" data-view="posts">📝 文章管理</button>
       <button class="nav-item" data-view="music">🎵 音乐</button>
+      <button class="nav-item" data-view="resources">📚 资源库</button>
       <button class="nav-item" data-view="links">🔗 友情链接</button>
       <button class="nav-item" data-view="site">⚙️ 站点设置</button>
       <button class="nav-item" data-view="comments">💬 评论管理</button>
@@ -72,7 +73,7 @@
     <section class="view" id="view-posts">
       <div id="postListWrap">
         <div class="row-between">
-          <h2>全部文章 <span class="muted" id="postCount"></span></h2>
+          <h2>全部文章 <span class="muted" id="postCount"></span><span class="swipe-tip muted small"> · 左右滑动查看全部 →</span></h2>
           <button class="btn btn-primary" id="newPostBtn">＋ 写新文章</button>
         </div>
         <div class="card no-pad">
@@ -147,7 +148,7 @@
     <!-- 音乐 -->
     <section class="view" id="view-music">
       <div class="row-between">
-        <h2>背景音乐（歌单，网页上可切歌）</h2>
+        <h2>背景音乐（歌单，网页上可切歌）<span class="swipe-tip muted small"> · 左右滑动查看全部 →</span></h2>
         <button class="btn btn-primary" id="addTrack">＋ 添加一首</button>
       </div>
       <div class="card no-pad">
@@ -200,9 +201,56 @@
     </section>
 
     <!-- 友情链接 -->
+    <!-- 资源库 -->
+    <section class="view" id="view-resources">
+      <div id="resourceListWrap">
+        <div class="row-between">
+          <h2>资源库 <span class="muted" id="resourceCount"></span><span class="swipe-tip muted small"> · 左右滑动查看全部 →</span></h2>
+          <button class="btn btn-primary" id="addResource">＋ 添加资源</button>
+        </div>
+        <div class="card no-pad">
+          <table class="table" id="resourceTable">
+            <thead><tr><th>分类</th><th>名称</th><th>网址</th><th>说明 / 授权</th><th>操作</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveResources">💾 保存资源库</button>
+        </div>
+        <div class="muted small">资源显示在博客「资源」页；改完点「保存数据」写入 GitHub 仓库，手机与电脑同步。</div>
+      </div>
+
+      <div id="resourceEditor" class="hidden">
+        <div class="row-between">
+          <h2 id="resourceEditorTitle">编辑资源</h2>
+          <button class="btn" id="resourceBack">← 返回列表</button>
+        </div>
+        <div class="card form">
+          <div class="two">
+            <label>分类
+              <select id="rCategory">
+                <option value="图书">图书</option>
+                <option value="短视频">短视频</option>
+                <option value="音乐">音乐</option>
+                <option value="其他">其他</option>
+              </select>
+            </label>
+            <label>授权 / 标签（选填）<input id="rTag" placeholder="如：免费商用、公版、需注册"></label>
+          </div>
+          <label>资源名称<input id="rName" placeholder="如：Project Gutenberg"></label>
+          <label>网址<input id="rUrl" placeholder="https://..."></label>
+          <label>简介<input id="rDesc" placeholder="一句话说明这个资源有什么"></label>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveResource">💾 保存这条资源</button>
+            <button class="btn" id="cancelResource">取消</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="view" id="view-links">
       <div class="row-between">
-        <h2>友情链接</h2>
+        <h2>友情链接<span class="swipe-tip muted small"> · 左右滑动查看全部 →</span></h2>
         <button class="btn btn-primary" id="addLink">＋ 添加链接</button>
       </div>
       <div class="card no-pad">

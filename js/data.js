@@ -160,6 +160,20 @@ const SITE = {
       "url": "https://musopen.org/",
       "desc": "公共领域古典音乐录音与乐谱，免费下载用于学习和创作。",
       "tag": "公版古典"
+    },
+    {
+      "category": "图书",
+      "name": "free MUSIC",
+      "url": "https://music.txqq.pro/",
+      "desc": "",
+      "tag": ""
+    },
+    {
+      "category": "图书",
+      "name": "音乐网",
+      "url": "https://www.gequbao.com",
+      "desc": "",
+      "tag": ""
     }
   ],
   "music": {

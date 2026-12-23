@@ -174,6 +174,13 @@ const SITE = {
       "url": "https://www.gequbao.com",
       "desc": "",
       "tag": ""
+    },
+    {
+      "category": "其他",
+      "name": "学习",
+      "url": "https://leetcode.cn/",
+      "desc": "",
+      "tag": ""
     }
   ],
   "music": {

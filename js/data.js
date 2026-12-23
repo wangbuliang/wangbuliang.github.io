@@ -169,7 +169,7 @@ const SITE = {
       "tag": ""
     },
     {
-      "category": "图书",
+      "category": "音乐",
       "name": "音乐网",
       "url": "https://www.gequbao.com",
       "desc": "",

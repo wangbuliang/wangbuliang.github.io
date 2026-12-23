@@ -11,7 +11,7 @@ const SITE = {
   "description": "太阳都坠落了，为什么不逃跑呢？",
   "greeting": "",
   "heroSubtitle": "终将...",
-  "heroLead": "亿万颗星流淌在破碎的镜子上，那是雨水划过的田园。",
+  "heroLead": "亿万颗星流淌在破碎的镜子上，那是泪水划过的田园。",
   "avatar": "assets/avatar-character.webp",
   "announcement": "亿万颗太阳流淌在破碎的镜子上",
   "github": "https://github.com/wangbuliang",

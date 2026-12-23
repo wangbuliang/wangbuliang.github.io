@@ -235,6 +235,12 @@
           <h2 id="commentsTitle">评论</h2>
           <p class="comments-note">评论对所有访客公开可见。使用 GitHub 账号登录后即可留言，评论保存在本仓库的 Discussions 里。</p>
           <div id="giscusContainer"></div>
+          <div class="comments-fallback" id="giscusFallback">
+            <span>评论没显示？</span>
+            <button type="button" id="giscusRetry">重新加载</button>
+            <span>·</span>
+            <a href="https://github.com/wangbuliang/wangbuliang.github.io/discussions" target="_blank" rel="noopener">去 GitHub Discussions 留言 ↗</a>
+          </div>
         </section>`;
     },
 
@@ -307,6 +313,10 @@
   }
 
   /* ---------- Giscus 评论 ---------- */
+  let giscusPostId = "";
+  let giscusAttempt = 0;
+  let giscusTimer = 0;
+
   function giscusTheme() {
     return document.documentElement.dataset.theme === "light" ? "light" : "dark";
   }
@@ -324,9 +334,12 @@
 
   /* 每篇文章用 specific + term 映射到独立的一条 Discussion；
    * 因为本站是 #/post/xxx 的哈希路由，pathname 恒为 "/"，不能直接用 pathname 映射。 */
-  function mountGiscus(postId) {
+  function mountGiscus(postId, retry) {
     const box = $("#giscusContainer");
     if (!box) return;
+    clearTimeout(giscusTimer);
+    giscusPostId = postId;
+    giscusAttempt = retry ? giscusAttempt + 1 : 0;
     box.innerHTML = ""; // 切换文章时清掉旧 iframe，避免重复挂载
     const cfg = typeof GISCUS !== "undefined" ? GISCUS : null;
     if (!cfg || !cfg.repoId || !cfg.categoryId) {
@@ -339,7 +352,8 @@
       return;
     }
     const script = document.createElement("script");
-    script.src = "https://giscus.app/client.js";
+    /* 重试时加时间戳绕开浏览器缓存的失败连接，并改为立即加载 */
+    script.src = "https://giscus.app/client.js" + (giscusAttempt ? "?retry=" + Date.now() : "");
     script.async = true;
     script.crossOrigin = "anonymous";
     const attrs = {
@@ -354,11 +368,22 @@
       "data-emit-metadata": "0",
       "data-input-position": "bottom",
       "data-theme": giscusTheme(),
-      "data-lang": cfg.lang,
-      "data-loading": "lazy"
+      "data-lang": cfg.lang
     };
+    if (!giscusAttempt) attrs["data-loading"] = "lazy";
     Object.keys(attrs).forEach((k) => script.setAttribute(k, attrs[k]));
+    script.onerror = () => {
+      box.innerHTML = '<p class="comments-hint">评论组件暂时连不上 giscus.app，可点下方「重新加载」或前往 GitHub Discussions 留言。</p>';
+      const fb = $("#giscusFallback");
+      if (fb) fb.hidden = false;
+    };
     box.appendChild(script);
+    /* 超时仍未生成 iframe 时提示可重试（不覆盖已加载的 iframe） */
+    giscusTimer = setTimeout(() => {
+      if (!box.querySelector("iframe.giscus-frame")) {
+        script.onerror();
+      }
+    }, 9000);
   }
 
   /* ---------- 右栏：统计 / 动态 / 日历 ---------- */
@@ -1169,6 +1194,11 @@
   render();
 
   window.addEventListener("hashchange", render);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#giscusRetry")) {
+      if (giscusPostId) mountGiscus(giscusPostId, true);
+    }
+  });
   $("#prevMonth").addEventListener("click", () => {
     calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
     renderCalendar();

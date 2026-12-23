@@ -1028,6 +1028,27 @@ body.is-home .mascot { display: none; }
   color: var(--muted);
 }
 .comments-hint code { color: var(--accent); }
+.comments-fallback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--muted);
+}
+.comments-fallback[hidden] { display: none; }
+.comments-fallback button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-pill);
+  padding: 2px 9px;
+  font-size: 11px;
+}
+.comments-fallback button:hover { color: var(--warm); border-color: var(--warm); }
+.comments-fallback a { color: var(--accent); }
 
 .entry-list { display: grid; gap: 12px; }
 .entry {

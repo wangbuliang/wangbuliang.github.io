@@ -111,15 +111,21 @@ function renderComments() {
   if (!commentsInited) {
     commentsInited = true;
     sel.onchange = () => mountAdminGiscus(sel.value);
+    $("#adminGiscusRetry").onclick = () => mountAdminGiscus(adminGiscusTerm, true);
     $("#giscusHint").innerHTML =
       "登录提示：评论区右上角「Login with GitHub」用 <code>wangbuliang</code> 账号登录后，自己的评论会有删除按钮，别人的评论也可以作为仓库管理员删除。";
   }
   mountAdminGiscus(sel.value || (posts[0] && posts[0].id));
 }
 
-function mountAdminGiscus(term) {
+let adminGiscusTerm = "";
+let adminGiscusAttempt = 0;
+
+function mountAdminGiscus(term, retry = false) {
   const box = $("#adminGiscus");
   if (!box || !term) return;
+  adminGiscusTerm = term;
+  adminGiscusAttempt = retry ? adminGiscusAttempt + 1 : 0;
   const g = state.giscus || {};
   box.innerHTML = "";
   if (!g.repoId || !g.categoryId) {
@@ -127,9 +133,10 @@ function mountAdminGiscus(term) {
     return;
   }
   const s = document.createElement("script");
-  s.src = "https://giscus.app/client.js";
+  s.src = "https://giscus.app/client.js" + (adminGiscusAttempt ? "?retry=" + Date.now() : "");
   s.async = true;
   s.crossOrigin = "anonymous";
+  s.onerror = () => { box.innerHTML = '<p class="muted">giscus.app 暂时连不上，可点下方「重新加载」或去 GitHub Discussions 管理。</p>'; };
   s.setAttribute("data-repo", g.repo || "wangbuliang/wangbuliang.github.io");
   s.setAttribute("data-repo-id", g.repoId);
   s.setAttribute("data-category", g.category || "Announcements");

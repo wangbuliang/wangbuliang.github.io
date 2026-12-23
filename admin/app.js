@@ -79,7 +79,7 @@ function renderAll() {
 
 const viewTitles = {
   dashboard: "仪表盘", posts: "文章管理", music: "音乐",
-  links: "友情链接", site: "站点设置", publish: "发布上线"
+  links: "友情链接", site: "站点设置", comments: "评论管理", publish: "发布上线"
 };
 
 function goto(view) {
@@ -89,10 +89,66 @@ function goto(view) {
   if (location.hash.slice(1) !== view) history.replaceState(null, "", "#" + view);
   if (view === "publish") refreshGit();
   if (view === "posts") showList();
+  if (view === "comments") renderComments();
 }
 
 $$(".nav-item").forEach((b) => (b.onclick = () => goto(b.dataset.view)));
 $$("[data-goto]").forEach((b) => (b.onclick = () => goto(b.dataset.goto)));
+
+/* ---------------- 评论管理（Giscus 挂载） ---------------- */
+
+let commentsInited = false;
+
+function renderComments() {
+  const sel = $("#commentPost");
+  if (!sel) return;
+  const posts = state.posts || [];
+  const prev = sel.value;
+  sel.innerHTML = posts.map((p) =>
+    `<option value="${escAttr(p.id)}">${escAttr(p.title)}（${escAttr(p.id)}）</option>`
+  ).join("");
+  if (prev && posts.some((p) => p.id === prev)) sel.value = prev;
+  if (!commentsInited) {
+    commentsInited = true;
+    sel.onchange = () => mountAdminGiscus(sel.value);
+    $("#giscusHint").innerHTML =
+      "登录提示：评论区右上角「Login with GitHub」用 <code>wangbuliang</code> 账号登录后，自己的评论会有删除按钮，别人的评论也可以作为仓库管理员删除。";
+  }
+  mountAdminGiscus(sel.value || (posts[0] && posts[0].id));
+}
+
+function mountAdminGiscus(term) {
+  const box = $("#adminGiscus");
+  if (!box || !term) return;
+  const g = state.giscus || {};
+  box.innerHTML = "";
+  if (!g.repoId || !g.categoryId) {
+    box.innerHTML = '<p class="muted">Giscus 还没配置好（缺少 repoId / categoryId），无法加载评论。</p>';
+    return;
+  }
+  const s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.async = true;
+  s.crossOrigin = "anonymous";
+  s.setAttribute("data-repo", g.repo || "wangbuliang/wangbuliang.github.io");
+  s.setAttribute("data-repo-id", g.repoId);
+  s.setAttribute("data-category", g.category || "Announcements");
+  s.setAttribute("data-category-id", g.categoryId);
+  s.setAttribute("data-mapping", "specific");
+  s.setAttribute("data-term", term);
+  s.setAttribute("data-strict", "0");
+  s.setAttribute("data-reactions-enabled", "1");
+  s.setAttribute("data-emit-metadata", "0");
+  s.setAttribute("data-input-position", "top");
+  s.setAttribute("data-theme", "light");
+  s.setAttribute("data-lang", g.lang || "zh-CN");
+  box.appendChild(s);
+}
+
+function escAttr(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 
 /* ---------------- 仪表盘 ---------------- */
 
@@ -163,6 +219,8 @@ function editPost(index) {
   $("#fCategory").value = p.category || "";
   $("#fTags").value = (p.tags || []).join(", ");
   $("#fExcerpt").value = p.excerpt || "";
+  $("#fCover").value = p.cover || "";
+  renderPostCoverPreview(p.cover || "");
   $("#fDemo").checked = !!p.demo;
   $("#fContent").value = p.content || "";
   const v = p.video || {};
@@ -174,6 +232,31 @@ function editPost(index) {
   showEditor();
 }
 
+function renderPostCoverPreview(cover) {
+  const img = $("#postCoverPreview");
+  if (cover) {
+    img.src = "/site/" + cover;
+    img.classList.remove("hidden");
+  } else {
+    img.classList.add("hidden");
+    img.removeAttribute("src");
+  }
+}
+
+$("#uploadPostCover").onclick = () => $("#postCoverFile").click();
+$("#postCoverFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const rel = await uploadFile(file);
+    $("#fCover").value = rel;
+    renderPostCoverPreview(rel);
+    toast("封面已上传：" + rel);
+  } catch (err) { toast(err.message, true); }
+};
+$("#fCover").addEventListener("input", () => renderPostCoverPreview($("#fCover").value.trim()));
+
 $("#newPostBtn").onclick = () => {
   editingId = null;
   $("#editorTitle").textContent = "写新文章";
@@ -183,6 +266,8 @@ $("#newPostBtn").onclick = () => {
   $("#fCategory").value = "";
   $("#fTags").value = "";
   $("#fExcerpt").value = "";
+  $("#fCover").value = "";
+  renderPostCoverPreview("");
   $("#fDemo").checked = false;
   $("#fContent").value = "<p></p>";
   $("#fVideoType").value = "";
@@ -212,6 +297,7 @@ $("#savePost").onclick = () => {
     tags: $("#fTags").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
     title,
     excerpt: $("#fExcerpt").value.trim(),
+    cover: $("#fCover").value.trim(),
     content: $("#fContent").value
   };
   if ($("#fDemo").checked) post.demo = true;

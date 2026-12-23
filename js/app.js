@@ -149,12 +149,12 @@
           ${viewHead("你好，我是 " + SITE.name, "欢迎来到我的小站")}
           <p class="view-lead">${esc(SITE.description)}。这里用最基础的网页技术搭建，记录学习、生活与项目。</p>
           <div class="chips">
-            <a class="chip" href="#/archive">浏览全部归档 →</a>
+            <a class="chip" href="#/archive">浏览全部归档</a>
             <a class="chip" href="#/about">关于这个站</a>
           </div>
           <h2 style="font-size:15px;margin:8px 0 12px">最近文章</h2>
           <div class="entry-list">
-            ${latest.map((p) => `<a class="entry" href="#/post/${encodeURIComponent(p.id)}"><h3>${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</h3><p>${esc(p.excerpt)}</p><span class="entry-meta">${esc(p.date)} · ${esc(p.category)}</span></a>`).join("")}
+            ${latest.map((p) => `<a class="entry" href="#/post/${encodeURIComponent(p.id)}">${p.cover ? `<img class="entry-cover" src="${esc(p.cover)}" alt="" loading="lazy">` : ""}<h3>${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</h3><p>${esc(p.excerpt)}</p><span class="entry-meta">${esc(p.date)} · ${esc(p.category)}</span></a>`).join("")}
           </div>
         </section>`;
     },
@@ -221,6 +221,7 @@
       return `
         <article class="card article">
           <a class="back-link" href="#/archive">← 返回归档</a>
+          ${p.cover ? `<img class="article-cover" src="${esc(p.cover)}" alt="${esc(p.title)}的封面图">` : ""}
           <h1>${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</h1>
           <div class="article-meta">
             <time datetime="${esc(p.date)}">${esc(p.date)}</time>
@@ -232,7 +233,7 @@
         </article>
         <section class="card comments" aria-labelledby="commentsTitle">
           <h2 id="commentsTitle">评论</h2>
-          <p class="comments-note">使用 GitHub 账号登录后即可留言，评论会保存在本仓库的 Discussions 里。</p>
+          <p class="comments-note">评论对所有访客公开可见。使用 GitHub 账号登录后即可留言，评论保存在本仓库的 Discussions 里。</p>
           <div id="giscusContainer"></div>
         </section>`;
     },
@@ -282,7 +283,7 @@
       return `
         <section class="card">
           ${viewHead("收藏", "Favorites")}
-          ${favs.length ? `<div class="entry-list">${favs.map((p) => `<a class="entry" href="#/post/${encodeURIComponent(p.id)}"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p></a>`).join("")}</div>` : '<p class="empty">还没有收藏的文章。在 data.js 里给文章加上 favorite: true 就会出现在这里。</p>'}
+          ${favs.length ? `<div class="entry-list">${favs.map((p) => `<a class="entry" href="#/post/${encodeURIComponent(p.id)}">${p.cover ? `<img class="entry-cover" src="${esc(p.cover)}" alt="" loading="lazy">` : ""}<h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p></a>`).join("")}</div>` : '<p class="empty">还没有收藏的文章。在 data.js 里给文章加上 favorite: true 就会出现在这里。</p>'}
         </section>`;
     }
   };
@@ -424,6 +425,7 @@
       );
       results.innerHTML = hit.length ? hit.map((p) => `
         <a class="entry" href="#/post/${encodeURIComponent(p.id)}">
+          ${p.cover ? `<img class="entry-cover" src="${esc(p.cover)}" alt="" loading="lazy">` : ""}
           <h3>${esc(p.title)}</h3>
           <p>${esc(p.excerpt)}</p>
           <span class="entry-meta">${esc(p.date)} · ${esc(p.category)} ${p.tags.map((t) => "#" + esc(t)).join(" ")}</span>
@@ -547,8 +549,23 @@
     if (tracks.length) {
       renderList();
       load(0, false);
+      tryAutoplay();
     } else {
       listEl.innerHTML = '<li class="track-empty">还没有音乐，到「管理后台 · 音乐」上传吧</li>';
+    }
+
+    /* 进入网站自动播放；浏览器拦截时在用户首次交互后自动开始 */
+    function tryAutoplay() {
+      if (!tracks.length) return;
+      const events = ["pointerdown", "touchstart", "keydown"];
+      const kick = () => {
+        events.forEach((ev) => document.removeEventListener(ev, kick, true));
+        if (audio.paused) audio.play().then(paint).catch(() => {});
+      };
+      audio.play().then(paint).catch(() => {
+        events.forEach((ev) => document.addEventListener(ev, kick, true));
+        toast("浏览器限制了自动播放，点一下页面任意位置即可开始听歌");
+      });
     }
   }
 
@@ -591,6 +608,193 @@
 
     initHeroCarousel();
     initHeroInteraction();
+    initHeroSky();
+  }
+
+  /* ---------- 流星与烟花（首页背景动效） ---------- */
+  function initHeroSky() {
+    const canvas = $("#heroSky");
+    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let W = 0, H = 0, dpr = 1, raf = 0, last = 0;
+    const meteors = [];
+    const sparks = [];
+    const rockets = [];
+    let meteorTimer = 0.3;
+    let fireworkTimer = 1.6;
+    const mobile = window.innerWidth < 760;
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = rect.width; H = rect.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const fwColors = [
+      [255, 110, 199], // 粉
+      [110, 231, 255], // 青
+      [255, 214, 112], // 金
+      [178, 140, 255], // 紫
+      [140, 255, 200]  // 绿
+    ];
+
+    function spawnMeteor() {
+      const fromLeft = Math.random() > 0.5;
+      const x = fromLeft ? -40 + Math.random() * W * 0.35 : W * 0.6 + Math.random() * W * 0.55;
+      const y = -30 + Math.random() * H * 0.28;
+      const angle = fromLeft ? (Math.PI / 180) * (52 + Math.random() * 18) : (Math.PI / 180) * (110 + Math.random() * 18);
+      const speed = 460 + Math.random() * 320;
+      meteors.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0,
+        max: 0.9 + Math.random() * 0.7,
+        len: 70 + Math.random() * 90,
+        w: mobile ? 1.4 : 2
+      });
+    }
+
+    function spawnFirework() {
+      const x = W * (0.14 + Math.random() * 0.72);
+      const peakY = H * (0.14 + Math.random() * 0.3);
+      rockets.push({
+        x, y: H + 8,
+        vy: -(H * 0.62 + Math.random() * H * 0.22),
+        peakY,
+        color: fwColors[(Math.random() * fwColors.length) | 0],
+        trail: []
+      });
+    }
+
+    function explode(rocket) {
+      const n = mobile ? 36 : 58;
+      const base = 90 + Math.random() * 70;
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n + Math.random() * 0.22;
+        const v = base * (0.45 + Math.random() * 0.75);
+        sparks.push({
+          x: rocket.x, y: rocket.y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          life: 0,
+          max: 1.1 + Math.random() * 0.8,
+          color: rocket.color,
+          r: 1.4 + Math.random() * 1.8
+        });
+      }
+    }
+
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, 0.05) || 0.016;
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+
+      meteorTimer -= dt;
+      if (meteorTimer <= 0) {
+        spawnMeteor();
+        if (Math.random() > 0.55) spawnMeteor(); // 偶尔双流星
+        meteorTimer = 0.5 + Math.random() * 1.1;
+      }
+      fireworkTimer -= dt;
+      if (fireworkTimer <= 0) {
+        spawnFirework();
+        fireworkTimer = 2.4 + Math.random() * 2.6;
+      }
+
+      /* 流星 */
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.life += dt;
+        if (m.life > m.max) { meteors.splice(i, 1); continue; }
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        const fade = Math.sin(Math.PI * (m.life / m.max));
+        const tx = m.x - m.vx * (m.len / 900);
+        const ty = m.y - m.vy * (m.len / 900);
+        const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+        grad.addColorStop(0, `rgba(255,255,255,${0.95 * fade})`);
+        grad.addColorStop(0.35, `rgba(186,226,255,${0.55 * fade})`);
+        grad.addColorStop(1, "rgba(186,226,255,0)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = m.w;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(255,255,255,${0.9 * fade})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.w * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /* 烟花火箭 */
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y, life: 0 });
+        if (r.trail.length > 10) r.trail.shift();
+        r.y += r.vy * dt;
+        r.vy += 26 * dt;
+        if (r.y <= r.peakY || r.vy >= -30) {
+          explode(r);
+          rockets.splice(i, 1);
+          continue;
+        }
+        for (let t = 0; t < r.trail.length; t++) {
+          const p = r.trail[t];
+          p.life += dt;
+          const a = (1 - t / r.trail.length) * 0.5;
+          ctx.fillStyle = `rgba(${r.color[0]},${r.color[1]},${r.color[2]},${a})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = `rgba(255,255,255,0.95)`;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /* 烟花粒子 */
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.life += dt;
+        if (s.life > s.max) { sparks.splice(i, 1); continue; }
+        s.vx *= 0.985;
+        s.vy = s.vy * 0.985 + 46 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const fade = 1 - s.life / s.max;
+        const twinkle = 0.72 + 0.28 * Math.sin(s.life * 22 + s.x);
+        const a = fade * twinkle;
+        ctx.fillStyle = `rgba(${s.color[0]},${s.color[1]},${s.color[2]},${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * (0.6 + fade * 0.7), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+      } else {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    });
   }
 
   /* ---------- 首页背景轮播（无闪黑交叉淡化） ---------- */

@@ -22,6 +22,7 @@
       <button class="nav-item" data-view="music">🎵 音乐</button>
       <button class="nav-item" data-view="links">🔗 友情链接</button>
       <button class="nav-item" data-view="site">⚙️ 站点设置</button>
+      <button class="nav-item" data-view="comments">💬 评论管理</button>
       <button class="nav-item" data-view="publish">🚀 发布上线</button>
     </nav>
     <div class="side-foot">
@@ -100,6 +101,14 @@
             <label>标签（逗号分隔）<input id="fTags" placeholder="前端, 记录"></label>
           </div>
           <label>摘要（列表里的一句话）<input id="fExcerpt" placeholder="一句话介绍这篇文章"></label>
+          <label>封面图（文章列表和详情页顶部展示）
+            <div class="row-between">
+              <input id="fCover" placeholder="assets/cover-xxx.webp">
+              <button class="btn" id="uploadPostCover">上传封面图</button>
+            </div>
+            <input type="file" id="postCoverFile" accept="image/*" class="hidden">
+            <img id="postCoverPreview" class="cover hidden" alt="封面预览">
+          </label>
           <label class="check"><input type="checkbox" id="fDemo"> 示例文章（页面上会显示「示例」标记）</label>
           <label>正文（支持 HTML：&lt;p&gt; 段落、&lt;img&gt; 图片、&lt;h2&gt; 小标题）
             <div class="toolbar">
@@ -218,6 +227,24 @@
         <div class="btn-row">
           <button class="btn btn-primary" id="saveSite">💾 保存站点设置</button>
         </div>
+      </div>
+    </section>
+
+    <!-- 评论管理 -->
+    <section class="view" id="view-comments">
+      <h2>评论管理</h2>
+      <div class="card">
+        <p class="muted small">评论对所有访客公开可见（挂在 GitHub Discussions 上）。在这里你可以直接<b>回复</b>和<b>删除</b>任意文章的评论——用你自己的 GitHub 账号（wangbuliang）登录 giscus 后即可操作；置顶/锁定等高级操作去 GitHub Discussions。</p>
+        <label>选择文章查看它的评论
+          <select id="commentPost"></select>
+        </label>
+        <div class="btn-row">
+          <a class="btn" id="openDiscussions" href="https://github.com/wangbuliang/wangbuliang.github.io/discussions" target="_blank" rel="noopener">在 GitHub Discussions 中管理 ↗</a>
+        </div>
+      </div>
+      <div class="card">
+        <div id="adminGiscus"></div>
+        <div class="muted small" id="giscusHint"></div>
       </div>
     </section>
 

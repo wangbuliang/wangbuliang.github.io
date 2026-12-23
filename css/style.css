@@ -343,6 +343,13 @@ body.is-home .mascot { display: none; }
 .hero-bg-layer.bg-2::before { background-image: url("../assets/cyber-castle.webp"); }
 .hero-bg-layer.bg-3::before { background-image: url("../assets/cyber-forest.webp"); }
 .hero-bg-layer.bg-4::before { background-image: url("../assets/cyber-bloom.webp"); }
+/* 流星与烟花：叠在背景之上、文案之下 */
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
 @keyframes heroBgDrift {
   0%   { transform: scale(1.02) translate(0, 0); }
   50%  { transform: scale(1.12) translate(-1.5%, -1%); }
@@ -934,6 +941,23 @@ body.is-home .mascot { display: none; }
   border-radius: var(--r-md);
   background: var(--surface);
   color: var(--ink);
+}
+.entry-cover {
+  display: block;
+  width: calc(100% + 32px);
+  height: 136px;
+  object-fit: cover;
+  margin: -14px -16px 12px;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+.article-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  margin: 0 0 18px;
 }
 .entry:hover { text-decoration: none; border-color: var(--accent); }
 .entry h3 { margin: 0 0 5px; font-size: 15px; }

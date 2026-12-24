@@ -225,33 +225,4 @@ const GISCUS = {
   "lang": "zh-CN"
 };
 
-const POSTS = [
-  {
-    "id": "static-site",
-    "date": "2026-11-20",
-    "category": "技术",
-    "tags": [
-      "前端",
-      "静态网站"
-    ],
-    "title": "用静态网站做博客的好处",
-    "excerpt": "不需要数据库，不需要服务器，打开浏览器就能写。",
-    "demo": true,
-    "content": "\n      <p>静态网站的意思是：服务器只负责把文件原样发给浏览器，不做任何计算。对博客来说，这刚好够用。</p>\n      <p>它有几个明显的好处：打开速度快、几乎没有维护成本、托管免费，而且不用担心数据库或系统漏洞。</p>\n      <p>缺点是文章内容要手动改文件。对初学者来说，这反而是好事——你能清楚看到每一篇文章是怎么变成一个网页的。</p>\n    ",
-    "cover": "assets/cover-static.webp"
-  },
-  {
-    "id": "frontend-day30",
-    "date": "2026-10-09",
-    "category": "学习笔记",
-    "tags": [
-      "前端",
-      "记录"
-    ],
-    "title": "学习前端的第 30 天",
-    "excerpt": "终于搞懂了 HTML、CSS 和 JavaScript 各自负责什么。",
-    "demo": true,
-    "content": "\n      <p>HTML 负责结构，CSS 负责样子，JavaScript 负责交互。这句话看了很多遍，直到自己动手写了一遍才真的明白。</p>\n      <p>今天把导航、搜索和主题切换都接上了。遇到最多的问题是浏览器缓存——改了文件却看不到效果，刷新一下就好了。</p>\n      <p>下一步准备把文章改成用 Markdown 写，不过那需要引入构建工具，可以之后再学。</p>\n    ",
-    "cover": "assets/cover-frontend.webp"
-  }
-];
+const POSTS = [];

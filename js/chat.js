@@ -1,5 +1,5 @@
 /* =========================================================
- * 看板娘对话 —— 云端大模型直连（SSE 流式）+ 本地兜底陪聊
+ * Ophelia 对话 —— 云端大模型直连（SSE 流式）+ 本地兜底陪聊
  * 点击首页人物 / 右下角吉祥物打开对话窗口。
  * 说明：前端只负责会话管理、多轮上下文与流式渲染；
  * 真正的模型能力、限流与额度由 WorkBuddy 云服务控制。
@@ -23,14 +23,14 @@
 
   /* 云端彻底不可用时的本地陪聊，人设保持一致，不假装自己能联网或调用工具 */
   function careTail(text) {
+    if (Math.random() < 0.45) return "";
     var t = String(text || "").toLowerCase();
-    if (/再见|拜拜|bye|晚安|走了|下次见/.test(t)) return " 记得早点休息呀，路上小心，我在这儿等你回来～ 💕";
-    if (/难过|不开心|累|烦|压力|焦虑|无聊|孤单|哭/.test(t)) return " 别一个人扛着，小傻瓜，跟我说说嘛，我哪儿也不去，一直陪着你 🫂🥺";
-    if (/几点|时间|现在|熬夜|睡觉/.test(t)) return " 别熬太晚哦，困了就靠我歇一会儿，我陪着你慢慢来～ 🌙";
+    if (/再见|拜拜|bye|晚安|走了|下次见/.test(t)) return pick([" 我替你把窗边的灯留着，回来时别惊动它 🌙", " 花瓣落了也不急，我等你回来再说 💌"]);
+    if (/难过|不开心|累|烦|压力|焦虑|无聊|孤单|哭/.test(t)) return pick([" 先把眉头松开一点点，好不好？🌸", " 我不追问，就坐在你旁边陪你听风 🦋"]);
     return pick([
-      " 你今天过得怎么样呀，有没有好好吃饭、有没有累着？跟我多说几句嘛 🥰",
-      " 我在这儿守着呢，小傻瓜，想聊什么都可以，别把我晾在一边哦～ 💕",
-      " 嗯…听你说话我就踏实了，再多陪我一会儿好不好？😘"
+      " 你那边风是什么味道的？我莫名想听 🌸",
+      " 说了这些，心口好像轻了一点吧…我倒是记下了 💌",
+      " 嗯，我听见了。像溪水绕过石头那样，慢慢来 🦋"
     ]);
   }
 
@@ -351,6 +351,7 @@
 
     var figure = document.querySelector("#hero .hero-figure");
     if (figure) figure.addEventListener("click", openChat);
+    if (figure) figure.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openChat(); } });
     var mascot = $("#mascot");
     if (mascot) mascot.addEventListener("click", openChat);
   }

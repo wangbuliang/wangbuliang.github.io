@@ -919,7 +919,8 @@
 
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // 手机端限制为 1 倍像素，降低首屏 canvas 绘制开销
+      dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       W = rect.width; H = rect.height;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);

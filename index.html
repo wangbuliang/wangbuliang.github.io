@@ -86,8 +86,13 @@
         <p class="hero-sub">This is only the beginning</p>
         <a class="hero-cta" href="#/archive">EXPLORE</a>
       </div>
-      <div class="hero-figure" role="button" tabindex="0" aria-label="点击与角色互动，切换她的动作">
-        <img class="hero-pose is-current" src="assets/maid-pose-1.webp" alt="蓝发女仆全身立绘，站在右下角，点击可切换动作">
+      <div class="hero-figure" role="button" tabindex="0" aria-label="点击与 Ophelia 对话">
+        <div class="hero-comic" id="heroComic">
+          <span class="comic-name">Ophelia</span>
+          <p class="comic-text">呀，小傻瓜，你想干嘛<span class="comic-heart">♡</span></p>
+          <span class="comic-cta">点我，跟我说说话 ↗</span>
+        </div>
+        <img class="hero-pose is-current" src="assets/maid-pose-1.webp" alt="Ophelia 立绘，点击与她对话">
         <img class="hero-pose" src="assets/maid-pose-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <img class="hero-pose" src="assets/maid-pose-3.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
@@ -206,30 +211,30 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- 看板娘对话面板 -->
-  <section class="chat-panel" id="chatPanel" aria-label="与看板娘对话" hidden>
+  <section class="chat-panel" id="chatPanel" aria-label="与 Ophelia 对话" hidden>
     <header class="chat-head">
       <img class="chat-avatar" src="assets/maid-pose-1.webp" alt="" loading="lazy" decoding="async">
       <div class="chat-title">
-        <strong>看板娘</strong>
-        <span id="chatStatus">在线 · 陪聊中</span>
+        <strong>Ophelia</strong>
+        <span id="chatStatus">在等你说话 · 轻轻点我</span>
       </div>
       <button class="chat-close" id="chatClose" aria-label="关闭对话窗口">×</button>
     </header>
     <div class="chat-msgs" id="chatMsgs" role="log" aria-live="polite"></div>
     <form class="chat-form" id="chatForm">
       <input id="chatText" type="text" maxlength="500" autocomplete="off"
-        placeholder="和看板娘说点什么…" aria-label="输入消息">
+        placeholder="和 Ophelia 说点什么…" aria-label="输入消息">
       <button type="submit" id="chatSend">发送</button>
     </form>
   </section>
 
-  <button class="mascot" id="mascot" aria-label="博客吉祥物，点击打个招呼">
+  <button class="mascot" id="mascot" aria-label="点击与 Ophelia 对话">
     <img src="assets/chibi-mascot.webp" alt="" loading="lazy" decoding="async">
-    <span class="mascot-bubble" id="mascotBubble">欢迎来到小站！</span>
+    <span class="mascot-bubble show" id="mascotBubble">呀，小傻瓜，点我说话呀 ♡</span>
   </button>
 
   <script src="js/data.js?v=20261223193400"></script>
   <script src="js/app.js?v=20261224fast"></script>
-  <script src="js/chat.js?v=20261224care" defer></script>
+  <script src="js/chat.js?v=20261224ophelia" defer></script>
 </body>
 </html>

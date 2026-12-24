@@ -879,11 +879,10 @@
     petals.appendChild(frag);
 
     const greetings = [
-      "欢迎来到 Hamlet 的小站！",
-      "今天也要开心写代码～",
-      "想了解我？去「关于」看看。",
-      "按 / 可以快速搜索文章哦。",
-      "记得去 GitHub 看看我的项目。"
+      "呀，小傻瓜，点我说话呀 ♡",
+      "我在这儿等你呢，凑近一点～ 🌸",
+      "别只顾着看星星，也跟我说句嘛 💌",
+      "点一下，我念段话给你听 🦋"
     ];
     const bubble = $("#mascotBubble");
     const mascot = $("#mascot");

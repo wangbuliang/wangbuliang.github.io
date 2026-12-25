@@ -21,6 +21,13 @@
     "……十一点了呀，连樱花都歇了。您乖乖躺好，明早我再替您把第一句写好。"
   ];
   var STICKER_DIR = "assets/stickers/";
+  /* 她本人的照片（仅得体正装/礼服插画；访客明确索要才发送） */
+  var PHOTO_DIR = "assets/photos/";
+  var SELF_PHOTOS = {
+    "1": "violet-photo-1.webp", "2": "violet-photo-2.webp", "3": "violet-photo-3.webp",
+    "4": "violet-photo-4.webp", "5": "violet-photo-5.webp", "6": "violet-photo-6.webp",
+    "7": "violet-photo-7.webp", "8": "violet-photo-8.webp", "9": "violet-photo-9.webp"
+  };
   /* 新版 20 张情绪表情包（含 5 张动图），按语义精确匹配，绝不错配 */
   var STICKER_FILES = {
     sparkle: "st-sparkle.webp", giggle: "st-giggle.webp", tearyjoy: "st-tearyjoy.webp",
@@ -361,6 +368,13 @@
     if (/联网|搜索|查一下|新闻|实时/.test(t)) {
       return "……这一刻我无法替您查证，不愿凭空作答。等能确认时，再好好告诉您。";
     }
+    if (wantsSelfPhoto(t)) {
+      return pick([
+        "……您想看我呀？好，我把这张交给您，慢慢看就好。",
+        "既然您开口了，这张就给您收着吧。",
+        "……稍等，我挑一张今天的给您。"
+      ]);
+    }
     if (/可爱|好看|漂亮|喜欢你|厉害|棒/.test(t)) {
       return "……被您这样认真地说出口，我竟不知该如何回信。谢谢您，我记下了。";
     }
@@ -503,6 +517,46 @@
       img.alt = "薇尔莉特的表情包";
       img.loading = "lazy";
       msgs.appendChild(img);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    /* ---------- 她本人的照片：仅当访客明确索要时发送 ---------- */
+    var HER_PHOTO_PAT = /(你的|你自己|你本人|薇尔莉特的|自拍|让我看看你|看看你长什么样|长什么样|your\s+(photo|picture|selfie)|show\s+yourself|send\s+(me\s+)?(a\s+)?(photo|selfie))/i;
+    var USER_IMAGE_PAT = /(我(的|刚|拍|传|发|上传)|这张|刚才|上面|发来的|上传的|图片里|照片里|图里|识别|描述|分析|好看吗|是什么)/;
+    var ASK_PHOTO_PAT = /(发|给|来|拍|看).{0,8}(照片|相片|自拍|图)/;
+    var lastSelfPhoto = "";
+    function wantsSelfPhoto(text) {
+      var t = String(text || "").trim();
+      if (!t) return false;
+      var explicitHer = /(你的|你自己的|你本人|薇尔莉特|selfie|your\s+)/i.test(t);
+      if (HER_PHOTO_PAT.test(t) && !(USER_IMAGE_PAT.test(t) && !explicitHer)) return true;
+      if (USER_IMAGE_PAT.test(t)) return false;
+      return ASK_PHOTO_PAT.test(t) && /照片|相片|自拍/.test(t);
+    }
+    function pickSelfPhoto() {
+      var ids = Object.keys(SELF_PHOTOS);
+      var cand = ids.filter(function (id) { return SELF_PHOTOS[id] !== lastSelfPhoto; });
+      var id = cand[Math.floor(Math.random() * cand.length)];
+      lastSelfPhoto = SELF_PHOTOS[id];
+      return id;
+    }
+    function addSelfPhoto(id) {
+      var file = SELF_PHOTOS[String(id || "")];
+      if (!file) return;
+      lastSelfPhoto = file;
+      var a = document.createElement("a");
+      a.className = "chat-self-photo-wrap";
+      a.href = PHOTO_DIR + file;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.title = "点击看大图";
+      var img = document.createElement("img");
+      img.className = "chat-self-photo";
+      img.src = PHOTO_DIR + file;
+      img.alt = "薇尔莉特的照片";
+      img.loading = "lazy";
+      a.appendChild(img);
+      msgs.appendChild(a);
       msgs.scrollTop = msgs.scrollHeight;
     }
 
@@ -852,6 +906,7 @@
       var hint = "（云端模型暂时不可用，当前为本地陪聊；下次发送会自动重连）";
       var diag = diagnosticText(err);
       addNote(bot, hint + (diag ? "\n" + diag : ""));
+      if (wantsSelfPhoto(text)) addSelfPhoto(pickSelfPhoto());
       addSticker(pickLocalSticker(text, bot.textContent, hasImage));
       addReplay(bot, bot.textContent);
       speak(bot.textContent, "care");
@@ -1079,6 +1134,11 @@
               bot.textContent = answer;
               history.push({ role: "assistant", content: answer });
               if (history.length > 20) history.splice(0, history.length - 20);
+              if (d.photo && SELF_PHOTOS[String(d.photo)]) {
+                addSelfPhoto(d.photo);
+              } else if (wantsSelfPhoto(text)) {
+                addSelfPhoto(pickSelfPhoto());
+              }
               addSticker(d.sticker || pickLocalSticker(text, answer, !!imageData));
               addReplay(bot, answer, d.emotion);
               speak(answer, d.emotion);

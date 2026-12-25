@@ -336,6 +336,8 @@
 
     var figure = document.querySelector("#hero .hero-figure");
     if (figure) figure.addEventListener("click", openChat);
+    var comic = $("#heroComic");
+    if (comic) comic.addEventListener("click", openChat);
     if (figure) figure.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openChat(); } });
     var mascot = $("#mascot");
     if (mascot) mascot.addEventListener("click", openChat);

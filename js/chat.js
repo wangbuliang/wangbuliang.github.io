@@ -22,12 +22,28 @@
     pat: "st-pat.webp", deadpan: "st-deadpan.webp", shock: "st-shock.webp",
     disbelief: "st-disbelief.webp", blank: "st-blank.webp", helpless: "st-helpless.webp",
     pitiful: "st-pitiful.webp", goofy: "st-goofy.webp",
+    /* B站专栏 25 张亚托莉花嫁动图（去重后新增 20 张） */
+    shade: "st-shade.webp", heart: "st-heart.webp", bigsmile: "st-bigsmile.webp",
+    shycover: "st-shycover.webp", peek: "st-peek.webp", ok: "st-ok.webp",
+    typing: "st-typing.webp", nook: "st-nook.webp", starwant: "st-starwant.webp",
+    dizzy: "st-dizzy.webp", bonk: "st-bonk.webp", spiral: "st-spiral.webp",
+    cheer: "st-cheer.webp", puff: "st-puff.webp", work: "st-work.webp",
+    photo: "st-photo.webp", calm: "st-calm.webp", shrug: "st-shrug.webp",
+    closedsmile: "st-closedsmile.webp", sleepy: "st-sleepy.webp",
     hello: "sticker-hello.webp", note: "sticker-note.webp", thanks: "sticker-thanks.webp",
     listen: "sticker-listen.webp", think: "sticker-think.webp", night: "sticker-night.webp",
     hug: "sticker-hug.webp", letter: "sticker-letter.webp"
   };
   /* 离线时的本地情绪识别，顺序与服务端一致（先接住委屈，再分辨喜悦） */
   var LOCAL_STICKERS = [
+    ["sleepy",    /晚安|困了|想睡|好困|睡觉|钻被窝|要睡了/],
+    ["typing",    /写信|回信|记下来|记住|写下来|笔记|替我写/],
+    ["work",      /工作|加班|办公|学习|作业|写代码|开会|赶稿/],
+    ["photo",     /拍照|拍张|照片|自拍|留念|发图|图片/],
+    ["ok",        /好吗|好不好|可以吗|行不行|答应|成交|OK|ok|听你的|没问题/],
+    ["nook",      /不许|不准|不要|不行|别闹|才不|拒绝|禁止/],
+    ["cheer",     /恭喜|祝贺|成功了|通过了|拿到|考过|升职|太棒|赢了/],
+    ["heart",     /爱你|喜欢你|想你|心动|谢谢|贴贴|抱抱|心意/],
     ["pat",       /难过|委屈|不舒服|撑不住|抱抱|陪陪|安慰|哄我|想哭|不开心|累了|辛苦|生病|心情不好/],
     ["hugbear",   /晚安|睡吧|夜深|安心|陪我|抱|温柔|陪着|睡不着|梦里/],
     ["shymile",   /想你|喜欢你|爱你|心动|靠近|亲|小傻瓜|乖/],
@@ -1189,7 +1205,7 @@
       var line = bed.text;
       openChat({ skipIntro: true });
       var bubble = addBubble("bot", line);
-      addSticker("hugbear");
+      addSticker("sleepy");
       addReplay(bubble, line, "warm", bed.audio);
       history.push({ role: "assistant", content: line });
       if (history.length > 20) history.splice(0, history.length - 20);

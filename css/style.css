@@ -339,10 +339,10 @@ body.is-home .mascot { display: none; }
   background-repeat: no-repeat;
   animation: heroBgDrift 24s ease-in-out infinite;
 }
-.hero-bg-layer.bg-1::before { background-image: url("../assets/anime-sky-field.webp"); }
-.hero-bg-layer.bg-2::before { background-position: 60% center; background-image: url("../assets/anime-sky-field.webp"); }
-.hero-bg-layer.bg-3::before { background-position: 40% center; background-image: url("../assets/anime-sky-field.webp"); }
-.hero-bg-layer.bg-4::before { background-image: url("../assets/anime-sky-field.webp"); }
+.hero-bg-layer.bg-1::before { background-image: url("../assets/cyber-lake.webp"); }
+.hero-bg-layer.bg-2::before { background-position: 60% center; background-image: url("../assets/cyber-castle.webp"); }
+.hero-bg-layer.bg-3::before { background-position: 40% center; background-image: url("../assets/cyber-forest.webp"); }
+.hero-bg-layer.bg-4::before { background-image: url("../assets/cyber-bloom.webp"); }
 /* 流星与烟花：叠在背景之上、文案之下 */
 .hero-sky {
   position: absolute;
@@ -433,7 +433,7 @@ body.is-home .mascot { display: none; }
   z-index: 3;
   height: min(68vh, 620px);
   width: auto;
-  aspect-ratio: 43 / 100;
+  aspect-ratio: 522 / 726;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -448,6 +448,8 @@ body.is-home .mascot { display: none; }
   opacity: 0;
   filter: drop-shadow(0 18px 34px rgba(4, 8, 26, 0.5));
   animation: heroBreathe 5s ease-in-out infinite;
+  -webkit-mask-image: radial-gradient(ellipse 88% 92% at 50% 48%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 92% at 50% 48%, #000 70%, transparent 100%);
   transition: filter 0.3s ease, opacity 0.45s ease;
 }
 .hero-pose.is-current { opacity: 1; }
@@ -1133,7 +1135,7 @@ body.is-home .mascot { display: none; }
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  object-position: top;
+  object-position: center 20%;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -1391,7 +1393,7 @@ body.is-home .mascot { display: none; }
   .hero-inner { padding: 7vh 22px 8vh; }
   .hero-copy { position: relative; z-index: 2; padding-top: 0; max-width: 100%; }
   .hero h1 { font-size: clamp(48px, 14vw, 76px); }
-  .hero-figure { right: -2%; left: auto; bottom: 0; width: auto; height: min(50vh, 420px); transform: none; }
+  .hero-figure { right: -2%; left: auto; bottom: 0; width: auto; height: min(38vh, 300px); transform: none; }
   .hero-medal { right: 1%; bottom: 9%; width: 52px; }
   .hero-bubble { right: 3%; bottom: 56%; max-width: 76vw; white-space: normal; }
   .hero-brand { top: 4%; right: 6%; font-size: 26px; }
@@ -1572,6 +1574,8 @@ body.is-home .mascot { display: none; }
   border-left: 9px solid #2b3f66; border-top: 6px solid transparent; border-bottom: 6px solid transparent;
 }
 @media (max-width: 700px) {
-  .hero-comic { top: 8%; right: calc(100% + 8px); left: auto; width: min(162px, 46vw); padding: 8px 10px 9px; }
+  .hero-comic { top: auto; bottom: calc(100% + 10px); right: 2%; left: auto; width: min(190px, 52vw); padding: 8px 10px 9px; }
+  .hero-comic::after { right: 26px; bottom: -13px; border-top: 13px solid #2b3f66; border-bottom: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; }
+  .hero-comic::before { right: 28px; bottom: -11px; border-top: 11px solid #fffdf8; border-bottom: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; }
   .comic-text { font-size: 12px; }
 }

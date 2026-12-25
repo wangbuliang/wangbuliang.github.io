@@ -339,10 +339,10 @@ body.is-home .mascot { display: none; }
   background-repeat: no-repeat;
   animation: heroBgDrift 24s ease-in-out infinite;
 }
-.hero-bg-layer.bg-1::before { background-image: url("../assets/cyber-lake.webp"); }
-.hero-bg-layer.bg-2::before { background-position: 60% center; background-image: url("../assets/cyber-castle.webp"); }
-.hero-bg-layer.bg-3::before { background-position: 40% center; background-image: url("../assets/cyber-forest.webp"); }
-.hero-bg-layer.bg-4::before { background-image: url("../assets/cyber-bloom.webp"); }
+.hero-bg-layer.bg-1::before { background-image: url("../assets/anime-sky-field.webp"); }
+.hero-bg-layer.bg-2::before { background-position: 60% center; background-image: url("../assets/anime-sky-field.webp"); }
+.hero-bg-layer.bg-3::before { background-position: 40% center; background-image: url("../assets/anime-sky-field.webp"); }
+.hero-bg-layer.bg-4::before { background-image: url("../assets/anime-sky-field.webp"); }
 /* 流星与烟花：叠在背景之上、文案之下 */
 .hero-sky {
   position: absolute;
@@ -448,8 +448,6 @@ body.is-home .mascot { display: none; }
   opacity: 0;
   filter: drop-shadow(0 18px 34px rgba(4, 8, 26, 0.5));
   animation: heroBreathe 5s ease-in-out infinite;
-  -webkit-mask-image: radial-gradient(ellipse 98% 98% at 50% 50%, #000 90%, transparent 100%);
-  mask-image: radial-gradient(ellipse 98% 98% at 50% 50%, #000 90%, transparent 100%);
   transition: filter 0.3s ease, opacity 0.45s ease;
 }
 .hero-pose.is-current { opacity: 1; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Hamlet 博客本地管理后台
+"""Violet 博客本地管理后台
 双击项目根目录的 start-admin.bat 启动，浏览器打开 http://127.0.0.1:8787/
 功能：文章增删改、音乐/封面上传、友情链接、站点设置、一键 git 发布。
 只监听本机 127.0.0.1，不对外网开放。仅用 Python 标准库，无需 pip 安装。
@@ -386,7 +386,7 @@ def main():
 
     url = f"http://127.0.0.1:{port}/"
     print("=" * 52)
-    print("  Hamlet 博客管理后台已启动")
+    print("  Violet 博客管理后台已启动")
     print(f"  管理界面:   {url}")
     print(f"  本地预览:   {url}site/")
     print("  关闭本窗口即停止后台（网站本身不受影响）")

@@ -139,7 +139,7 @@
           ${groups[year].map((p) => `
             <article class="timeline-item">
               <time datetime="${esc(p.date)}">${p.date.slice(5).replace("-", "-")}</time>
-              <a class="post-title" href="#/post/${encodeURIComponent(p.id)}">${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</a>
+              <a class="post-title" href="#/post/${encodeURIComponent(p.id)}">${esc(p.title)}</a>
               <div class="post-tags">${p.tags.map((t) => `<span>#${esc(t)}</span>`).join("")}</div>
             </article>`).join("")}
         </div>
@@ -164,7 +164,7 @@
           </div>
           <h2 style="font-size:15px;margin:8px 0 12px">最近文章</h2>
           <div class="entry-list">
-            ${latest.map((p) => `<a class="entry" href="#/post/${encodeURIComponent(p.id)}">${p.cover ? `<img class="entry-cover" src="${esc(p.cover)}" alt="" loading="lazy">` : ""}<h3>${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</h3><p>${esc(p.excerpt)}</p><span class="entry-meta">${esc(p.date)} · ${esc(p.category)}</span></a>`).join("")}
+            ${latest.map((p) => `<a class="entry" href="#/post/${encodeURIComponent(p.id)}">${p.cover ? `<img class="entry-cover" src="${esc(p.cover)}" alt="" loading="lazy">` : ""}<h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><span class="entry-meta">${esc(p.date)} · ${esc(p.category)}</span></a>`).join("")}
           </div>
         </section>`;
     },
@@ -232,7 +232,7 @@
         <article class="card article">
           <a class="back-link" href="#/archive">← 返回归档</a>
           ${p.cover ? `<img class="article-cover" src="${esc(p.cover)}" alt="${esc(p.title)}的封面图">` : ""}
-          <h1>${esc(p.title)}${p.demo ? '<span class="demo-badge">示例</span>' : ""}</h1>
+          <h1>${esc(p.title)}</h1>
           <div class="article-meta">
             <time datetime="${esc(p.date)}">${esc(p.date)}</time>
             <span>${esc(p.category)}</span>

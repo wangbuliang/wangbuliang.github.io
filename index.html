@@ -6,7 +6,7 @@
   <title>Hamlet's Blog</title>
   <meta name="description" content="Hamlet 的个人博客，记录学习、生活与项目。">
   <link rel="icon" href="assets/avatar-placeholder.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=20261224bubble">
+  <link rel="stylesheet" href="css/style.css?v=20261225violet">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -86,15 +86,14 @@
         <p class="hero-sub">This is only the beginning</p>
         <a class="hero-cta" href="#/archive">EXPLORE</a>
       </div>
-      <div class="hero-figure" role="button" tabindex="0" aria-label="点击与 Ophelia 对话">
+      <div class="hero-figure" role="button" tabindex="0" aria-label="点击与 薇尔莉特 对话">
         <div class="hero-comic" id="heroComic">
-          <span class="comic-name">Ophelia</span>
-          <p class="comic-text">呀，小傻瓜，你想干嘛<span class="comic-heart">♡</span></p>
-          <span class="comic-cta">点我，跟我说说话 ↗</span>
-        </div>
-        <img class="hero-pose is-current" src="assets/maid-pose-1.webp" alt="Ophelia 立绘，点击与她对话">
-        <img class="hero-pose" src="assets/maid-pose-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
-        <img class="hero-pose" src="assets/maid-pose-3.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <span class="comic-name">薇尔莉特</span>
+          <p class="comic-text">……您找我吗？<br>我是薇尔莉特。</p>
+                  </div>
+        <img class="hero-pose is-current" src="assets/violet-full.webp" alt="薇尔莉特 立绘，点击与她对话">
+        <img class="hero-pose" src="assets/violet-full.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <img class="hero-pose" src="assets/violet-full.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="hero-brand" id="heroBrand" aria-hidden="true">Hamlet</div>
@@ -211,30 +210,30 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- 看板娘对话面板 -->
-  <section class="chat-panel" id="chatPanel" aria-label="与 Ophelia 对话" hidden>
+  <section class="chat-panel" id="chatPanel" aria-label="与 薇尔莉特 对话" hidden>
     <header class="chat-head">
-      <img class="chat-avatar" src="assets/maid-pose-1.webp" alt="" loading="lazy" decoding="async">
+      <img class="chat-avatar" src="assets/violet-full.webp" alt="" loading="lazy" decoding="async">
       <div class="chat-title">
-        <strong>Ophelia</strong>
-        <span id="chatStatus">在等你说话 · 轻轻点我</span>
+        <strong>薇尔莉特</strong>
+        <span id="chatStatus">自动手记人偶 · 在等您的信</span>
       </div>
       <button class="chat-close" id="chatClose" aria-label="关闭对话窗口">×</button>
     </header>
     <div class="chat-msgs" id="chatMsgs" role="log" aria-live="polite"></div>
     <form class="chat-form" id="chatForm">
       <input id="chatText" type="text" maxlength="500" autocomplete="off"
-        placeholder="和 Ophelia 说点什么…" aria-label="输入消息">
+        placeholder="和 薇尔莉特 说点什么…" aria-label="输入消息">
       <button type="submit" id="chatSend">发送</button>
     </form>
   </section>
 
-  <button class="mascot" id="mascot" aria-label="点击与 Ophelia 对话">
-    <img src="assets/chibi-mascot.webp" alt="" loading="lazy" decoding="async">
-    <span class="mascot-bubble show" id="mascotBubble">呀，小傻瓜，点我说话呀 ♡</span>
+  <button class="mascot" id="mascot" aria-label="点击与 薇尔莉特 对话">
+    <img src="assets/violet-avatar.webp" alt="" loading="lazy" decoding="async">
+    <span class="mascot-bubble show" id="mascotBubble">……您找我吗？我是薇尔莉特。</span>
   </button>
 
-  <script src="js/data.js?v=20261224173927"></script>
+  <script src="js/data.js?v=20261223193400"></script>
   <script src="js/app.js?v=20261224fast"></script>
-  <script src="js/chat.js?v=20261224ophelia" defer></script>
+  <script src="js/chat.js?v=20261225violet" defer></script>
 </body>
 </html>

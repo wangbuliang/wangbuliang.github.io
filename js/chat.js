@@ -252,15 +252,23 @@
       window.speechSynthesis.addEventListener("voiceschanged", function () { preferredVoice = null; });
     }
 
-    function speakBrowser(clean) {
+    var BROWSER_TONE = {
+      gentle: [1.14, 0.96],
+      happy:  [1.24, 1.04],
+      care:   [1.12, 0.90],
+      shy:    [1.20, 0.93],
+      sad:    [1.02, 0.86]
+    };
+    function speakBrowser(clean, emotion) {
       if (!voiceEnabled || !window.speechSynthesis) return;
       try {
         var u = new SpeechSynthesisUtterance(clean);
         var v = pickVoice();
         if (v) u.voice = v;
         u.lang = (v && v.lang) || "zh-CN";
-        u.pitch = 1.14;
-        u.rate = 0.96;
+        var tone = BROWSER_TONE[emotion] || BROWSER_TONE.gentle;
+        u.pitch = tone[0];
+        u.rate = tone[1];
         u.volume = 1;
         window.speechSynthesis.speak(u);
       } catch (e) {}
@@ -274,7 +282,7 @@
       var myToken = voiceToken;
       probeClonedVoice(false).then(function (base) {
         if (!base || myToken !== voiceToken || !voiceEnabled) {
-          if (!base) speakBrowser(clean);
+          if (!base) speakBrowser(clean, emotion);
           return;
         }
         if (status) status.textContent = "正在为您念这封信…";
@@ -298,14 +306,14 @@
           a.onended = done;
           a.onerror = function () {
             done();
-            if (myToken === voiceToken) speakBrowser(clean);
+            if (myToken === voiceToken) speakBrowser(clean, emotion);
           };
           a.play().catch(function () {
             done();
-            speakBrowser(clean);
+            speakBrowser(clean, emotion);
           });
         }).catch(function () {
-          if (myToken === voiceToken) speakBrowser(clean);
+          if (myToken === voiceToken) speakBrowser(clean, emotion);
         });
       });
     }

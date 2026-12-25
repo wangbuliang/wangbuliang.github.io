@@ -2041,3 +2041,78 @@ body.is-home .mascot { display: none; }
   background: radial-gradient(circle at 32% 28%, rgba(255, 246, 250, 0.95), rgba(255, 182, 201, 0.78) 55%, rgba(217, 99, 140, 0.9));
 }
 [data-theme="dark"] .medal-core { color: #2b3f66; }
+
+/* ---------- 图片交流 & 紫罗兰表情包 ---------- */
+.chat-form button.chat-img-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #2b4a78;
+  box-shadow: 2px 2px 0 rgba(43, 63, 102, 0.14);
+}
+.chat-form button.chat-img-btn:hover { background: #f4eaf4; }
+.chat-img-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chat-img-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px dashed rgba(43, 63, 102, 0.35);
+  background: rgba(255, 253, 247, 0.88);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: #2b4a78;
+}
+.chat-img-preview[hidden] { display: none; }
+.chat-img-preview img {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border: 1px solid #2b3f66;
+  border-radius: 6px;
+}
+.chat-img-preview span { flex: 1; }
+.chat-img-preview button {
+  border: 1px solid #2b3f66;
+  background: #fffdf8;
+  color: #2b3f66;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+  font-size: 15px;
+  cursor: pointer;
+}
+.chat-photo {
+  display: block;
+  max-width: 176px;
+  max-height: 176px;
+  margin-top: 6px;
+  border: 1.5px solid #d9638c;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.chat-sticker {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin: 8px 0 2px;
+  border-radius: 12px;
+  box-shadow: 2px 3px 0 rgba(43, 63, 102, 0.16);
+}
+[data-theme="dark"] .chat-img-preview { background: rgba(40, 49, 86, 0.92); color: #f8f2f5; }
+[data-theme="dark"] .chat-form button.chat-img-btn { background: #323b63; color: #f8f2f5; }

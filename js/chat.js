@@ -34,7 +34,7 @@
     var timeText = now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
 
     if (/^(你好|您好|嗨|哈喽|hello|hi|在吗|在不在|早上好|下午好|晚上好)/i.test(t)) {
-      return "……您来了。我是薇尔莉特，自动手记人偶。今天有什么想对我说的吗？";
+      return "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
     }
     if (/谢谢|感谢|多谢|thanks|辛苦/.test(t)) {
       return "不必道谢。能替您把这些记下来，是我的职责……也是我愿意做的事。";
@@ -46,7 +46,7 @@
       ]);
     }
     if (/你是谁|叫什么|名字|介绍一下自己/.test(t)) {
-      return "我是薇尔莉特·伊芙加登，自动手记人偶。曾替许多人把心意写成信，如今只想为您一人书写。";
+      return "我是薇尔莉特·伊芙加登，曾替许多人把心意写成信。如今……只想为您一人写下去。";
     }
     if (/博客|网站|文章|小站| posts?|blog/.test(t)) {
       return "这里是 Violet 留下的文字。您想先读哪一篇？……我可以陪您慢慢看完。";
@@ -359,7 +359,7 @@
         restored = true;
         loadMemory();
         if (!msgs.childElementCount) {
-          var hello = "……您找我吗？我是薇尔莉特，自动手记人偶。";
+          var hello = "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
           addReplay(addBubble("bot", hello), hello);
         } else if (history.length) {
           var recent = history.slice(-8);

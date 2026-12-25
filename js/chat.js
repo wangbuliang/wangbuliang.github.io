@@ -598,13 +598,13 @@
           return;
         }
         if (status) status.textContent = "正在为您念这封信…";
-        var direct = base === location.origin ||
-          (location.protocol === "http:" && /^http:\/\//i.test(base));
-        var ttsUrl = direct ? (base + "/tts") :
-          (CLOUD_CONFIG.endpoint + "/api/tts?sharecode=" + encodeURIComponent(CLOUD_CONFIG.sharecode));
-        return fetch(ttsUrl, {
+        return fetch(base + "/tts", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Violet-TTS": "1" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Violet-TTS": "1",
+            "X-Pinggy-No-Screen": "true"
+          },
           body: JSON.stringify({ text: clean, emotion: emotion || "auto" })
         }).then(function (r) {
           if (!r.ok) throw new Error("tts failed");

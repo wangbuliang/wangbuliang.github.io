@@ -1571,25 +1571,30 @@ body.is-home .mascot { display: none; }
  * 樱花漫画风 · 全站统一视觉（与首页抱信插画搭配）
  * ========================================================= */
 
-/* 背景：淡樱晴空 + 漫画网点纸 */
+/* 背景：与首页同系的梦幻动漫插画（花田晴空 + 飘落信件），柔焦后衬托漫画卡片 */
 .backdrop {
-  filter: none;
+  filter: blur(2px) saturate(1.06);
+  transform: scale(1.05);
   background:
-    radial-gradient(circle at 16% 8%, rgba(255, 205, 222, 0.78), transparent 44%),
-    radial-gradient(circle at 86% 18%, rgba(255, 232, 199, 0.72), transparent 40%),
+    url("../assets/anime-sky-field.webp") center / cover no-repeat,
     linear-gradient(170deg, #fff5f7 0%, #f5f1ff 50%, #fff8ef 100%);
 }
 .backdrop::after {
-  background-image: radial-gradient(rgba(43, 63, 102, 0.08) 1px, transparent 1px);
-  background-size: 12px 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 250, 0.34), rgba(255, 246, 249, 0.48)),
+    radial-gradient(rgba(43, 63, 102, 0.05) 1px, transparent 1px);
+  background-size: auto, 12px 12px;
 }
 [data-theme="dark"] .backdrop {
+  filter: blur(2px) saturate(0.92);
   background:
-    radial-gradient(circle at 18% 8%, rgba(255, 156, 189, 0.2), transparent 42%),
-    linear-gradient(170deg, #1b2140, #282d57 55%, #191d38);
+    linear-gradient(180deg, rgba(18, 22, 48, 0.66), rgba(22, 26, 56, 0.78)),
+    url("../assets/anime-sky-field.webp") center / cover no-repeat;
 }
 [data-theme="dark"] .backdrop::after {
-  background-image: radial-gradient(rgba(255, 182, 201, 0.08) 1px, transparent 1px);
+  background:
+    radial-gradient(rgba(255, 182, 201, 0.08) 1px, transparent 1px);
+  background-size: 12px 12px;
 }
 
 /* 樱花花瓣动态飘落：全站可见、不拦截点击 */

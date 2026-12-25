@@ -183,7 +183,7 @@
     var voiceProbeAt = 0;
     var voiceAudio = null;
     var voiceToken = 0;
-    var VOICE_CANDIDATES = ["http://127.0.0.1:8787", "http://192.168.0.104:8787"];
+    var VOICE_CANDIDATES = ["http://127.0.0.1:8787", "http://192.168.0.105:8787"];
 
     function probeClonedVoice(force) {
       if (voiceBase) return Promise.resolve(voiceBase);

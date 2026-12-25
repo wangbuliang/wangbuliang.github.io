@@ -12,6 +12,14 @@
     endpoint: "https://hamlet-blog-admin.app.workbuddy.host",
     sharecode: "3TFT6JP7OQ"
   };
+  // 后台「人物管理」写入 js/data.js 的配置；缺省时沿用内置默认
+  var MASCOT = window.MASCOT || {};
+  var DEFAULT_GREETING = "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
+  var DEFAULT_BEDTIME = [
+    "……都十一点了呀。再不闭眼，信纸都要替您打起哈欠了；先把今天放下，我替您收好。",
+    "夜深了呀。您再不睡，我怕是要把「晚安」写成一封正式的信，盖好火漆递到枕边了。",
+    "……十一点了呀，连樱花都歇了。您乖乖躺好，明早我再替您把第一句写好。"
+  ];
   var STICKER_DIR = "assets/stickers/";
   /* 新版 20 张情绪表情包（含 5 张动图），按语义精确匹配，绝不错配 */
   var STICKER_FILES = {
@@ -90,11 +98,8 @@
     95: "雷雨", 96: "雷雨伴冰雹", 99: "强雷雨"
   };
 
-  var BEDTIME_LINES = [
-    "……都十一点了呀。再不闭眼，信纸都要替您打起哈欠了；先把今天放下，我替您收好。",
-    "夜深了呀。您再不睡，我怕是要把「晚安」写成一封正式的信，盖好火漆递到枕边了。",
-    "……十一点了呀，连樱花都歇了。您乖乖躺好，明早我再替您把第一句写好。"
-  ];
+  var BEDTIME_LINES = (MASCOT.bedtimeLines && MASCOT.bedtimeLines.length)
+    ? MASCOT.bedtimeLines.slice(0, 20) : DEFAULT_BEDTIME.slice();
 
   var envState = { city: null, weather: "", shortWeather: "", weatherRaw: null, at: 0, ipTried: false };
 
@@ -305,7 +310,7 @@
     }
     return {
       text: line + (tail ? "……" + tail : ""),
-      audio: "assets/voice/bedtime-" + idx + ".wav"
+      audio: (line === DEFAULT_BEDTIME[idx]) ? ("assets/voice/bedtime-" + idx + ".wav") : ""
     };
   }
 
@@ -379,6 +384,14 @@
       "您走之后，桌上的灯我多半不会急着关。",
       "……我还不太明白这算不算「爱」，但您开口时，我确实想留在这里。"
     ]);
+  }
+
+  function applyNickname(s) {
+    var nick = String(MASCOT.nickname || "").trim();
+    var t = String(s || "");
+    if (nick === "小傻瓜") return t;
+    if (!nick) return t.replace(/，小傻瓜/g, "").replace(/小傻瓜/g, "您");
+    return t.replace(/小傻瓜/g, nick);
   }
 
   function initChat() {
@@ -778,8 +791,8 @@
         restored = true;
         loadMemory();
         if (!msgs.childElementCount && !skipIntro) {
-          var hello = "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
-          var helloVoice = "assets/voice/hello.wav";
+          var hello = MASCOT.greeting || DEFAULT_GREETING;
+          var helloVoice = (hello === DEFAULT_GREETING) ? "assets/voice/hello.wav" : "";
           addReplay(addBubble("bot", hello), hello, "warm", helloVoice);
           addSticker("hugbear");
           speak(hello, "warm", helloVoice);
@@ -835,7 +848,7 @@
       offlineMode = true;
       status.textContent = "离线陪聊中 · 云端暂不可用";
       bot.classList.remove("pending");
-      bot.textContent = localReply(text, hasImage, hasFile, buildEnvContext());
+      bot.textContent = applyNickname(localReply(text, hasImage, hasFile, buildEnvContext()));
       var hint = "（云端模型暂时不可用，当前为本地陪聊；下次发送会自动重连）";
       var diag = diagnosticText(err);
       addNote(bot, hint + (diag ? "\n" + diag : ""));
@@ -1196,6 +1209,7 @@
 
     /* 每天晚上 11 点自动说一句轻轻俏皮的哄睡话（当晚仅一次，页面开着即可听见） */
     function bedtimeTick() {
+      if (MASCOT.bedtimeOn === false) return;
       var d = new Date();
       if (d.getHours() !== 23) return;
       var dayKey = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();

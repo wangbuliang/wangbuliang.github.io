@@ -71,13 +71,13 @@
       toast("公告已关闭，刷新后依然生效");
     });
 
-    const savedTheme = localStorage.getItem("hamlet-theme") || "dark";
+    const savedTheme = localStorage.getItem("hamlet-theme") || "light";
     document.documentElement.dataset.theme = savedTheme;
     $("#themeBtn").addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       localStorage.setItem("hamlet-theme", next);
-      toast(next === "dark" ? "已切换到暮色主题" : "已切换到晨光主题");
+      toast(next === "dark" ? "已切换到夜樱主题" : "已切换到樱花主题");
     });
 
     $("#githubBtn").href = SITE.github;
@@ -864,16 +864,16 @@
   function initAnime() {
     const petals = $("#petals");
     const frag = document.createDocumentFragment();
-    for (let i = 0; i < 12; i++) {
+    const count = window.innerWidth < 760 ? 16 : 32;
+    for (let i = 0; i < count; i++) {
       const p = document.createElement("span");
       p.className = "petal";
-      const size = 6 + Math.random() * 7;
+      const size = 10 + Math.random() * 9;
       p.style.left = `${Math.random() * 100}%`;
-      p.style.width = `${size}px`;
-      p.style.height = `${size}px`;
-      p.style.setProperty("--drift", `${Math.round((Math.random() - 0.5) * 220)}px`);
-      p.style.animationDuration = `${11 + Math.random() * 12}s`;
-      p.style.animationDelay = `${-Math.random() * 18}s`;
+      p.style.setProperty("--s", `${size.toFixed(1)}px`);
+      p.style.setProperty("--drift", `${Math.round((Math.random() - 0.5) * 260)}px`);
+      p.style.animationDuration = `${10 + Math.random() * 11}s`;
+      p.style.animationDelay = `${-Math.random() * 20}s`;
       frag.appendChild(p);
     }
     petals.appendChild(frag);

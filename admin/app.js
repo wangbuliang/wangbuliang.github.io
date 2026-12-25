@@ -1,4 +1,4 @@
-/* Hamlet 博客管理后台前端逻辑（无依赖） */
+/* Violet 博客管理后台前端逻辑（无依赖） */
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);

@@ -2116,3 +2116,76 @@ body.is-home .mascot { display: none; }
 }
 [data-theme="dark"] .chat-img-preview { background: rgba(40, 49, 86, 0.92); color: #f8f2f5; }
 [data-theme="dark"] .chat-form button.chat-img-btn { background: #323b63; color: #f8f2f5; }
+
+/* ---------- 语音收发与重播 ---------- */
+.chat-voice-toggle {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin-right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #2b3f66;
+  border-radius: 50%;
+  background: #fffdf8;
+  color: #2b4a78;
+  cursor: pointer;
+}
+.chat-voice-toggle svg,
+.chat-mic-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chat-voice-toggle.is-off { opacity: 0.45; }
+.chat-voice-toggle.is-off .wave { display: none; }
+.chat-form button.chat-mic-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #2b4a78;
+  box-shadow: 2px 2px 0 rgba(43, 63, 102, 0.14);
+}
+.chat-form button.chat-mic-btn:hover { background: #f4eaf4; }
+.chat-form button.chat-mic-btn.is-listening {
+  background: #d9638c;
+  color: #fffdf8;
+  animation: micPulse 1.2s ease-in-out infinite;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 99, 140, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(217, 99, 140, 0); }
+}
+.chat-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border: 1px solid rgba(43, 63, 102, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.9);
+  color: #2b4a78;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.chat-replay:hover { background: #f6ecf4; }
+[data-theme="dark"] .chat-replay {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8f2f5;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.chat-head .chat-title { flex: 1; min-width: 0; }

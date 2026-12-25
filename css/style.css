@@ -1586,10 +1586,10 @@ body.is-home .mascot { display: none; }
   background-size: auto, 12px 12px;
 }
 [data-theme="dark"] .backdrop {
-  filter: blur(2px) saturate(0.92);
+  filter: blur(2px) saturate(0.95);
   background:
-    linear-gradient(180deg, rgba(18, 22, 48, 0.66), rgba(22, 26, 56, 0.78)),
-    url("../assets/anime-sky-field.webp") center / cover no-repeat;
+    linear-gradient(180deg, rgba(10, 16, 42, 0.7), rgba(14, 20, 50, 0.82)),
+    url("../assets/violet-night.webp") center / cover no-repeat;
 }
 [data-theme="dark"] .backdrop::after {
   background:
@@ -1927,3 +1927,37 @@ body.is-home .mascot { display: none; }
   .hero-comic { width: min(208px, 72vw); }
   .comic-text { font-size: 12.5px; }
 }
+
+/* ---------- 夜樱模式：首页换成蓝调逆光薇尔莉特插画 ---------- */
+[data-theme="dark"] .hero-bg-layer.bg-1::before,
+[data-theme="dark"] .hero-bg-layer.bg-2::before,
+[data-theme="dark"] .hero-bg-layer.bg-3::before,
+[data-theme="dark"] .hero-bg-layer.bg-4::before {
+  background-image: url("../assets/violet-night.webp");
+  background-position: center 18%;
+}
+[data-theme="dark"] .hero-bg-layer.bg-2::before { background-position: 52% 18%; }
+[data-theme="dark"] .hero-bg-layer.bg-3::before { background-position: 48% 18%; }
+[data-theme="dark"] .hero::after {
+  background:
+    linear-gradient(100deg, rgba(9, 15, 40, 0.62) 0%, rgba(9, 15, 40, 0.28) 44%, rgba(9, 15, 40, 0.04) 78%),
+    linear-gradient(0deg, rgba(8, 14, 38, 0.42), transparent 36%);
+}
+[data-theme="dark"] .hero h1,
+[data-theme="dark"] .hero-brand,
+[data-theme="dark"] .hero-caption {
+  color: #edf4ff;
+  text-shadow: 0 2px 20px rgba(6, 12, 34, 0.85);
+}
+[data-theme="dark"] .hero-kicker { color: #c6d8ff; }
+[data-theme="dark"] .hero-sub { color: #dbe8ff; }
+[data-theme="dark"] .hero-dot {
+  background: #9ec5ff;
+  box-shadow: 0 0 10px rgba(158, 197, 255, 0.7);
+}
+[data-theme="dark"] .hero { border-color: rgba(158, 197, 255, 0.26); }
+[data-theme="dark"] .hero-medal {
+  border-color: #ffb6c9;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 246, 250, 0.95), rgba(255, 182, 201, 0.78) 55%, rgba(217, 99, 140, 0.9));
+}
+[data-theme="dark"] .medal-core { color: #2b3f66; }

@@ -1,10 +1,9 @@
 /* =========================================================
- * 薇尔莉特对话 —— 云端大模型直连（SSE 流式）+ 本地兜底陪聊
- * 点击首页人物 / 右下角吉祥物打开对话窗口。
- * 说明：前端只负责会话管理、多轮上下文与流式渲染；
- * 真正的模型能力、限流与额度由 WorkBuddy 云服务控制。
- * 云端限流 / 额度耗尽 / 断网时，自动降级为本地离线陪聊，
- * 保证人物对话不会卡死，并在气泡中明确标注离线状态。
+ * 薇尔莉特对话 —— 云端大模型转发 + 图片识别 + 多轮记忆 + 表情包
+ * 点击首页火漆信封 / 人物 / 右下角头像打开对话窗口。
+ * 前端负责会话管理、图片压缩、记忆持久化与渲染；
+ * 人设、视觉识别、模型选择与限流由云端后台 /api/chat 完成。
+ * 云端不可用时自动降级为本地离线陪聊。
  * ========================================================= */
 (function () {
   "use strict";
@@ -13,17 +12,20 @@
     endpoint: "https://hamlet-blog-admin.app.workbuddy.host",
     sharecode: "3TFT6JP7OQ"
   };
+  var STICKER_DIR = "assets/stickers/";
+  var HISTORY_KEY = "violet-chat-history";
 
   // 说明：GitHub Pages 跨域调 WorkBuddy 网关会被 Origin 校验 403，
   // 因此对话改走云端后台的 /api/chat 服务器转发；
-  // 人设、模型选择与限流兜底都在服务端完成，前端只管会话与展示。
+  // 人设、视觉识别、模型选择与限流兜底都在服务端完成，前端只管会话与展示。
   function $(sel) { return document.querySelector(sel); }
-
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
-  /* 云端彻底不可用时的本地陪聊，人设保持一致，不假装自己能联网或调用工具 */
-
-  function localReply(text) {
+  /* 云端彻底不可用时的本地陪聊，人设保持一致，不假装自己能看图或联网 */
+  function localReply(text, hasImage) {
+    if (hasImage) {
+      return "……这张照片我此刻无法仔细看清，不愿凭空替您描摹。等能再确认时，再好好告诉您。";
+    }
     var t = String(text || "").toLowerCase();
     var now = new Date();
     var timeText = now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
@@ -89,6 +91,11 @@
     var sendBtn = $("#chatSend");
     var closeBtn = $("#chatClose");
     var status = $("#chatStatus");
+    var imgBtn = $("#chatImgBtn");
+    var imgInput = $("#chatImgInput");
+    var imgPreview = $("#chatImgPreview");
+    var imgThumb = $("#chatImgThumb");
+    var imgClear = $("#chatImgClear");
     if (!panel || !form) return;
 
     var busy = false;
@@ -96,6 +103,7 @@
     var cooldownMs = 1200;      // 正常本地节流
     var offlineMode = false;
     var history = [];
+    var pendingImg = "";
     var conversationId = "";
     try {
       conversationId = localStorage.getItem("hamlet-chat-conv") || "";
@@ -105,13 +113,61 @@
       try { localStorage.setItem("hamlet-chat-conv", conversationId); } catch (e) {}
     }
 
-    function addBubble(kind, text) {
+    function textOf(content) {
+      if (typeof content === "string") return content;
+      if (Array.isArray(content)) {
+        return content.map(function (p) { return p && p.type === "text" ? (p.text || "") : ""; }).join(" ").trim();
+      }
+      return "";
+    }
+
+    function saveMemory() {
+      try {
+        var plain = history.slice(-20).map(function (m) {
+          return { role: m.role, content: (textOf(m.content) || "［图片］").slice(0, 2000) };
+        });
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(plain));
+      } catch (e) {}
+    }
+
+    function loadMemory() {
+      try {
+        var raw = localStorage.getItem(HISTORY_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) return;
+        history = arr.filter(function (m) {
+          return m && (m.role === "user" || m.role === "assistant") && m.content;
+        }).slice(-20).map(function (m) {
+          return { role: m.role, content: String(m.content).slice(0, 2000) };
+        });
+      } catch (e) { history = []; }
+    }
+
+    function addBubble(kind, text, photo) {
       var div = document.createElement("div");
       div.className = "chat-bubble " + kind;
-      div.textContent = text;
+      if (text) div.textContent = text;
+      if (photo) {
+        var img = document.createElement("img");
+        img.className = "chat-photo";
+        img.src = photo;
+        img.alt = "发送的图片";
+        div.appendChild(img);
+      }
       msgs.appendChild(div);
       msgs.scrollTop = msgs.scrollHeight;
       return div;
+    }
+
+    function addSticker(name) {
+      if (!name || !/^[a-z]+$/.test(name)) return;
+      var img = document.createElement("img");
+      img.className = "chat-sticker";
+      img.src = STICKER_DIR + "sticker-" + name + ".webp";
+      img.alt = "薇尔莉特的表情包";
+      img.loading = "lazy";
+      msgs.appendChild(img);
+      msgs.scrollTop = msgs.scrollHeight;
     }
 
     function addNote(parent, text) {
@@ -123,10 +179,21 @@
       return div;
     }
 
+    var restored = false;
     function openChat() {
       panel.hidden = false;
-      if (!msgs.childElementCount) {
-        addBubble("bot", "……您找我吗？我是薇尔莉特，自动手记人偶。");
+      if (!restored) {
+        restored = true;
+        loadMemory();
+        if (!msgs.childElementCount) {
+          addBubble("bot", "……您找我吗？我是薇尔莉特，自动手记人偶。");
+        } else if (history.length) {
+          var recent = history.slice(-8);
+          for (var i = 0; i < recent.length; i++) {
+            addBubble(recent[i].role === "assistant" ? "bot" : "user", textOf(recent[i].content));
+          }
+          status.textContent = "在线 · 我记得您说过的话";
+        }
       }
       setTimeout(function () { input.focus(); }, 60);
     }
@@ -151,16 +218,6 @@
       return false;
     }
 
-    // 鉴权 / 登录 / 能力关闭 / 额度耗尽：换模型也没有意义，不做降级
-    function canSwitchModel(err) {
-      if (!err) return false;
-      if (err.name === "AbortError") return false;
-      if (isQuotaExhausted(err)) return false;
-      if (err.code === "login_required" || err.code === "capability_disabled") return false;
-      if (err.code && err.code.indexOf("auth_") === 0) return false;
-      return true;
-    }
-
     // 把后端真实错误码 / HTTP 状态拼出来，便于定位限流、额度或鉴权问题
     function diagnosticText(err) {
       if (!err) return "";
@@ -170,68 +227,107 @@
       return parts.length ? "云端状态：" + parts.join(" · ") : "";
     }
 
-    /* 解析 SSE 流：data: {...} 逐块回调 */
-    function readSSE(resp, onText) {
-      var reader = resp.body.getReader();
-      var decoder = new TextDecoder("utf-8");
-      var buffer = "";
-      var answer = "";
-
-      function handleLine(line) {
-        if (!line || line.charAt(0) !== "{") return;
-        var chunk;
-        try { chunk = JSON.parse(line); } catch (e) { return; }
-        if (chunk.error) {
-          var err = new Error(chunk.error.message || "model error");
-          err.code = chunk.error.code;
-          throw err;
-        }
-        var delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta;
-        if (delta && delta.content) {
-          answer += delta.content;
-          onText(answer);
-        }
-      }
-
-      function step() {
-        return reader.read().then(function (r) {
-          if (r.done) {
-            buffer += decoder.decode();
-            if (buffer.trim()) handleLine(buffer.trim());
-            return answer;
-          }
-          buffer += decoder.decode(r.value, { stream: true });
-          var lines = buffer.split("\n");
-          buffer = lines.pop();
-          for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].replace(/\r$/, "").trim();
-            if (!line || line.indexOf("data:") !== 0) continue;
-            var payload = line.slice(5).trim();
-            if (payload === "[DONE]") return answer;
-            handleLine(payload);
-          }
-          return step();
-        });
-      }
-      return step();
-    }
-
     function wait(ms) {
       return new Promise(function (resolve) { setTimeout(resolve, ms); });
     }
 
-    function enterOffline(bot, err, text) {
+    function enterOffline(bot, err, text, hasImage) {
       offlineMode = true;
       status.textContent = "离线陪聊中 · 云端暂不可用";
       bot.classList.remove("pending");
-      bot.textContent = localReply(text);
+      bot.textContent = localReply(text, hasImage);
       var hint = "（云端模型暂时不可用，当前为本地陪聊；下次发送会自动重连）";
       var diag = diagnosticText(err);
       addNote(bot, hint + (diag ? "\n" + diag : ""));
+      if (hasImage) addSticker("think");
       if (isRateLimited(err)) cooldownMs = 6000; // 撞到限流就拉长本地冷却，避免继续打满配额
     }
 
-    function send(text) {
+    /* 图片压缩：最大边 960，JPEG 压缩，尽量控制在 300KB 内 */
+    function compressImage(file) {
+      return new Promise(function (resolve, reject) {
+        if (!file || !/^image\//.test(file.type || "")) {
+          reject(new Error("请选择图片文件"));
+          return;
+        }
+        if (file.size > 15 * 1024 * 1024) {
+          reject(new Error("图片太大，请先裁小一些"));
+          return;
+        }
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error("读取图片失败")); };
+        reader.onload = function () {
+          var image = new Image();
+          image.onerror = function () { reject(new Error("图片格式无法识别")); };
+          image.onload = function () {
+            var scale = Math.min(1, 960 / Math.max(image.width, image.height));
+            var w = Math.max(1, Math.round(image.width * scale));
+            var h = Math.max(1, Math.round(image.height * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#fffdf8";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(image, 0, 0, w, h);
+            var q = 0.78;
+            var data = canvas.toDataURL("image/jpeg", q);
+            while (data.length > 1500000 && q > 0.45) {
+              q -= 0.12;
+              data = canvas.toDataURL("image/jpeg", q);
+            }
+            if (data.length > 1500000) {
+              canvas.width = Math.round(w * 0.7);
+              canvas.height = Math.round(h * 0.7);
+              ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#fffdf8";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+              data = canvas.toDataURL("image/jpeg", 0.6);
+            }
+            resolve(data);
+          };
+          image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setPendingImage(dataUrl) {
+      pendingImg = dataUrl || "";
+      if (pendingImg) {
+        imgThumb.src = pendingImg;
+        imgPreview.hidden = false;
+      } else {
+        imgThumb.removeAttribute("src");
+        imgPreview.hidden = true;
+      }
+    }
+
+    function handleImageFile(file) {
+      if (!file) return;
+      compressImage(file).then(setPendingImage).catch(function (e) {
+        addBubble("sys", e.message || "这张图片无法发送");
+      });
+    }
+
+    /* 发送给服务端的历史：仅最新一条用户消息带图片，旧图片转占位文本 */
+    function compactHistory() {
+      var lastUser = -1;
+      for (var i = history.length - 1; i >= 0; i--) {
+        if (history[i].role === "user") { lastUser = i; break; }
+      }
+      return history.slice(-20).map(function (m, idx) {
+        if (typeof m.content === "string") return { role: m.role, content: m.content };
+        if (!Array.isArray(m.content)) return { role: m.role, content: "" };
+        if (idx !== lastUser) {
+          return { role: m.role, content: (textOf(m.content) + " ［此前发过一张图片］").trim() };
+        }
+        return { role: m.role, content: m.content };
+      });
+    }
+
+    function send(text, imageData) {
       var now = Date.now();
       if (busy) return;
       if (now - lastSend < cooldownMs) {
@@ -241,10 +337,19 @@
       busy = true;
       lastSend = now;
       sendBtn.disabled = true;
-      status.textContent = "正在思考…";
-      addBubble("user", text);
-      history.push({ role: "user", content: text });
-      if (history.length > 12) history.splice(0, history.length - 12);
+      status.textContent = imageData ? "正在看您发来的图片…" : "正在思考…";
+
+      var userMsgText = text || "［图片］";
+      addBubble("user", text, imageData);
+      var userContent = imageData
+        ? [
+            { type: "text", text: userMsgText },
+            { type: "image_url", image_url: { url: imageData } }
+          ]
+        : userMsgText;
+      history.push({ role: "user", content: userContent });
+      if (history.length > 20) history.splice(0, history.length - 20);
+      saveMemory();
 
       var bot = addBubble("bot", "");
       bot.classList.add("pending");
@@ -256,7 +361,10 @@
         return fetch(CLOUD_CONFIG.endpoint + "/api/chat?sharecode=" + CLOUD_CONFIG.sharecode, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: history.slice() }),
+          body: JSON.stringify({
+            messages: compactHistory(),
+            conversationId: conversationId
+          }),
           signal: controller ? controller.signal : undefined
         }).then(function (resp) {
           return resp.json().then(function (d) {
@@ -267,7 +375,7 @@
               if (d.cooldown) err.code = "rate_limited";
               throw err;
             }
-            return d.reply || "";
+            return d;
           });
         }, function (err) {
           if (timer) clearTimeout(timer);
@@ -280,7 +388,8 @@
         function step() {
           if (attempt > 0) status.textContent = "网络有点抖，正在重试…";
 
-          return requestOnce().then(function (answer) {
+          return requestOnce().then(function (d) {
+            var answer = d.reply || "";
             bot.classList.remove("pending");
             offlineMode = false;
             cooldownMs = 1200;
@@ -289,6 +398,9 @@
             } else {
               bot.textContent = answer;
               history.push({ role: "assistant", content: answer });
+              if (history.length > 20) history.splice(0, history.length - 20);
+              if (d.sticker) addSticker(d.sticker);
+              saveMemory();
             }
             status.textContent = "在线 · 陪聊中";
           }).catch(function (err) {
@@ -304,7 +416,7 @@
               return wait(1500).then(step);
             }
             if (isQuotaExhausted(err)) {
-              enterOffline(bot, err, text);
+              enterOffline(bot, err, text, !!imageData);
               throw err;
             }
             bot.classList.remove("pending");
@@ -328,10 +440,49 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var text = input.value.trim().slice(0, 500);
-      if (!text) return;
+      var img = pendingImg;
+      if (!text && !img) return;
       input.value = "";
-      send(text);
+      setPendingImage("");
+      send(text, img);
     });
+
+    if (imgBtn && imgInput) {
+      imgBtn.addEventListener("click", function () { imgInput.click(); });
+      imgInput.addEventListener("change", function () {
+        handleImageFile(imgInput.files && imgInput.files[0]);
+        imgInput.value = "";
+      });
+    }
+    if (imgClear) imgClear.addEventListener("click", function () { setPendingImage(""); });
+
+    panel.addEventListener("paste", function (e) {
+      if (panel.hidden) return;
+      var items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf("image/") === 0) {
+          var file = items[i].getAsFile();
+          if (file) { e.preventDefault(); handleImageFile(file); }
+          return;
+        }
+      }
+    });
+    panel.addEventListener("dragover", function (e) {
+      if (panel.hidden) return;
+      if (e.dataTransfer && Array.prototype.some.call(e.dataTransfer.types || [], function (t) { return t === "Files"; })) {
+        e.preventDefault();
+      }
+    });
+    panel.addEventListener("drop", function (e) {
+      if (panel.hidden) return;
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length && /^image\//.test(files[0].type || "")) {
+        e.preventDefault();
+        handleImageFile(files[0]);
+      }
+    });
+
     closeBtn.addEventListener("click", function () { panel.hidden = true; });
 
     var figure = document.querySelector("#hero .hero-figure");

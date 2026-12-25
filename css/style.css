@@ -2107,6 +2107,7 @@ body.is-home .mascot { display: none; }
   object-fit: cover;
 }
 .chat-sticker {
+  flex: 0 0 auto;
   display: block;
   width: 128px;
   height: 128px;
@@ -2115,10 +2116,11 @@ body.is-home .mascot { display: none; }
   box-shadow: 2px 3px 0 rgba(43, 63, 102, 0.16);
 }
 .chat-self-photo-wrap {
+  flex: 0 0 auto;
   display: block;
   align-self: flex-start;
   margin: 8px 0 2px;
-  max-width: 220px;
+  width: min(300px, 78vw);
   border: 2px solid #2b3f66;
   border-radius: 12px;
   overflow: hidden;
@@ -2132,8 +2134,6 @@ body.is-home .mascot { display: none; }
   display: block;
   width: 100%;
   height: auto;
-  max-height: 320px;
-  object-fit: cover;
 }
 [data-theme="dark"] .chat-self-photo-wrap {
   border-color: var(--ink-line);

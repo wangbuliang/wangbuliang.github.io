@@ -191,15 +191,17 @@
       if (!force && now - voiceProbeAt < 15000) return Promise.resolve("");
       voiceProbeAt = now;
       var list = VOICE_CANDIDATES.slice();
-      if (location.protocol === "http:" && location.hostname &&
-          location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
+      if (location.protocol === "http:" && location.hostname) {
         list.unshift("http://" + location.hostname + ":8787");
+        if (location.port === "8787") list.unshift(location.origin);
       }
       function tryOne(i) {
         if (i >= list.length) return Promise.resolve("");
         var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 900) : null;
-        return fetch(list[i] + "/health", ctrl ? { signal: ctrl.signal, cache: "no-store" } : { cache: "no-store" })
+        var opts = { cache: "no-store", headers: { "X-Violet-TTS": "1" } };
+        if (ctrl) opts.signal = ctrl.signal;
+        return fetch(list[i] + "/health", opts)
           .then(function (r) { if (!r.ok) throw 0; return r.json(); })
           .then(function (d) {
             if (timer) clearTimeout(timer);
@@ -278,7 +280,7 @@
         if (status) status.textContent = "正在为您念这封信…";
         return fetch(base + "/tts", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Violet-TTS": "1" },
           body: JSON.stringify({ text: clean, emotion: emotion || "auto" })
         }).then(function (r) {
           if (!r.ok) throw new Error("tts failed");
@@ -625,7 +627,11 @@
     /* 页面空闲时提前探测本机专属音色，避免首次朗读等待 */
     setTimeout(function () {
       probeClonedVoice(false).then(function (base) {
-        if (base && voiceToggle) voiceToggle.title = "薇尔莉特专属音色已连接";
+        if (!base) return;
+        if (voiceToggle) voiceToggle.title = "薇尔莉特专属音色已连接";
+        if (status && /自动手记人偶/.test(status.textContent)) {
+          status.textContent = "自动手记人偶 · 专属音色已就绪";
+        }
       });
     }, 400);
 

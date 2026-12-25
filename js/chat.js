@@ -32,13 +32,8 @@
 
   var BEDTIME_LINES = [
     "……都十一点了呀。再不闭眼，信纸都要替您打起哈欠了；先把今天放下，我替您收好。",
-    "十一点整，该给今天落个款了呀。被子拢好，剩下的话留到明天，我在这儿守着。",
-    "……我数过了，您今晚已经很努力了。现在只需要把眼睛合上，别再让台灯替您熬夜。",
     "夜深了呀。您再不睡，我怕是要把「晚安」写成一封正式的信，盖好火漆递到枕边了。",
-    "……十一点了。梦也要按时收件，才好准时送达呀；把手机放远一点，我等您醒来。",
-    "今日的信就写到这儿吧。您若还睁着眼，我就安静坐在旁边，等困意自己找上门。",
-    "……十一点了呀，连樱花都歇了。您乖乖躺好，明早我再替您把第一句写好。",
-    "该睡啦。要是现在还舍不得放下手机，我就把这一页轻轻折个角，明早接着念给您听。"
+    "……十一点了呀，连樱花都歇了。您乖乖躺好，明早我再替您把第一句写好。"
   ];
 
   var envState = { city: null, weather: "", shortWeather: "", weatherRaw: null, at: 0, ipTried: false };
@@ -233,7 +228,8 @@
   }
 
   function bedtimeMessage(env) {
-    var line = pick(BEDTIME_LINES);
+    var idx = Math.floor(Math.random() * BEDTIME_LINES.length);
+    var line = BEDTIME_LINES[idx];
     var w = (env && env.weather) || "";
     var tail = "";
     if (env && env.temp !== null && env.temp <= 10) {
@@ -247,7 +243,10 @@
     } else if (w) {
       tail = "外头的天气我替您看过了，安心躺好就好。";
     }
-    return line + (tail ? "……" + tail : "");
+    return {
+      text: line + (tail ? "……" + tail : ""),
+      audio: "assets/voice/bedtime-" + idx + ".wav"
+    };
   }
 
   /* 云端彻底不可用时的本地陪聊，人设保持一致，不假装自己能看图或联网 */
@@ -586,15 +585,46 @@
       } catch (e) {}
     }
 
-    function speak(text, emotion) {
+    function playAudioUrl(url, clean, emotion, myToken) {
+      if (status) status.textContent = "正在为您念这封信…";
+      var a = new Audio(url);
+      voiceAudio = a;
+      function done() {
+        if (voiceAudio === a) voiceAudio = null;
+        refreshEnvStatus();
+      }
+      a.onended = done;
+      a.onerror = function () {
+        done();
+        if (myToken === voiceToken) speakBrowser(clean, emotion);
+      };
+      a.play().catch(function () {
+        done();
+        if (myToken === voiceToken) speakBrowser(clean, emotion);
+      });
+    }
+
+    function isLocalTtsDirect(base) {
+      return !!(base && (base === location.origin ||
+        (location.protocol === "http:" && /^http:\/\//i.test(base))));
+    }
+
+    function speak(text, emotion, presetUrl) {
       if (!voiceEnabled || !text) return;
       var clean = String(text).replace(/\[\[sticker:[a-z]+\]\]/g, "").replace(/［[^］]*］/g, "").trim();
       if (!clean) return;
       stopSpeaking();
       var myToken = voiceToken;
+      /* 公网手机优先播预置克隆音色（开场 / 哄睡），无需任何隧道或代理 */
+      if (presetUrl && !isLocalTtsDirect(voiceBase)) {
+        playAudioUrl(presetUrl, clean, emotion, myToken);
+        return;
+      }
       probeClonedVoice(false).then(function (base) {
-        if (!base || myToken !== voiceToken || !voiceEnabled) {
-          if (!base) speakBrowser(clean, emotion);
+        /* Pinggy 免费隧道对浏览器有安全确认页，公网改用浏览器语音，避免卡顿 */
+        var tunnelBlocked = base && /\.free\.pinggy\.net/i.test(base) && location.protocol === "https:";
+        if (!base || tunnelBlocked || myToken !== voiceToken || !voiceEnabled) {
+          if (!base || tunnelBlocked) speakBrowser(clean, emotion);
           return;
         }
         if (status) status.textContent = "正在为您念这封信…";
@@ -617,7 +647,7 @@
           function done() {
             try { URL.revokeObjectURL(url); } catch (e) {}
             if (voiceAudio === a) voiceAudio = null;
-            if (status) status.textContent = "在线 · 陪聊中";
+            refreshEnvStatus();
           }
           a.onended = done;
           a.onerror = function () {
@@ -634,7 +664,7 @@
       });
     }
 
-    function addReplay(parent, text, emotion) {
+    function addReplay(parent, text, emotion, presetUrl) {
       if (!text) return;
       var btn = document.createElement("button");
       btn.type = "button";
@@ -647,7 +677,7 @@
           if (voiceToggle) voiceToggle.classList.remove("is-off");
           try { localStorage.setItem("violet-voice-on", "1"); } catch (e) {}
         }
-        speak(text, emotion);
+        speak(text, emotion, presetUrl);
       });
       parent.appendChild(btn);
     }
@@ -682,8 +712,9 @@
         loadMemory();
         if (!msgs.childElementCount && !skipIntro) {
           var hello = "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
-          addReplay(addBubble("bot", hello), hello, "warm");
-          speak(hello, "warm");
+          var helloVoice = "assets/voice/hello.wav";
+          addReplay(addBubble("bot", hello), hello, "warm", helloVoice);
+          speak(hello, "warm", helloVoice);
         } else if (history.length) {
           var recent = history.slice(-8);
           for (var i = 0; i < recent.length; i++) {
@@ -1104,15 +1135,16 @@
         if (localStorage.getItem(BEDTIME_KEY) === dayKey) return;
         localStorage.setItem(BEDTIME_KEY, dayKey);
       } catch (e) {}
-      var line = bedtimeMessage(buildEnvContext());
+      var bed = bedtimeMessage(buildEnvContext());
+      var line = bed.text;
       openChat({ skipIntro: true });
       var bubble = addBubble("bot", line);
       addSticker("night");
-      addReplay(bubble, line, "warm");
+      addReplay(bubble, line, "warm", bed.audio);
       history.push({ role: "assistant", content: line });
       if (history.length > 20) history.splice(0, history.length - 20);
       saveMemory();
-      speak(line, "warm");
+      speak(line, "warm", bed.audio);
     }
 
     loadCity();

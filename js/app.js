@@ -49,7 +49,7 @@
     setText("#heroBrand", SITE.name);
     setText("#medalCore", initial);
     setText("#footerName", SITE.name);
-    setText("#mascotBubble", (SITE.heroSubtitle || "欢迎来到我的小站") + "！");
+    setText("#mascotBubble", "……您来了呀？正好，我刚把信纸铺好。");
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = SITE.description || "";
 
@@ -156,7 +156,7 @@
       const latest = sortedPosts.slice(0, 3);
       return `
         <section class="card">
-          ${viewHead(SITE.greeting || ("你好，我是 " + SITE.name), SITE.heroSubtitle || "欢迎来到我的小站")}
+          ${viewHead(SITE.greeting || "……您来了呀？正好，我刚把信纸铺好。", SITE.heroSubtitle || "欢迎来到我的小站")}
           <p class="view-lead">${esc(SITE.description)}${SITE.heroLead ? "。" + esc(SITE.heroLead) : ""}</p>
           <div class="chips">
             <a class="chip" href="#/archive">浏览全部归档</a>

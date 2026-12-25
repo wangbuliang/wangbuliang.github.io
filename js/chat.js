@@ -13,6 +13,50 @@
     sharecode: "3TFT6JP7OQ"
   };
   var STICKER_DIR = "assets/stickers/";
+  /* 新版 20 张情绪表情包（含 5 张动图），按语义精确匹配，绝不错配 */
+  var STICKER_FILES = {
+    sparkle: "st-sparkle.webp", giggle: "st-giggle.webp", tearyjoy: "st-tearyjoy.webp",
+    hugbear: "st-hugbear.webp", wink: "st-wink.webp", smug: "st-smug.webp",
+    tease: "st-tease.webp", doge: "st-doge.webp", blush: "st-blush.webp",
+    flustered: "st-flustered.webp", shymile: "st-shymile.webp", tsundere: "st-tsundere.webp",
+    pat: "st-pat.webp", deadpan: "st-deadpan.webp", shock: "st-shock.webp",
+    disbelief: "st-disbelief.webp", blank: "st-blank.webp", helpless: "st-helpless.webp",
+    pitiful: "st-pitiful.webp", goofy: "st-goofy.webp",
+    hello: "sticker-hello.webp", note: "sticker-note.webp", thanks: "sticker-thanks.webp",
+    listen: "sticker-listen.webp", think: "sticker-think.webp", night: "sticker-night.webp",
+    hug: "sticker-hug.webp", letter: "sticker-letter.webp"
+  };
+  /* 离线时的本地情绪识别，顺序与服务端一致（先接住委屈，再分辨喜悦） */
+  var LOCAL_STICKERS = [
+    ["pat",       /难过|委屈|不舒服|撑不住|抱抱|陪陪|安慰|哄我|想哭|不开心|累了|辛苦|生病|心情不好/],
+    ["hugbear",   /晚安|睡吧|夜深|安心|陪我|抱|温柔|陪着|睡不着|梦里/],
+    ["shymile",   /想你|喜欢你|爱你|心动|靠近|亲|小傻瓜|乖/],
+    ["flustered", /夸|漂亮|好看|可爱|喜欢你|厉害|真棒|害羞|撩|调戏/],
+    ["blush",     /喜欢|心动|偷偷|悄悄|想你|牵手|靠近|亲爱的/],
+    ["tsundere",  /色狗|正人君子|嘴硬|装|逗你|调戏/],
+    ["tearyjoy",  /谢谢|感动|辛苦了|一直陪|懂我|理解|终于|重逢/],
+    ["sparkle",   /太好了|惊喜|好耶|真棒|收到|好消息|厉害|喜欢|开心|漂亮/],
+    ["giggle",    /哈哈|可笑|好玩|有趣|笑话|开心|吃|点心|零食/],
+    ["wink",      /哎嘿|调皮|逗|猜|秘密|听话|嘘|小傻瓜/],
+    ["smug",      /我猜|早知道|被我说中|嘿嘿|得意|赢|打赌/],
+    ["tease",     /在吗|干嘛|忙不忙|怎么不回|装睡|敷衍|忽悠|骗|捉弄/],
+    ["doge",      /玩梗|梗|哈哈哈|离谱|笑死|打工|摆烂|摸鱼/],
+    ["deadpan",   /又熬夜|又不睡|又没吃|敷衍|糊弄|骗我|不听话|迟到|放鸽子/],
+    ["shock",     /什么|啊？|居然|竟然|真的假的|吓|天哪|震惊|不会吧/],
+    ["disbelief", /离谱|扯|胡说|真假|怎么可能|太夸张|不是吧/],
+    ["pitiful",   /可怜|委屈|没人理|孤单|饿|惨|求哄|撒娇|装可怜/],
+    ["helpless",  /没招|没办法|无奈|拿你|算了|随你|倔|不听|头疼/],
+    ["blank",     /？|\?\?|嗯？|发呆|愣|听不懂|不明白|啥|不清楚/],
+    ["goofy",     /跑|溜|逃|摆烂|不想动|犯傻|搞怪|车/]
+  ];
+  function pickLocalSticker(text, reply, hasImage) {
+    var t = String(text || "") + " " + String(reply || "");
+    if (hasImage && !/\S/.test(String(text || ""))) return "blank";
+    for (var i = 0; i < LOCAL_STICKERS.length; i++) {
+      if (LOCAL_STICKERS[i][1].test(t)) return LOCAL_STICKERS[i][0];
+    }
+    return "hugbear";
+  }
   var HISTORY_KEY = "violet-chat-history";
   var CITY_KEY = "violet-city";
   var ENV_KEY = "violet-env-cache";
@@ -415,11 +459,16 @@
       return div;
     }
 
+    var lastSticker = "";
     function addSticker(name) {
       if (!name || !/^[a-z]+$/.test(name)) return;
+      var file = STICKER_FILES[name] || "st-hugbear.webp";
+      /* 连续两次不要重复同一张，避免显得机械 */
+      if (file === lastSticker && STICKER_FILES.hugbear !== file) file = STICKER_FILES.hugbear;
+      lastSticker = file;
       var img = document.createElement("img");
       img.className = "chat-sticker";
-      img.src = STICKER_DIR + "sticker-" + name + ".webp";
+      img.src = STICKER_DIR + file;
       img.alt = "薇尔莉特的表情包";
       img.loading = "lazy";
       msgs.appendChild(img);
@@ -714,6 +763,7 @@
           var hello = "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
           var helloVoice = "assets/voice/hello.wav";
           addReplay(addBubble("bot", hello), hello, "warm", helloVoice);
+          addSticker("hugbear");
           speak(hello, "warm", helloVoice);
         } else if (history.length) {
           var recent = history.slice(-8);
@@ -771,7 +821,7 @@
       var hint = "（云端模型暂时不可用，当前为本地陪聊；下次发送会自动重连）";
       var diag = diagnosticText(err);
       addNote(bot, hint + (diag ? "\n" + diag : ""));
-      if (hasImage) addSticker("think");
+      addSticker(pickLocalSticker(text, bot.textContent, hasImage));
       addReplay(bot, bot.textContent);
       speak(bot.textContent, "care");
       if (isRateLimited(err)) cooldownMs = 6000; // 撞到限流就拉长本地冷却，避免继续打满配额
@@ -998,7 +1048,7 @@
               bot.textContent = answer;
               history.push({ role: "assistant", content: answer });
               if (history.length > 20) history.splice(0, history.length - 20);
-              if (d.sticker) addSticker(d.sticker);
+              addSticker(d.sticker || pickLocalSticker(text, answer, !!imageData));
               addReplay(bot, answer, d.emotion);
               speak(answer, d.emotion);
               saveMemory();
@@ -1139,7 +1189,7 @@
       var line = bed.text;
       openChat({ skipIntro: true });
       var bubble = addBubble("bot", line);
-      addSticker("night");
+      addSticker("hugbear");
       addReplay(bubble, line, "warm", bed.audio);
       history.push({ role: "assistant", content: line });
       if (history.length > 20) history.splice(0, history.length - 20);

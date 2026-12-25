@@ -5,8 +5,8 @@
  * ========================================================= */
 
 const SITE = {
-  "name": "Hamlet",
-  "title": "Hamlet's Blog",
+  "name": "Violet",
+  "title": "Violet's Blog",
   "tagline": "悲剧式的复仇者",
   "description": "太阳都坠落了，为什么不逃跑呢？",
   "greeting": "",

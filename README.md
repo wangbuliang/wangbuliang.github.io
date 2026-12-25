@@ -1,4 +1,4 @@
-# Hamlet's Blog —— 从零到上线
+# Violet's Blog —— 从零到上线
 
 一个纯静态个人博客：HTML + CSS + JavaScript，零构建步骤、零依赖、免费托管。  
 项目目录：`E:\我的blog网站`
@@ -183,7 +183,7 @@ video: { type: "file", src: "assets/my-video.mp4", title: "视频标题" }
 
 ## 5.5 首页全屏 Hero
 
-首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Hamlet 自己的：
+首页第一屏是完整的视觉区，模仿你给的参考图气质，但内容全部换成 Violet 自己的：
 
 - **背景轮播**：4 张「赛博朋克 × 二次元童话」风格的 AI 生成图，霓虹蓝紫粉配色，和蓝发女仆角色搭配。依次是 `cyber-lake.webp`（霓虹蓝湖）、`cyber-castle.webp`（霓虹樱花城堡）、`cyber-forest.webp`（全息魔法森林）、`cyber-bloom.webp`（樱花星河镜湖，画面最开阔、留白最多的一张）。每张显示 6 秒，24 秒一轮，且显示期间缓慢放大平移（Ken Burns 动态效果）。
   - **不闪黑的原理**：由 `js/app.js` 的 `initHeroCarousel()` 控制。切换时把下一张放到最上层淡入，而旧层**保持不透明在下面兜底**，等淡入结束才撤掉旧层。所以任意时刻底下都有一张完整背景，不会露出深色底色。之前的纯 CSS 方案是「旧的先淡出、新的才淡入」，中间两层全透明就闪黑，已弃用。
@@ -202,8 +202,8 @@ video: { type: "file", src: "assets/my-video.mp4", title: "视频标题" }
 - 特效由 `js/app.js` 的 `initHeroInteraction()` 生成，粒子颜色和数量在 `burst()` 里改；气泡文字在 `lines` 数组里改。
 - 系统开启「减少动态效果」时，浮动、背景缩放、轮播都会停止，静态显示第一张背景，交互特效仍可用。
 - 大标题 `WELCOME`、副标题 `This is only the beginning`、黄绿色 `EXPLORE` 按钮——点按钮滚动到归档内容。
-- **英文字体统一是意大利斜体（italic）衬线**：`WELCOME`、`Hamlet`、`This is only the beginning`、`EXPLORE`、左下角 `PROLOGUE`（原「序章」）、勋章里的 `H`、以及 `HAMLET · PERSONAL SITE` 小标。字体栈在 `css/style.css` 顶部的 `--font-italic`（Baskerville / Palatino / Georgia / Times New Roman 一路回退），各元素统一 `font-style: italic`。想换别的斜体只改这一个变量。
-- 右上角斜体 `Hamlet` 是站名标识，左下角斜体 `PROLOGUE` 是章节感装饰（在 `index.html` 的 `hero-caption` 里改文字），右下角是人物与勋章。
+- **英文字体统一是意大利斜体（italic）衬线**：`WELCOME`、`Violet`、`This is only the beginning`、`EXPLORE`、左下角 `PROLOGUE`（原「序章」）、勋章里的 `H`、以及 `VIOLET · PERSONAL SITE` 小标。字体栈在 `css/style.css` 顶部的 `--font-italic`（Baskerville / Palatino / Georgia / Times New Roman 一路回退），各元素统一 `font-style: italic`。想换别的斜体只改这一个变量。
+- 右上角斜体 `Violet` 是站名标识，左下角斜体 `PROLOGUE` 是章节感装饰（在 `index.html` 的 `hero-caption` 里改文字），右下角是人物与勋章。
 - 只有主页显示 Hero；点导航去归档、分类、关于等页面时它会自动隐藏，博客功能完全保留。
 - 想改成自己的：换 `assets/maid-pose-*.webp` 三个图片文件即可；想改文字，在 `index.html` 里搜索 `hero-copy`、`hero-brand`、`hero-caption`、`medal-core`。
 

@@ -490,12 +490,21 @@
       var now = Date.now();
       if (!force && now - voiceProbeAt < 15000) return Promise.resolve("");
       voiceProbeAt = now;
+      /* HTTPS 公网页面不直连临时隧道（会撞上隧道免费版提示页），
+         改由云端 /api/tts 代理转发到本机克隆音色 */
+      if (location.protocol === "https:") {
+        return syncRemoteVoiceBase(force).then(function (base) {
+          if (!base) return "";
+          voiceBase = base;
+          return base;
+        });
+      }
       var list = voiceCandidates();
       function tryOne(i) {
         if (i >= list.length) return Promise.resolve("");
         var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 1400) : null;
-        var opts = { cache: "no-store", headers: { "X-Violet-TTS": "1" } };
+        var opts = { cache: "no-store", headers: { "X-Violet-TTS": "1", "X-Pinggy-No-Screen": "true" } };
         if (ctrl) opts.signal = ctrl.signal;
         return fetch(list[i] + "/health", opts)
           .then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -589,7 +598,11 @@
           return;
         }
         if (status) status.textContent = "正在为您念这封信…";
-        return fetch(base + "/tts", {
+        var direct = base === location.origin ||
+          (location.protocol === "http:" && /^http:\/\//i.test(base));
+        var ttsUrl = direct ? (base + "/tts") :
+          (CLOUD_CONFIG.endpoint + "/api/tts?sharecode=" + encodeURIComponent(CLOUD_CONFIG.sharecode));
+        return fetch(ttsUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Violet-TTS": "1" },
           body: JSON.stringify({ text: clean, emotion: emotion || "auto" })

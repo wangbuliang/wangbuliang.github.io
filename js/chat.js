@@ -96,7 +96,15 @@
     var imgPreview = $("#chatImgPreview");
     var imgThumb = $("#chatImgThumb");
     var imgClear = $("#chatImgClear");
+    var voiceToggle = $("#chatVoiceToggle");
+    var micBtn = $("#chatMicBtn");
     if (!panel || !form) return;
+
+    var voiceEnabled = true;
+    try {
+      var savedVoice = localStorage.getItem("violet-voice-on");
+      voiceEnabled = savedVoice === null ? true : savedVoice === "1";
+    } catch (e) {}
 
     var busy = false;
     var lastSend = 0;
@@ -170,6 +178,58 @@
       msgs.scrollTop = msgs.scrollHeight;
     }
 
+    var preferredVoice = null;
+    function pickVoice() {
+      if (preferredVoice) return preferredVoice;
+      if (!window.speechSynthesis) return null;
+      var list = window.speechSynthesis.getVoices() || [];
+      if (!list.length) return null;
+      var zh = list.filter(function (v) {
+        return /^zh/i.test(v.lang || "") || /中文|普通话|chinese/i.test(v.name || "");
+      });
+      var prefer = ["xiaoxiao", "xiaoyi", "huihui", "tingting", "yaoyao", "google 普通话", "zh-cn"];
+      for (var k = 0; k < prefer.length; k++) {
+        for (var i = 0; i < zh.length; i++) {
+          if ((zh[i].name || "").toLowerCase().indexOf(prefer[k]) >= 0) {
+            preferredVoice = zh[i];
+            return preferredVoice;
+          }
+        }
+      }
+      preferredVoice = zh[0] || null;
+      return preferredVoice;
+    }
+    if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener("voiceschanged", function () { preferredVoice = null; });
+    }
+
+    function speak(text) {
+      if (!voiceEnabled || !window.speechSynthesis || !text) return;
+      try {
+        var clean = String(text).replace(/\[\[sticker:[a-z]+\]\]/g, "").replace(/［[^］]*］/g, "").trim();
+        if (!clean) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(clean);
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.lang = (v && v.lang) || "zh-CN";
+        u.pitch = 1.14;   // 清亮柔和的少女声线
+        u.rate = 0.96;
+        u.volume = 1;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function addReplay(parent, text) {
+      if (!text || !window.speechSynthesis) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chat-replay";
+      btn.textContent = "♪ 再念一遍";
+      btn.addEventListener("click", function () { speak(text); });
+      parent.appendChild(btn);
+    }
+
     function addNote(parent, text) {
       var div = document.createElement("div");
       div.style.cssText = "margin-top:7px;font-size:11px;line-height:1.5;opacity:.65;word-break:break-all";
@@ -186,15 +246,19 @@
         restored = true;
         loadMemory();
         if (!msgs.childElementCount) {
-          addBubble("bot", "……您找我吗？我是薇尔莉特，自动手记人偶。");
+          var hello = "……您找我吗？我是薇尔莉特，自动手记人偶。";
+          addReplay(addBubble("bot", hello), hello);
         } else if (history.length) {
           var recent = history.slice(-8);
           for (var i = 0; i < recent.length; i++) {
-            addBubble(recent[i].role === "assistant" ? "bot" : "user", textOf(recent[i].content));
+            var isBot = recent[i].role === "assistant";
+            var bubble = addBubble(isBot ? "bot" : "user", textOf(recent[i].content));
+            if (isBot) addReplay(bubble, textOf(recent[i].content));
           }
-          status.textContent = "在线 · 我记得您说过的话";
+          status.textContent = "在线 · 陪聊中";
         }
       }
+      if (voiceToggle) voiceToggle.classList.toggle("is-off", !voiceEnabled);
       setTimeout(function () { input.focus(); }, 60);
     }
 
@@ -240,6 +304,8 @@
       var diag = diagnosticText(err);
       addNote(bot, hint + (diag ? "\n" + diag : ""));
       if (hasImage) addSticker("think");
+      addReplay(bot, bot.textContent);
+      speak(bot.textContent);
       if (isRateLimited(err)) cooldownMs = 6000; // 撞到限流就拉长本地冷却，避免继续打满配额
     }
 
@@ -400,6 +466,8 @@
               history.push({ role: "assistant", content: answer });
               if (history.length > 20) history.splice(0, history.length - 20);
               if (d.sticker) addSticker(d.sticker);
+              addReplay(bot, answer);
+              speak(answer);
               saveMemory();
             }
             status.textContent = "在线 · 陪聊中";
@@ -455,6 +523,60 @@
       });
     }
     if (imgClear) imgClear.addEventListener("click", function () { setPendingImage(""); });
+
+    if (voiceToggle) {
+      voiceToggle.addEventListener("click", function () {
+        voiceEnabled = !voiceEnabled;
+        voiceToggle.classList.toggle("is-off", !voiceEnabled);
+        try { localStorage.setItem("violet-voice-on", voiceEnabled ? "1" : "0"); } catch (e) {}
+        if (!voiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+        addBubble("sys", voiceEnabled ? "已开启语音播报" : "已关闭语音播报");
+      });
+    }
+
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var recognizing = false;
+    if (micBtn && SR) {
+      var rec = new SR();
+      rec.lang = "zh-CN";
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.onstart = function () {
+        recognizing = true;
+        micBtn.classList.add("is-listening");
+        status.textContent = "在听您说话…";
+      };
+      rec.onresult = function (e) {
+        var said = "";
+        for (var j = e.resultIndex; j < e.results.length; j++) {
+          if (e.results[j].isFinal) said += e.results[j][0].transcript;
+        }
+        said = said.trim();
+        if (said) {
+          input.value = (input.value.trim() + " " + said).trim().slice(0, 500);
+          status.textContent = "已听写，点发送即可";
+        }
+      };
+      rec.onerror = function () {
+        status.textContent = "语音没听清，再试一次或直接打字吧";
+      };
+      rec.onend = function () {
+        recognizing = false;
+        micBtn.classList.remove("is-listening");
+        if (!input.value.trim()) status.textContent = "在线 · 陪聊中";
+      };
+      micBtn.addEventListener("click", function () {
+        if (recognizing) { try { rec.stop(); } catch (e) {} return; }
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        try { rec.start(); }
+        catch (e) { status.textContent = "麦克风暂时无法启动"; }
+      });
+    } else if (micBtn) {
+      micBtn.title = "当前浏览器不支持语音输入，请直接打字";
+      micBtn.addEventListener("click", function () {
+        addBubble("sys", "当前浏览器不支持语音听写，请直接打字；也可以点图片按钮发照片");
+      });
+    }
 
     panel.addEventListener("paste", function (e) {
       if (panel.hidden) return;

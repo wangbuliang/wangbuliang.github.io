@@ -17,6 +17,7 @@
   var CITY_KEY = "violet-city";
   var ENV_KEY = "violet-env-cache";
   var BEDTIME_KEY = "violet-bedtime-date";
+  var VOICE_BASE_KEY = "violet-voice-base";
 
   // WMO 天气代码 → 简短中文
   var WEATHER_CODES = {
@@ -431,29 +432,82 @@
     var voiceProbeAt = 0;
     var voiceAudio = null;
     var voiceToken = 0;
+    var audioUnlocked = false;
     var VOICE_CANDIDATES = ["http://127.0.0.1:8787", "http://192.168.0.105:8787"];
+
+    /* iOS / 部分安卓浏览器要求在用户手势里先解锁音频，之后才能自动朗读 */
+    function unlockMobileAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        var a = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=");
+        a.volume = 0.01;
+        var p = a.play();
+        if (p && typeof p.catch === "function") p.catch(function () { audioUnlocked = false; });
+      } catch (e) { audioUnlocked = false; }
+    }
+
+    /* HTTPS 公网页面优先用云端下发的 HTTPS 专属音色通道；
+       同一 WiFi 或本机同源时再退回局域网 / 127.0.0.1 */
+    function voiceCandidates() {
+      var list = [];
+      if (location.protocol === "https:") {
+        try {
+          var saved = localStorage.getItem(VOICE_BASE_KEY);
+          if (saved && /^https:\/\//i.test(saved)) list.push(saved.replace(/\/+$/, ""));
+        } catch (e) {}
+      } else if (location.protocol === "http:" && location.hostname) {
+        if (location.port === "8787") list.push(location.origin);
+        list.push("http://" + location.hostname + ":8787");
+      }
+      for (var i = 0; i < VOICE_CANDIDATES.length; i++) {
+        if (location.protocol === "https:" && !/^https:/i.test(VOICE_CANDIDATES[i])) continue;
+        if (list.indexOf(VOICE_CANDIDATES[i]) < 0) list.push(VOICE_CANDIDATES[i]);
+      }
+      return list;
+    }
+
+    /* 从云端后台读取当前有效的专属音色 HTTPS 地址（隧道重启会自动更新） */
+    var remoteVoiceAt = 0;
+    function syncRemoteVoiceBase(force) {
+      var now = Date.now();
+      if (!force && now - remoteVoiceAt < 180000) return Promise.resolve("");
+      remoteVoiceAt = now;
+      return getJSON(CLOUD_CONFIG.endpoint + "/api/voice?sharecode=" +
+        encodeURIComponent(CLOUD_CONFIG.sharecode) + "&t=" + now, 5000)
+        .then(function (d) {
+          var base = d && (d.base || d.endpoint);
+          if (!base || !/^https:\/\//i.test(base)) return "";
+          base = String(base).replace(/\/+$/, "");
+          try { localStorage.setItem(VOICE_BASE_KEY, base); } catch (e) {}
+          if (voiceBase && voiceBase !== base) { voiceBase = ""; voiceProbeAt = 0; }
+          return base;
+        }).catch(function () { return ""; });
+    }
 
     function probeClonedVoice(force) {
       if (voiceBase) return Promise.resolve(voiceBase);
       var now = Date.now();
       if (!force && now - voiceProbeAt < 15000) return Promise.resolve("");
       voiceProbeAt = now;
-      var list = VOICE_CANDIDATES.slice();
-      if (location.protocol === "http:" && location.hostname) {
-        list.unshift("http://" + location.hostname + ":8787");
-        if (location.port === "8787") list.unshift(location.origin);
-      }
+      var list = voiceCandidates();
       function tryOne(i) {
         if (i >= list.length) return Promise.resolve("");
         var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 900) : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 1400) : null;
         var opts = { cache: "no-store", headers: { "X-Violet-TTS": "1" } };
         if (ctrl) opts.signal = ctrl.signal;
         return fetch(list[i] + "/health", opts)
           .then(function (r) { if (!r.ok) throw 0; return r.json(); })
           .then(function (d) {
             if (timer) clearTimeout(timer);
-            if (d && d.ok) { voiceBase = list[i]; return voiceBase; }
+            if (d && d.ok) {
+              voiceBase = list[i];
+              if (/^https:/i.test(voiceBase)) {
+                try { localStorage.setItem(VOICE_BASE_KEY, voiceBase); } catch (e) {}
+              }
+              return voiceBase;
+            }
             return tryOne(i + 1);
           })
           .catch(function () {
@@ -568,12 +622,20 @@
     }
 
     function addReplay(parent, text, emotion) {
-      if (!text || (!window.speechSynthesis && !voiceBase)) return;
+      if (!text) return;
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "chat-replay";
       btn.textContent = "♪ 再念一遍";
-      btn.addEventListener("click", function () { speak(text, emotion); });
+      btn.addEventListener("click", function () {
+        unlockMobileAudio();
+        if (!voiceEnabled) {
+          voiceEnabled = true;
+          if (voiceToggle) voiceToggle.classList.remove("is-off");
+          try { localStorage.setItem("violet-voice-on", "1"); } catch (e) {}
+        }
+        speak(text, emotion);
+      });
       parent.appendChild(btn);
     }
 
@@ -600,6 +662,7 @@
     var restored = false;
     function openChat(opts) {
       var skipIntro = !!(opts && opts.skipIntro);
+      unlockMobileAudio();
       panel.hidden = false;
       if (!restored) {
         restored = true;
@@ -933,6 +996,7 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      unlockMobileAudio();
       var text = input.value.trim().slice(0, 500);
       var att = pendingFile;
       if (!text && !att) return;
@@ -958,19 +1022,24 @@
         try { localStorage.setItem("violet-voice-on", voiceEnabled ? "1" : "0"); } catch (e) {}
         if (!voiceEnabled) stopSpeaking();
         addBubble("sys", voiceEnabled ? "已开启语音播报" : "已关闭语音播报");
-        if (voiceEnabled) probeClonedVoice(true);
+        if (voiceEnabled) unlockMobileAudio();
+        if (voiceEnabled) syncRemoteVoiceBase(true).then(function () { return probeClonedVoice(true); });
       });
     }
-    /* 页面空闲时提前探测本机专属音色，避免首次朗读等待 */
-    setTimeout(function () {
-      probeClonedVoice(false).then(function (base) {
+    /* 页面空闲时先取云端下发的 HTTPS 音色通道，再探测专属音色，避免首次朗读等待 */
+    function refreshVoiceChannel(force) {
+      return syncRemoteVoiceBase(force).then(function () {
+        return probeClonedVoice(!!force);
+      }).then(function (base) {
         if (!base) return;
         if (voiceToggle) voiceToggle.title = "薇尔莉特专属音色已连接";
         if (status && /自动手记人偶/.test(status.textContent)) {
           status.textContent = "自动手记人偶 · 专属音色已就绪";
         }
       });
-    }, 400);
+    }
+    setTimeout(function () { refreshVoiceChannel(false); }, 400);
+    setInterval(function () { refreshVoiceChannel(false); }, 600000);
 
     panel.addEventListener("paste", function (e) {
       if (panel.hidden) return;

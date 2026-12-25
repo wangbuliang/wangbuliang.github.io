@@ -1699,7 +1699,7 @@ body.is-home .mascot { display: none; }
   box-shadow: 3px 4px 0 rgba(43, 63, 102, 0.16);
 }
 
-/* ---------- 薇尔莉特 · 日式漫画对话框（取代 EXPLORE 按钮） ---------- */
+/* ---------- 薇尔莉特 · 紫罗兰永恒花园火漆信封（取代 EXPLORE 按钮） ---------- */
 .hero-cta { display: none !important; }
 @media (min-width: 761px) {
   .hero-copy { max-width: min(60%, 620px); }
@@ -1707,68 +1707,138 @@ body.is-home .mascot { display: none; }
 .hero-comic {
   position: relative;
   z-index: 8;
-  display: inline-block;
+  display: block;
   margin-top: 2px;
-  width: min(240px, 76vw);
-  padding: 10px 16px 12px;
-  background: #fffdf8;
+  width: min(312px, 82vw);
+  padding: 78px 24px 32px;
   color: #23395d;
-  border: 1.8px solid #2b3f66;
-  border-radius: 16px 16px 16px 6px;
-  box-shadow: 4px 5px 0 rgba(43, 63, 102, 0.18);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 24px, rgba(43, 63, 102, 0.045) 24px 25px),
+    linear-gradient(155deg, #fffdf7 0%, #faf3e6 58%, #efe5d3 100%);
+  border: 1.5px solid #b99a66;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 4px rgba(255, 253, 247, 0.7),
+    inset 0 0 0 5px rgba(185, 154, 102, 0.42),
+    6px 9px 0 rgba(43, 63, 102, 0.16),
+    0 14px 26px rgba(20, 30, 60, 0.14);
   cursor: pointer;
-  transform-origin: right center;
-  animation: comicBob 3.4s ease-in-out infinite;
+  transform-origin: center center;
+  animation: comicBob 4s ease-in-out infinite;
   -webkit-tap-highlight-color: transparent;
 }
 .hero-comic:hover { animation-play-state: paused; transform: translateY(-4px) scale(1.02); }
-/* 尖角朝右，指向画面中的薇尔莉特 */
-.hero-comic::after {
-  content: "";
+/* 信封上翻盖的淡蓝阴影三角 */
+.letter-flap {
   position: absolute;
-  right: -14px;
-  top: 40%;
-  width: 0;
-  height: 0;
-  border-top: 9px solid transparent;
-  border-bottom: 9px solid transparent;
-  border-left: 14px solid #2b3f66;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 58px;
+  background: linear-gradient(180deg, rgba(226, 234, 249, 0.72), rgba(255, 253, 247, 0.28));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
 }
+/* V 形信封封口折线 */
 .hero-comic::before {
   content: "";
   position: absolute;
-  right: -11px;
-  top: 41%;
-  z-index: 1;
-  width: 0;
-  height: 0;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-  border-left: 11px solid #fffdf8;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom right, transparent calc(50% - 0.8px), rgba(168, 134, 82, 0.92) calc(50% - 0.8px), rgba(168, 134, 82, 0.92) calc(50% + 0.8px), transparent calc(50% + 0.8px)),
+    linear-gradient(to bottom left, transparent calc(50% - 0.8px), rgba(168, 134, 82, 0.92) calc(50% - 0.8px), rgba(168, 134, 82, 0.92) calc(50% + 0.8px), transparent calc(50% + 0.8px));
+  background-size: 50% 58px;
+  background-position: left top, right top;
+  background-repeat: no-repeat;
 }
-.comic-name {
-  display: inline-block;
-  padding: 2px 10px;
-  margin-bottom: 6px;
-  background: #2b4a78;
-  color: #fffdf8;
-  font-family: var(--font-ui);
-  font-size: 11px;
+/* 右上角紫罗兰邮票 */
+.letter-stamp {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 2;
+  width: 38px;
+  height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: linear-gradient(155deg, #eef2fc, #dbe4f8);
+  border: 1px solid #9cb0d6;
+  outline: 2px dotted rgba(255, 255, 255, 0.95);
+  outline-offset: -4px;
+  box-shadow: 1px 2px 4px rgba(43, 63, 102, 0.16);
+  transform: rotate(5deg);
+}
+.letter-stamp i { font-style: normal; font-size: 16px; line-height: 1; color: #b65a86; }
+.letter-stamp em {
+  font-style: normal; font-family: var(--font-italic);
+  font-size: 6.5px; letter-spacing: 0.06em; color: #4b6596;
+}
+/* 中央深蓝火漆印章 */
+.letter-seal {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  z-index: 2;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 48% 52% 47% 53% / 52% 46% 54% 48%;
+  background: radial-gradient(circle at 34% 28%, #5078b8, #284a84 62%, #19345f);
+  border: 1.5px solid #cda968;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 241, 212, 0.3),
+    0 2px 6px rgba(20, 30, 60, 0.3);
+  color: #f8e6be;
+  font-family: var(--font-italic);
+  font-size: 19px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  border-radius: 3px 10px 3px 3px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.letter-seal::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed rgba(248, 230, 190, 0.65);
+  border-radius: 50%;
+}
+.letter-to {
+  display: inline-block;
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(168, 134, 82, 0.55);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: #2b4a78;
 }
 .comic-text {
   margin: 0;
-  font-family: var(--font-ui);
-  font-size: 14px;
+  font-family: var(--font-read);
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.65;
-  letter-spacing: 0.03em;
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+}
+.letter-from {
+  position: absolute;
+  left: 22px;
+  bottom: 10px;
+  font-family: var(--font-italic);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(43, 63, 102, 0.52);
 }
 @keyframes comicBob {
-  0%, 100% { transform: translateY(0) rotate(-0.7deg); }
-  50% { transform: translateY(-6px) rotate(0.6deg); }
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-5px) rotate(0.5deg); }
 }
 .mascot-bubble {
   border: 1.5px solid #2b3f66;
@@ -1920,11 +1990,21 @@ body.is-home .mascot { display: none; }
 .chat-form button:hover { background: #365a90; }
 
 @media (max-width: 760px) {
-  .hero-comic { width: min(228px, 74vw); padding: 9px 13px 10px; }
+  .hero-comic { width: min(254px, 78vw); padding: 64px 16px 26px; }
+  .hero-comic::before { background-size: 50% 48px; }
+  .letter-flap { height: 48px; }
+  .letter-seal { top: 28px; width: 34px; height: 34px; font-size: 16px; }
+  .letter-stamp { top: 8px; right: 10px; width: 32px; height: 38px; }
+  .letter-from { left: 16px; bottom: 8px; font-size: 8px; }
   .comic-text { font-size: 13px; }
 }
 @media (max-width: 520px) {
-  .hero-comic { width: min(208px, 72vw); }
+  .hero-comic { width: min(228px, 74vw); padding: 60px 14px 24px; }
+  .letter-flap { height: 44px; }
+  .hero-comic::before { background-size: 50% 44px; }
+  .letter-seal { top: 25px; width: 32px; height: 32px; font-size: 15px; }
+  .letter-stamp { width: 29px; height: 34px; }
+  .letter-from { left: 14px; font-size: 7.5px; letter-spacing: 0.08em; }
   .comic-text { font-size: 12.5px; }
 }
 

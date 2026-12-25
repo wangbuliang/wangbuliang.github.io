@@ -178,6 +178,53 @@
       msgs.scrollTop = msgs.scrollHeight;
     }
 
+    /* ---------- 专属克隆音色（本机 IndexTTS 2.5）+ 浏览器语音兜底 ---------- */
+    var voiceBase = "";
+    var voiceProbeAt = 0;
+    var voiceAudio = null;
+    var voiceToken = 0;
+    var VOICE_CANDIDATES = ["http://127.0.0.1:8787", "http://192.168.0.104:8787"];
+
+    function probeClonedVoice(force) {
+      if (voiceBase) return Promise.resolve(voiceBase);
+      var now = Date.now();
+      if (!force && now - voiceProbeAt < 15000) return Promise.resolve("");
+      voiceProbeAt = now;
+      var list = VOICE_CANDIDATES.slice();
+      if (location.protocol === "http:" && location.hostname &&
+          location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
+        list.unshift("http://" + location.hostname + ":8787");
+      }
+      function tryOne(i) {
+        if (i >= list.length) return Promise.resolve("");
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 900) : null;
+        return fetch(list[i] + "/health", ctrl ? { signal: ctrl.signal, cache: "no-store" } : { cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+          .then(function (d) {
+            if (timer) clearTimeout(timer);
+            if (d && d.ok) { voiceBase = list[i]; return voiceBase; }
+            return tryOne(i + 1);
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            return tryOne(i + 1);
+          });
+      }
+      return tryOne(0);
+    }
+
+    function stopSpeaking() {
+      voiceToken++;
+      if (voiceAudio) {
+        try { voiceAudio.pause(); } catch (e) {}
+        voiceAudio = null;
+      }
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
     var preferredVoice = null;
     function pickVoice() {
       if (preferredVoice) return preferredVoice;
@@ -203,30 +250,71 @@
       window.speechSynthesis.addEventListener("voiceschanged", function () { preferredVoice = null; });
     }
 
-    function speak(text) {
-      if (!voiceEnabled || !window.speechSynthesis || !text) return;
+    function speakBrowser(clean) {
+      if (!voiceEnabled || !window.speechSynthesis) return;
       try {
-        var clean = String(text).replace(/\[\[sticker:[a-z]+\]\]/g, "").replace(/［[^］]*］/g, "").trim();
-        if (!clean) return;
-        window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(clean);
         var v = pickVoice();
         if (v) u.voice = v;
         u.lang = (v && v.lang) || "zh-CN";
-        u.pitch = 1.14;   // 清亮柔和的少女声线
+        u.pitch = 1.14;
         u.rate = 0.96;
         u.volume = 1;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
 
-    function addReplay(parent, text) {
-      if (!text || !window.speechSynthesis) return;
+    function speak(text, emotion) {
+      if (!voiceEnabled || !text) return;
+      var clean = String(text).replace(/\[\[sticker:[a-z]+\]\]/g, "").replace(/［[^］]*］/g, "").trim();
+      if (!clean) return;
+      stopSpeaking();
+      var myToken = voiceToken;
+      probeClonedVoice(false).then(function (base) {
+        if (!base || myToken !== voiceToken || !voiceEnabled) {
+          if (!base) speakBrowser(clean);
+          return;
+        }
+        if (status) status.textContent = "正在为您念这封信…";
+        return fetch(base + "/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: clean, emotion: emotion || "auto" })
+        }).then(function (r) {
+          if (!r.ok) throw new Error("tts failed");
+          return r.blob();
+        }).then(function (blob) {
+          if (myToken !== voiceToken || !voiceEnabled) return;
+          var url = URL.createObjectURL(blob);
+          var a = new Audio(url);
+          voiceAudio = a;
+          function done() {
+            try { URL.revokeObjectURL(url); } catch (e) {}
+            if (voiceAudio === a) voiceAudio = null;
+            if (status) status.textContent = "在线 · 陪聊中";
+          }
+          a.onended = done;
+          a.onerror = function () {
+            done();
+            if (myToken === voiceToken) speakBrowser(clean);
+          };
+          a.play().catch(function () {
+            done();
+            speakBrowser(clean);
+          });
+        }).catch(function () {
+          if (myToken === voiceToken) speakBrowser(clean);
+        });
+      });
+    }
+
+    function addReplay(parent, text, emotion) {
+      if (!text || (!window.speechSynthesis && !voiceBase)) return;
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "chat-replay";
       btn.textContent = "♪ 再念一遍";
-      btn.addEventListener("click", function () { speak(text); });
+      btn.addEventListener("click", function () { speak(text, emotion); });
       parent.appendChild(btn);
     }
 
@@ -305,7 +393,7 @@
       addNote(bot, hint + (diag ? "\n" + diag : ""));
       if (hasImage) addSticker("think");
       addReplay(bot, bot.textContent);
-      speak(bot.textContent);
+      speak(bot.textContent, "care");
       if (isRateLimited(err)) cooldownMs = 6000; // 撞到限流就拉长本地冷却，避免继续打满配额
     }
 
@@ -466,8 +554,8 @@
               history.push({ role: "assistant", content: answer });
               if (history.length > 20) history.splice(0, history.length - 20);
               if (d.sticker) addSticker(d.sticker);
-              addReplay(bot, answer);
-              speak(answer);
+              addReplay(bot, answer, d.emotion);
+              speak(answer, d.emotion);
               saveMemory();
             }
             status.textContent = "在线 · 陪聊中";
@@ -529,10 +617,17 @@
         voiceEnabled = !voiceEnabled;
         voiceToggle.classList.toggle("is-off", !voiceEnabled);
         try { localStorage.setItem("violet-voice-on", voiceEnabled ? "1" : "0"); } catch (e) {}
-        if (!voiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+        if (!voiceEnabled) stopSpeaking();
         addBubble("sys", voiceEnabled ? "已开启语音播报" : "已关闭语音播报");
+        if (voiceEnabled) probeClonedVoice(true);
       });
     }
+    /* 页面空闲时提前探测本机专属音色，避免首次朗读等待 */
+    setTimeout(function () {
+      probeClonedVoice(false).then(function (base) {
+        if (base && voiceToggle) voiceToggle.title = "薇尔莉特专属音色已连接";
+      });
+    }, 400);
 
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var recognizing = false;
@@ -567,7 +662,7 @@
       };
       micBtn.addEventListener("click", function () {
         if (recognizing) { try { rec.stop(); } catch (e) {} return; }
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        stopSpeaking();
         try { rec.start(); }
         catch (e) { status.textContent = "麦克风暂时无法启动"; }
       });
@@ -605,7 +700,7 @@
       }
     });
 
-    closeBtn.addEventListener("click", function () { panel.hidden = true; });
+    closeBtn.addEventListener("click", function () { stopSpeaking(); panel.hidden = true; });
 
     var figure = document.querySelector("#hero .hero-figure");
     if (figure) figure.addEventListener("click", openChat);

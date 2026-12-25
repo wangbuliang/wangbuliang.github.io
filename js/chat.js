@@ -14,6 +14,33 @@
   };
   var STICKER_DIR = "assets/stickers/";
   var HISTORY_KEY = "violet-chat-history";
+  var CITY_KEY = "violet-city";
+  var ENV_KEY = "violet-env-cache";
+  var BEDTIME_KEY = "violet-bedtime-date";
+
+  // WMO 天气代码 → 简短中文
+  var WEATHER_CODES = {
+    0: "晴", 1: "大致晴朗", 2: "局部多云", 3: "阴",
+    45: "有雾", 48: "雾凇",
+    51: "毛毛雨", 53: "小雨", 55: "中雨", 56: "冻雨", 57: "冻雨",
+    61: "小雨", 63: "中雨", 65: "大雨", 66: "冻雨", 67: "冻雨",
+    71: "小雪", 73: "中雪", 75: "大雪", 77: "雪粒",
+    80: "阵雨", 81: "阵雨", 82: "强阵雨", 85: "阵雪", 86: "阵雪",
+    95: "雷雨", 96: "雷雨伴冰雹", 99: "强雷雨"
+  };
+
+  var BEDTIME_LINES = [
+    "……都十一点了呀。再不闭眼，信纸都要替您打起哈欠了；先把今天放下，我替您收好。",
+    "十一点整，该给今天落个款了呀。被子拢好，剩下的话留到明天，我在这儿守着。",
+    "……我数过了，您今晚已经很努力了。现在只需要把眼睛合上，别再让台灯替您熬夜。",
+    "夜深了呀。您再不睡，我怕是要把「晚安」写成一封正式的信，盖好火漆递到枕边了。",
+    "……十一点了。梦也要按时收件，才好准时送达呀；把手机放远一点，我等您醒来。",
+    "今日的信就写到这儿吧。您若还睁着眼，我就安静坐在旁边，等困意自己找上门。",
+    "……十一点了呀，连樱花都歇了。您乖乖躺好，明早我再替您把第一句写好。",
+    "该睡啦。要是现在还舍不得放下手机，我就把这一页轻轻折个角，明早接着念给您听。"
+  ];
+
+  var envState = { city: null, weather: "", shortWeather: "", weatherRaw: null, at: 0, ipTried: false };
 
   // 说明：GitHub Pages 跨域调 WorkBuddy 网关会被 Origin 校验 403，
   // 因此对话改走云端后台的 /api/chat 服务器转发；
@@ -21,8 +48,209 @@
   function $(sel) { return document.querySelector(sel); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
+  function getJSON(url, ms) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 5000) : null;
+    var opts = { cache: "no-store" };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw e;
+    });
+  }
+
+  function loadCity() {
+    if (envState.city) return envState.city;
+    try {
+      var raw = localStorage.getItem(CITY_KEY);
+      if (raw) {
+        var c = JSON.parse(raw);
+        if (c && isFinite(Number(c.lat)) && isFinite(Number(c.lon))) {
+          envState.city = { name: String(c.name || "附近").slice(0, 24), lat: Number(c.lat), lon: Number(c.lon) };
+          return envState.city;
+        }
+      }
+      var cached = localStorage.getItem(ENV_KEY);
+      if (cached) {
+        var e = JSON.parse(cached);
+        if (e && e.weather) {
+          envState.weather = String(e.weather).slice(0, 120);
+          envState.at = Number(e.at) || 0;
+        }
+      }
+    } catch (e) {}
+    return envState.city;
+  }
+
+  function saveEnv() {
+    try {
+      localStorage.setItem(ENV_KEY, JSON.stringify({ weather: envState.weather, at: envState.at }));
+    } catch (e) {}
+  }
+
+  var CITY_CN = {
+    beijing: "北京", shanghai: "上海", guangzhou: "广州", shenzhen: "深圳",
+    hangzhou: "杭州", chengdu: "成都", nanjing: "南京", wuhan: "武汉",
+    hefei: "合肥", xian: "西安", chongqing: "重庆", tianjin: "天津",
+    suzhou: "苏州", changsha: "长沙", zhengzhou: "郑州", jinan: "济南",
+    qingdao: "青岛", fuzhou: "福州", xiamen: "厦门", kunming: "昆明"
+  };
+
+  function prettyCity(name) {
+    var s = String(name || "").trim();
+    if (/^[A-Za-z\s]+$/.test(s)) return CITY_CN[s.toLowerCase()] || "";
+    return s.slice(0, 20);
+  }
+
+  function formatWeather(cur, cityName) {
+    if (!cur || !isFinite(Number(cur.temperature_2m))) return "";
+    var parts = [];
+    if (cityName && /[\u4e00-\u9fa5]/.test(cityName)) parts.push(cityName);
+    var desc = WEATHER_CODES[cur.weather_code];
+    if (desc) parts.push(desc);
+    parts.push(Math.round(cur.temperature_2m) + "°C");
+    if (isFinite(Number(cur.apparent_temperature)) &&
+        Math.abs(cur.apparent_temperature - cur.temperature_2m) >= 3) {
+      parts.push("体感" + Math.round(cur.apparent_temperature) + "°C");
+    }
+    if (Number(cur.wind_speed_10m) >= 30) parts.push("风有点大");
+    return parts.join("，");
+  }
+
+  function fetchWeatherFor(city) {
+    if (!city) return Promise.resolve("");
+    var q = "latitude=" + Number(city.lat).toFixed(3) + "&longitude=" + Number(city.lon).toFixed(3) +
+      "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto";
+    return getJSON("https://api.open-meteo.com/v1/forecast?" + q, 5000)
+      .catch(function () {
+        return getJSON(CLOUD_CONFIG.endpoint + "/api/weather?sharecode=" + CLOUD_CONFIG.sharecode + "&" + q, 6000);
+      })
+      .then(function (d) {
+        var cur = d && d.current;
+        if (!cur) return "";
+        var text = formatWeather(cur, city.name);
+        envState.weather = text;
+        envState.shortWeather = (WEATHER_CODES[cur.weather_code] ? WEATHER_CODES[cur.weather_code] + " " : "") +
+          Math.round(cur.temperature_2m) + "°C";
+        envState.weatherRaw = cur;
+        envState.at = Date.now();
+        saveEnv();
+        return text;
+      })
+      .catch(function () { return ""; });
+  }
+
+  function saveCity(city) {
+    envState.city = city;
+    envState.weather = "";
+    envState.at = 0;
+    try { localStorage.setItem(CITY_KEY, JSON.stringify(city)); } catch (e) {}
+    return fetchWeatherFor(city);
+  }
+
+  function resolveLocation() {
+    var city = loadCity();
+    if (city) return fetchWeatherFor(city);
+    if (envState.ipTried) return Promise.resolve("");
+    envState.ipTried = true;
+    // 静默 IP 定位，无权限弹窗；两个免费源互为备份
+    return getJSON("https://get.geojs.io/v1/ip/geo.json", 4000)
+      .catch(function () { return getJSON("https://ipwho.is/", 4000); })
+      .then(function (d) {
+        if (!d || !isFinite(Number(d.latitude)) || !isFinite(Number(d.longitude))) throw new Error("ip geo failed");
+        var raw = String(d.city || d.region || "附近").replace(/[^\u4e00-\u9fa5A-Za-z·\s]/g, "").trim();
+        return saveCity({
+          name: prettyCity(raw) || "附近",
+          lat: Number(d.latitude),
+          lon: Number(d.longitude)
+        });
+      }).catch(function () {
+      // 退一步用浏览器定位（用户拒绝后不再询问）
+      if (!navigator.geolocation) return "";
+      return new Promise(function (resolve) {
+        var done = false;
+        function finish(v) { if (!done) { done = true; resolve(v); } }
+        setTimeout(function () { finish(""); }, 5500);
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          finish(saveCity({ name: "附近", lat: pos.coords.latitude, lon: pos.coords.longitude }));
+        }, function () { finish(""); }, { timeout: 4000, maximumAge: 600000 });
+      });
+    });
+  }
+
+  /* 用户说「我在上海 / 住在杭州」时，悄悄更新天气所在城市 */
+  function maybeUpdateCity(text) {
+    var t = String(text || "");
+    var m = t.match(/(?:我在|住在|现居|定位到|定位在|城市(?:设为|改成|是))\s*([\u4e00-\u9fa5A-Za-z·]{2,8}?)(?:市|县|区)?(?=[，,。！!？?\s的]|$)/);
+    if (!m) return;
+    var name = m[1].replace(/(的天气|今天|现在|这里)$/, "").trim();
+    if (name.length < 2 || /^(这里|那边|家里|学校|公司|上班|看书|听歌|写着|看|聊|想|等|睡|忙|说|做)/.test(name)) return;
+    var url = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(name) +
+      "&count=1&language=zh&format=json";
+    getJSON(url, 4500).catch(function () {
+      return getJSON(CLOUD_CONFIG.endpoint + "/api/geocode?sharecode=" + CLOUD_CONFIG.sharecode +
+        "&name=" + encodeURIComponent(name), 5000);
+    }).then(function (d) {
+      var r = d && d.results && d.results[0];
+      if (!r) return;
+      return saveCity({ name: prettyCity(r.name || name) || name, lat: r.latitude, lon: r.longitude });
+    }).catch(function () {});
+  }
+
+  function periodOf(h) {
+    if (h < 5) return "深夜";
+    if (h < 7) return "清晨";
+    if (h < 11) return "上午";
+    if (h < 14) return "中午";
+    if (h < 18) return "下午";
+    if (h < 20) return "傍晚";
+    if (h < 23) return "夜里";
+    return "深夜";
+  }
+
+  function buildEnvContext() {
+    var d = new Date();
+    var wk = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+    var nowText = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 星期" + wk + " " +
+      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    var city = loadCity();
+    if (city && Date.now() - (envState.at || 0) > 15 * 60 * 1000) fetchWeatherFor(city);
+    return {
+      now: nowText,
+      period: periodOf(d.getHours()),
+      weather: envState.weather || "",
+      city: city ? (city.name || "") : "",
+      shortWeather: envState.shortWeather || "",
+      hour: d.getHours(),
+      temp: envState.weatherRaw && isFinite(Number(envState.weatherRaw.temperature_2m))
+        ? Math.round(envState.weatherRaw.temperature_2m) : null
+    };
+  }
+
+  function bedtimeMessage(env) {
+    var line = pick(BEDTIME_LINES);
+    var w = (env && env.weather) || "";
+    var tail = "";
+    if (env && env.temp !== null && env.temp <= 10) {
+      tail = "夜里凉，被子要拢严实些。";
+    } else if (/雨/.test(w)) {
+      tail = "窗外还落着雨，听着正好入眠。";
+    } else if (/雪/.test(w)) {
+      tail = "外头静静落着雪，夜也软了一点。";
+    } else if (/晴|朗/.test(w)) {
+      tail = "今晚天色清朗，连风都轻些。";
+    } else if (w) {
+      tail = "外头的天气我替您看过了，安心躺好就好。";
+    }
+    return line + (tail ? "……" + tail : "");
+  }
+
   /* 云端彻底不可用时的本地陪聊，人设保持一致，不假装自己能看图或联网 */
-  function localReply(text, hasImage, hasFile) {
+  function localReply(text, hasImage, hasFile, env) {
     if (hasImage) {
       return "……这张照片我此刻还没能仔细看清，不愿凭空替您描摹。等能再确认时，再好好告诉您。";
     }
@@ -30,8 +258,8 @@
       return "……这份文件我收好了。只是这一刻还读不出正文，不愿胡乱猜给您听，稍后再陪您一起看好吗？";
     }
     var t = String(text || "").toLowerCase();
-    var now = new Date();
-    var timeText = now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
+    var e = env || buildEnvContext();
+    var timeText = e.now.slice(-5);
 
     if (/^(你好|您好|嗨|哈喽|hello|hi|在吗|在不在|早上好|下午好|晚上好)/i.test(t)) {
       return "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
@@ -57,11 +285,16 @@
     if (/评论|留言|giscus/.test(t)) {
       return "若有话想留，写在文章下方吧；若只愿说给我听，我也替您妥帖收好。";
     }
-    if (/联网|搜索|查一下|新闻|天气|实时/.test(t)) {
-      return "……这一刻我无法替您查证，不愿凭空作答。等能确认时，再好好告诉您。";
+    if (/天气|气温|冷不冷|热不热|下雨|下雪|穿什么|温度/.test(t)) {
+      if (e.weather) return "这边是 " + e.weather + "。出门前多留意一眼，别让自己着凉呀。";
+      return "……这一刻我还没能确认这边的天气，不愿凭空猜给您听。等能确认时，再好好告诉您。";
     }
-    if (/几点|时间|现在/.test(t)) {
-      return "现在是 " + timeText + "。若夜已深，请别让眼睛太累，小傻瓜。";
+    if (/几点|时间|星期|几号|日期|现在/.test(t)) {
+      return "现在是 " + e.now.replace(/ \d\d:\d\d$/, "") + " " + timeText + "，" + e.period +
+        "了。若夜已深，请别让眼睛太累，小傻瓜。";
+    }
+    if (/联网|搜索|查一下|新闻|实时/.test(t)) {
+      return "……这一刻我无法替您查证，不愿凭空作答。等能确认时，再好好告诉您。";
     }
     if (/可爱|好看|漂亮|喜欢你|厉害|棒/.test(t)) {
       return "……被您这样认真地说出口，我竟不知该如何回信。谢谢您，我记下了。";
@@ -353,13 +586,25 @@
       return div;
     }
 
+    function envStatusText() {
+      var e = buildEnvContext();
+      var s = e.now.slice(-5);
+      var w = e.shortWeather || envState.shortWeather;
+      if (w) s += " · " + w;
+      return "在线 · " + s;
+    }
+    function refreshEnvStatus() {
+      if (status && !/正在|夜深|离线/.test(status.textContent)) status.textContent = envStatusText();
+    }
+
     var restored = false;
-    function openChat() {
+    function openChat(opts) {
+      var skipIntro = !!(opts && opts.skipIntro);
       panel.hidden = false;
       if (!restored) {
         restored = true;
         loadMemory();
-        if (!msgs.childElementCount) {
+        if (!msgs.childElementCount && !skipIntro) {
           var hello = "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
           addReplay(addBubble("bot", hello), hello, "warm");
           speak(hello, "warm");
@@ -370,11 +615,12 @@
             var bubble = addBubble(isBot ? "bot" : "user", textOf(recent[i].content));
             if (isBot) addReplay(bubble, textOf(recent[i].content));
           }
-          status.textContent = "在线 · 陪聊中";
+          if (!skipIntro) status.textContent = envStatusText();
         }
+        if (skipIntro) status.textContent = "夜深了 · 哄您入睡";
       }
       if (voiceToggle) voiceToggle.classList.toggle("is-off", !voiceEnabled);
-      setTimeout(function () { input.focus(); }, 60);
+      if (!skipIntro) setTimeout(function () { input.focus(); }, 60);
     }
 
     /* 区分：频率限流（可退避重试）与额度/资源点耗尽（重试无用） */
@@ -414,7 +660,7 @@
       offlineMode = true;
       status.textContent = "离线陪聊中 · 云端暂不可用";
       bot.classList.remove("pending");
-      bot.textContent = localReply(text, hasImage, hasFile);
+      bot.textContent = localReply(text, hasImage, hasFile, buildEnvContext());
       var hint = "（云端模型暂时不可用，当前为本地陪聊；下次发送会自动重连）";
       var diag = diagnosticText(err);
       addNote(bot, hint + (diag ? "\n" + diag : ""));
@@ -554,6 +800,7 @@
     }
 
     function send(text, attachment) {
+      maybeUpdateCity(text);
       var now = Date.now();
       if (busy) return;
       if (now - lastSend < cooldownMs) {
@@ -585,9 +832,16 @@
       function requestOnce() {
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timer = controller ? setTimeout(function () { controller.abort(); }, 60000) : null;
+        var env = buildEnvContext();
         var body = {
           messages: compactHistory(),
-          conversationId: conversationId
+          conversationId: conversationId,
+          context: {
+            now: env.now,
+            period: env.period,
+            weather: env.weather,
+            city: env.city
+          }
         };
         if (fileInfo) {
           body.attachment = {
@@ -642,7 +896,7 @@
               speak(answer, d.emotion);
               saveMemory();
             }
-            status.textContent = "在线 · 陪聊中";
+            status.textContent = envStatusText();
           }).catch(function (err) {
             if (bot.textContent) {
               bot.classList.remove("pending");
@@ -758,6 +1012,33 @@
     if (figure) figure.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openChat(); } });
     var mascot = $("#mascot");
     if (mascot) mascot.addEventListener("click", openChat);
+
+    /* 每天晚上 11 点自动说一句轻轻俏皮的哄睡话（当晚仅一次，页面开着即可听见） */
+    function bedtimeTick() {
+      var d = new Date();
+      if (d.getHours() !== 23) return;
+      var dayKey = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+      try {
+        if (localStorage.getItem(BEDTIME_KEY) === dayKey) return;
+        localStorage.setItem(BEDTIME_KEY, dayKey);
+      } catch (e) {}
+      var line = bedtimeMessage(buildEnvContext());
+      openChat({ skipIntro: true });
+      var bubble = addBubble("bot", line);
+      addSticker("night");
+      addReplay(bubble, line, "warm");
+      history.push({ role: "assistant", content: line });
+      if (history.length > 20) history.splice(0, history.length - 20);
+      saveMemory();
+      speak(line, "warm");
+    }
+
+    loadCity();
+    resolveLocation().then(refreshEnvStatus);
+    refreshEnvStatus();
+    setInterval(refreshEnvStatus, 60000);
+    setTimeout(bedtimeTick, 1500);
+    setInterval(bedtimeTick, 30000);
   }
 
   if (document.readyState === "loading") {

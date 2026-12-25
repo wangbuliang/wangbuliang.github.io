@@ -22,7 +22,6 @@
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
   /* 云端彻底不可用时的本地陪聊，人设保持一致，不假装自己能联网或调用工具 */
-  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
   function localReply(text) {
     var t = String(text || "").toLowerCase();

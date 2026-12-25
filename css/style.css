@@ -2144,6 +2144,10 @@ body.is-home .mascot { display: none; }
 }
 .chat-voice-toggle.is-off { opacity: 0.45; }
 .chat-voice-toggle.is-off .wave { display: none; }
+@media (max-width: 520px) {
+  .chat-voice-toggle { width: 34px; height: 34px; margin-right: 5px; flex-shrink: 0; }
+  .chat-replay { font-size: 11.5px; padding: 4px 10px; }
+}
 .chat-img-preview img[hidden] { display: none; }
 .chat-file-chip {
   display: inline-flex;

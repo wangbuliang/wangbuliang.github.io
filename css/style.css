@@ -1532,7 +1532,7 @@ body.is-home .mascot { display: none; }
 
 /* ---------- 薇尔莉特 · 日式漫画引导对话框 ---------- */
 .hero-comic {
-  position: absolute; top: -6%; right: calc(100% + 16px); z-index: 8;
+  position: absolute; top: auto; bottom: 58%; right: calc(100% + 16px); z-index: 8;
   width: min(218px, 58vw); padding: 10px 14px 12px;
   background: #fffdf8; color: #23395d;
   border: 1.5px solid #2b3f66; border-radius: 16px 16px 16px 6px;

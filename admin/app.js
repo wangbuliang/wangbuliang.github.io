@@ -335,7 +335,7 @@ function renderPosts() {
       <td>${escapeHtml(p.date || "")}</td>
       <td>${escapeHtml(p.category || "")}</td>
       <td>${(p.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</td>
-      <td>${p.demo ? '<span class="badge badge-demo">示例</span>' : '<span class="badge badge-ok">正式</span>'}</td>
+      <td><span class="badge badge-ok">正式</span></td>
       <td>
         <button class="btn btn-mini" data-edit="${i}">编辑</button>
         <button class="btn btn-mini" data-del="${i}">删除</button>
@@ -376,7 +376,6 @@ function editPost(index) {
   $("#fExcerpt").value = p.excerpt || "";
   $("#fCover").value = p.cover || "";
   renderPostCoverPreview(p.cover || "");
-  $("#fDemo").checked = !!p.demo;
   $("#fContent").value = htmlToMarkdown(p.content || "");
   const v = p.video || {};
   $("#fVideoType").value = v.type || "";
@@ -423,7 +422,6 @@ $("#newPostBtn").onclick = () => {
   $("#fExcerpt").value = "";
   $("#fCover").value = "";
   renderPostCoverPreview("");
-  $("#fDemo").checked = false;
   $("#fContent").value = "";
   $("#fVideoType").value = "";
   $("#fVideoSrc").value = "";
@@ -455,7 +453,6 @@ $("#savePost").onclick = () => {
     cover: $("#fCover").value.trim(),
     content: markdownToHtml($("#fContent").value)
   };
-  if ($("#fDemo").checked) post.demo = true;
   if (videoType && $("#fVideoSrc").value.trim()) {
     post.video = {
       type: videoType,

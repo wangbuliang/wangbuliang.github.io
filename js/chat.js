@@ -22,64 +22,67 @@
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
   /* 云端彻底不可用时的本地陪聊，人设保持一致，不假装自己能看图或联网 */
-  function localReply(text, hasImage) {
+  function localReply(text, hasImage, hasFile) {
     if (hasImage) {
-      return "……这张照片我此刻无法仔细看清，不愿凭空替您描摹。等能再确认时，再好好告诉您。";
+      return "……哎呀，这张照片我此刻还没能仔细看清呢，不愿凭空替您描摹。等能再确认时，再好好告诉您～";
+    }
+    if (hasFile) {
+      return "唔，您托付给我的这份文件我收好啦……只是这一刻还读不出正文，不愿胡乱猜给您听，稍后再陪您一起看好吗？";
     }
     var t = String(text || "").toLowerCase();
     var now = new Date();
     var timeText = now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
 
     if (/^(你好|您好|嗨|哈喽|hello|hi|在吗|在不在|早上好|下午好|晚上好)/i.test(t)) {
-      return "……您来了。我是薇尔莉特，自动手记人偶。今天有什么想对我说的吗？";
+      return "……呀，您来啦？我是薇尔莉特，自动手记人偶。今天有什么想悄悄说给我听的吗？";
     }
     if (/谢谢|感谢|多谢|thanks|辛苦/.test(t)) {
-      return "不必道谢。能替您把这些记下来，是我的职责……也是我愿意做的事。";
+      return "欸，不必道谢啦。能替您把这些妥帖收好，是我的职责……也是我偷偷乐意做的事呢。";
     }
     if (/再见|拜拜|bye|晚安|走了|下次见/.test(t)) {
       return pick([
-        "……我送您到这里。若还有没写完的话，随时回来，我会在这里。",
-        "晚安。愿您今晚的梦里，有一封不必署名的信。"
+        "……我送您到这里哦。若还有没写完的话，随时回来，我一直都在。",
+        "晚安呀。愿您今晚的梦里，有一封不必署名的信～"
       ]);
     }
     if (/你是谁|叫什么|名字|介绍一下自己/.test(t)) {
-      return "我是薇尔莉特·伊芙加登，自动手记人偶。曾替许多人把心意写成信，如今只想为您一人书写。";
+      return "我是薇尔莉特·伊芙加登，自动手记人偶呀。曾替许多人把心意写成信，如今只想为您一人书写呢。";
     }
     if (/博客|网站|文章|小站| posts?|blog/.test(t)) {
-      return "这里是 Violet 留下的文字。您想先读哪一篇？……我可以陪您慢慢看完。";
+      return "这里是 Violet 留下的文字哦。您想先读哪一篇？……我可以陪您慢慢看完～";
     }
     if (/音乐|歌|听歌|播放器/.test(t)) {
-      return "那首曲子正等您点开。歌与信很像，都是把说不出口的话，轻轻交给风。";
+      return "那首曲子正等您点开呢。歌与信很像，都是把说不出口的话，轻轻交给风呀。";
     }
     if (/评论|留言|giscus/.test(t)) {
-      return "若有话想留，写在文章下方吧；若只愿说给我听，我也替您妥帖收好。";
+      return "若有话想留，写在文章下方吧；若只愿说给我听，我也替您妥帖收好哦。";
     }
     if (/联网|搜索|查一下|新闻|天气|实时/.test(t)) {
-      return "……这一刻我无法替您查证，不愿凭空作答。等能确认时，再好好告诉您。";
+      return "……唔，这一刻我还无法替您查证呢，不愿凭空作答。等能确认时，再好好告诉您～";
     }
     if (/几点|时间|现在/.test(t)) {
-      return "现在是 " + timeText + "。若夜已深，请别让眼睛太累，小傻瓜。";
+      return "现在是 " + timeText + " 哦。若夜已深，就别让眼睛太累啦，小傻瓜。";
     }
     if (/可爱|好看|漂亮|喜欢你|厉害|棒/.test(t)) {
-      return "……被您这样认真地说出口，我竟不知该如何回信。谢谢您，我记下了。";
+      return "……呀，被您这样认真地说出口，我竟不知该怎么回信了啦。谢谢您，我偷偷记下了呢。";
     }
     if (/难过|不开心|累|烦|压力|焦虑|无聊|孤单|哭/.test(t)) {
       return pick([
-        "……我听懂了。您不必把话整理妥当才开口，我就在这里，听您慢慢说。",
-        "辛苦了。先不必急着振作，把今天交给我就好，我替您收着。"
+        "……哎呀，我听懂了。您不必把话整理妥当才开口嘛，我就在这儿，听您慢慢说。",
+        "辛苦啦。先别急着振作哦，把今天交给我就好，我替您妥帖收着～"
       ]);
     }
     if (/开心|高兴|哈哈|哈哈哈|太好了/.test(t)) {
-      return "您笑了。……请让我把这个瞬间也写下来，好让它留得久一点。";
+      return "哇，您笑了呢！……请让我把这个瞬间也写下来，好让它留得久一点呀。";
     }
     if (/操|傻逼|妈的|滚|去死|fuck|shit/.test(t)) {
-      return "……这样的字句，我不愿替您写下。若有委屈，换一句话告诉我好吗？";
+      return "……唔，这样的字句我不愿替您写下呢。若有委屈，换一句话告诉我好吗？";
     }
     return pick([
-      "……我在听。您说的每一句，我都会认真记在心里。",
-      "请把那件事再说得详细一点好吗？我想准确地理解您的心情。",
-      "嗯。即便只是这样闲谈，我也愿意一直替您写下去。",
-      "……我还不太明白这算不算「爱」，但您开口时，我确实想留在这里。"
+      "……呀，我在听哦。您说的每一句，我都会认真记在心里的。",
+      "嗯？再说得详细一点给我听好吗～我想准确地接住您的心情呢。",
+      "唔……即便只是这样闲谈，我也愿意一直替您写下去啦。",
+      "……我还不太明白这算不算「爱」，但您一开口呀，我就想留在这里呢。"
     ]);
   }
 
@@ -97,7 +100,7 @@
     var imgThumb = $("#chatImgThumb");
     var imgClear = $("#chatImgClear");
     var voiceToggle = $("#chatVoiceToggle");
-    var micBtn = $("#chatMicBtn");
+    var attachLabel = $("#chatAttachLabel");
     if (!panel || !form) return;
 
     var voiceEnabled = true;
@@ -111,7 +114,7 @@
     var cooldownMs = 1200;      // 正常本地节流
     var offlineMode = false;
     var history = [];
-    var pendingImg = "";
+    var pendingFile = null;
     var conversationId = "";
     try {
       conversationId = localStorage.getItem("hamlet-chat-conv") || "";
@@ -151,7 +154,14 @@
       } catch (e) { history = []; }
     }
 
-    function addBubble(kind, text, photo) {
+    function formatSize(bytes) {
+      if (!bytes) return "";
+      return bytes >= 1024 * 1024
+        ? (bytes / 1024 / 1024).toFixed(1) + " MB"
+        : (bytes >= 1024 ? Math.round(bytes / 1024) + " KB" : bytes + " B");
+    }
+
+    function addBubble(kind, text, photo, attachment) {
       var div = document.createElement("div");
       div.className = "chat-bubble " + kind;
       if (text) div.textContent = text;
@@ -161,6 +171,11 @@
         img.src = photo;
         img.alt = "发送的图片";
         div.appendChild(img);
+      } else if (attachment && attachment.name) {
+        var chip = document.createElement("span");
+        chip.className = "chat-file-chip";
+        chip.textContent = "📎 " + attachment.name + (attachment.size ? " · " + formatSize(attachment.size) : "");
+        div.appendChild(chip);
       }
       msgs.appendChild(div);
       msgs.scrollTop = msgs.scrollHeight;
@@ -344,7 +359,7 @@
         restored = true;
         loadMemory();
         if (!msgs.childElementCount) {
-          var hello = "……您找我吗？我是薇尔莉特，自动手记人偶。";
+          var hello = "……呀，您找我吗？我是薇尔莉特，自动手记人偶。";
           addReplay(addBubble("bot", hello), hello);
         } else if (history.length) {
           var recent = history.slice(-8);
@@ -393,11 +408,11 @@
       return new Promise(function (resolve) { setTimeout(resolve, ms); });
     }
 
-    function enterOffline(bot, err, text, hasImage) {
+    function enterOffline(bot, err, text, hasImage, hasFile) {
       offlineMode = true;
       status.textContent = "离线陪聊中 · 云端暂不可用";
       bot.classList.remove("pending");
-      bot.textContent = localReply(text, hasImage);
+      bot.textContent = localReply(text, hasImage, hasFile);
       var hint = "（云端模型暂时不可用，当前为本地陪聊；下次发送会自动重连）";
       var diag = diagnosticText(err);
       addNote(bot, hint + (diag ? "\n" + diag : ""));
@@ -457,22 +472,67 @@
       });
     }
 
-    function setPendingImage(dataUrl) {
-      pendingImg = dataUrl || "";
-      if (pendingImg) {
-        imgThumb.src = pendingImg;
+    var TEXT_EXTS = /\.(txt|md|markdown|csv|json|xml|html?|css|js|ts|jsx|tsx|py|java|c|cpp|h|go|rs|php|rb|sh|bat|sql|yml|yaml|toml|ini|conf|log|rtf|svg|srt|lrc)$/i;
+
+    function setPendingFile(file) {
+      pendingFile = file || null;
+      if (pendingFile) {
+        if (pendingFile.kind === "image") {
+          imgThumb.src = pendingFile.dataUrl;
+          imgThumb.hidden = false;
+          attachLabel.textContent = pendingFile.name + " · 图片（可附一句话）";
+        } else {
+          imgThumb.removeAttribute("src");
+          imgThumb.hidden = true;
+          var sizeTxt = pendingFile.size ? " · " + formatSize(pendingFile.size) : "";
+          attachLabel.textContent = "📎 " + pendingFile.name + sizeTxt + (pendingFile.text ? " · 已读出正文" : " · 已附上文件");
+        }
         imgPreview.hidden = false;
       } else {
         imgThumb.removeAttribute("src");
+        imgThumb.hidden = true;
         imgPreview.hidden = true;
+        attachLabel.textContent = "可附一句话，或直接发送图片 / 文件";
       }
     }
 
-    function handleImageFile(file) {
-      if (!file) return;
-      compressImage(file).then(setPendingImage).catch(function (e) {
-        addBubble("sys", e.message || "这张图片无法发送");
+    function readTextFile(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error("读取文件失败")); };
+        reader.onload = function () {
+          resolve(String(reader.result || "").slice(0, 4000));
+        };
+        reader.readAsText(file, "utf-8");
       });
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        addBubble("sys", "这个文件有点大呀，请选 8 MB 以内的～");
+        return;
+      }
+      var name = file.name || "未命名文件";
+      var type = file.type || "";
+      if (/^image\//.test(type) || /\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(name)) {
+        compressImage(file).then(function (dataUrl) {
+          setPendingFile({ kind: "image", name: name, type: type, size: file.size, dataUrl: dataUrl });
+        }).catch(function (e) {
+          addBubble("sys", e.message || "这张图片无法发送");
+        });
+        return;
+      }
+      var base = { name: name, type: type, size: file.size };
+      if (/^text\//.test(type) || TEXT_EXTS.test(name)) {
+        readTextFile(file).then(function (text) {
+          setPendingFile({ kind: "text", name: name, type: type, size: file.size, text: text });
+        }).catch(function () {
+          setPendingFile({ kind: "binary", name: name, type: type, size: file.size });
+        });
+      } else {
+        setPendingFile({ kind: "binary", name: name, type: type, size: file.size });
+      }
     }
 
     /* 发送给服务端的历史：仅最新一条用户消息带图片，旧图片转占位文本 */
@@ -491,7 +551,7 @@
       });
     }
 
-    function send(text, imageData) {
+    function send(text, attachment) {
       var now = Date.now();
       if (busy) return;
       if (now - lastSend < cooldownMs) {
@@ -501,10 +561,12 @@
       busy = true;
       lastSend = now;
       sendBtn.disabled = true;
-      status.textContent = imageData ? "正在看您发来的图片…" : "正在思考…";
+      var imageData = attachment && attachment.kind === "image" ? attachment.dataUrl : "";
+      var fileInfo = attachment && attachment.kind !== "image" ? attachment : null;
+      status.textContent = imageData ? "正在看您发来的图片…" : (fileInfo ? "正在读您发来的文件…" : "正在思考…");
 
-      var userMsgText = text || "［图片］";
-      addBubble("user", text, imageData);
+      var userMsgText = text || (imageData ? "［图片］" : (fileInfo ? "［发送了文件「" + fileInfo.name + "」］" : ""));
+      addBubble("user", text, imageData, fileInfo);
       var userContent = imageData
         ? [
             { type: "text", text: userMsgText },
@@ -521,14 +583,24 @@
       function requestOnce() {
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timer = controller ? setTimeout(function () { controller.abort(); }, 60000) : null;
+        var body = {
+          messages: compactHistory(),
+          conversationId: conversationId
+        };
+        if (fileInfo) {
+          body.attachment = {
+            name: fileInfo.name,
+            type: fileInfo.type || "",
+            size: fileInfo.size || 0,
+            kind: fileInfo.kind,
+            text: fileInfo.text || ""
+          };
+        }
 
         return fetch(CLOUD_CONFIG.endpoint + "/api/chat?sharecode=" + CLOUD_CONFIG.sharecode, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: compactHistory(),
-            conversationId: conversationId
-          }),
+          body: JSON.stringify(body),
           signal: controller ? controller.signal : undefined
         }).then(function (resp) {
           return resp.json().then(function (d) {
@@ -582,7 +654,7 @@
               return wait(1500).then(step);
             }
             if (isQuotaExhausted(err)) {
-              enterOffline(bot, err, text, !!imageData);
+              enterOffline(bot, err, text, !!imageData, !!fileInfo);
               throw err;
             }
             bot.classList.remove("pending");
@@ -606,21 +678,22 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var text = input.value.trim().slice(0, 500);
-      var img = pendingImg;
-      if (!text && !img) return;
+      var att = pendingFile;
+      if (!text && !att) return;
       input.value = "";
-      setPendingImage("");
-      send(text, img);
+      setPendingFile(null);
+      send(text, att);
     });
 
     if (imgBtn && imgInput) {
       imgBtn.addEventListener("click", function () { imgInput.click(); });
       imgInput.addEventListener("change", function () {
-        handleImageFile(imgInput.files && imgInput.files[0]);
+        var list = imgInput.files || [];
+        for (var i = 0; i < list.length; i++) handleFile(list[i]);
         imgInput.value = "";
       });
     }
-    if (imgClear) imgClear.addEventListener("click", function () { setPendingImage(""); });
+    if (imgClear) imgClear.addEventListener("click", function () { setPendingFile(null); });
 
     if (voiceToggle) {
       voiceToggle.addEventListener("click", function () {
@@ -643,59 +716,14 @@
       });
     }, 400);
 
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var recognizing = false;
-    if (micBtn && SR) {
-      var rec = new SR();
-      rec.lang = "zh-CN";
-      rec.continuous = false;
-      rec.interimResults = false;
-      rec.onstart = function () {
-        recognizing = true;
-        micBtn.classList.add("is-listening");
-        status.textContent = "在听您说话…";
-      };
-      rec.onresult = function (e) {
-        var said = "";
-        for (var j = e.resultIndex; j < e.results.length; j++) {
-          if (e.results[j].isFinal) said += e.results[j][0].transcript;
-        }
-        said = said.trim();
-        if (said) {
-          input.value = (input.value.trim() + " " + said).trim().slice(0, 500);
-          status.textContent = "已听写，点发送即可";
-        }
-      };
-      rec.onerror = function () {
-        status.textContent = "语音没听清，再试一次或直接打字吧";
-      };
-      rec.onend = function () {
-        recognizing = false;
-        micBtn.classList.remove("is-listening");
-        if (!input.value.trim()) status.textContent = "在线 · 陪聊中";
-      };
-      micBtn.addEventListener("click", function () {
-        if (recognizing) { try { rec.stop(); } catch (e) {} return; }
-        stopSpeaking();
-        try { rec.start(); }
-        catch (e) { status.textContent = "麦克风暂时无法启动"; }
-      });
-    } else if (micBtn) {
-      micBtn.title = "当前浏览器不支持语音输入，请直接打字";
-      micBtn.addEventListener("click", function () {
-        addBubble("sys", "当前浏览器不支持语音听写，请直接打字；也可以点图片按钮发照片");
-      });
-    }
-
     panel.addEventListener("paste", function (e) {
       if (panel.hidden) return;
       var items = e.clipboardData && e.clipboardData.items;
       if (!items) return;
       for (var i = 0; i < items.length; i++) {
-        if (items[i].type && items[i].type.indexOf("image/") === 0) {
+        if (items[i].kind === "file") {
           var file = items[i].getAsFile();
-          if (file) { e.preventDefault(); handleImageFile(file); }
-          return;
+          if (file) { e.preventDefault(); handleFile(file); return; }
         }
       }
     });
@@ -708,9 +736,9 @@
     panel.addEventListener("drop", function (e) {
       if (panel.hidden) return;
       var files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files.length && /^image\//.test(files[0].type || "")) {
+      if (files && files.length) {
         e.preventDefault();
-        handleImageFile(files[0]);
+        for (var i = 0; i < files.length; i++) handleFile(files[i]);
       }
     });
 

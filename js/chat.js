@@ -269,6 +269,7 @@
 
     var BROWSER_TONE = {
       gentle: [1.14, 0.96],
+      warm:   [1.18, 0.98],
       happy:  [1.24, 1.04],
       care:   [1.12, 0.90],
       shy:    [1.20, 0.93],
@@ -360,7 +361,8 @@
         loadMemory();
         if (!msgs.childElementCount) {
           var hello = "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。";
-          addReplay(addBubble("bot", hello), hello);
+          addReplay(addBubble("bot", hello), hello, "warm");
+          speak(hello, "warm");
         } else if (history.length) {
           var recent = history.slice(-8);
           for (var i = 0; i < recent.length; i++) {

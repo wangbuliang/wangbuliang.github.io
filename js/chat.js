@@ -521,17 +521,24 @@
     }
 
     /* ---------- 她本人的照片：仅当访客明确索要时发送 ---------- */
-    var HER_PHOTO_PAT = /(你的|你自己|你本人|薇尔莉特的|自拍|让我看看你|看看你长什么样|长什么样|your\s+(photo|picture|selfie)|show\s+yourself|send\s+(me\s+)?(a\s+)?(photo|selfie))/i;
-    var USER_IMAGE_PAT = /(我(的|刚|拍|传|发|上传)|这张|刚才|上面|发来的|上传的|图片里|照片里|图里|识别|描述|分析|好看吗|是什么)/;
-    var ASK_PHOTO_PAT = /(发|给|来|拍|看).{0,8}(照片|相片|自拍|图)/;
+    var PHOTO_WORD_PAT = /照片|相片|自拍|写真|图片|图|photo|picture|selfie|image/i;
+    var HER_REF_PAT = /(你|您|本人|自己|薇尔莉特|violet|your|yourself)/i;
+    var USER_IMAGE_PAT = /(我(的|刚|拍|传|发|上传)|这张|那张|刚才|上面|发来的|上传的|图片里|照片里|图里|识别|描述|分析|好看吗|是什么|帮我看)/;
+    var CONTINUE_PAT = /继续|再来|再发|多发|多来|换一张|换一个|下一张|还要|再给|来一张|发我|再来点|多一点|more|another|again/i;
+    var REFUSE_PHOTO_PAT = /不要发|别发|不用发|不用了|别给|收起来|停了|够了/;
     var lastSelfPhoto = "";
+    var lastSelfPhotoAt = 0;
     function wantsSelfPhoto(text) {
       var t = String(text || "").trim();
-      if (!t) return false;
-      var explicitHer = /(你的|你自己的|你本人|薇尔莉特|selfie|your\s+)/i.test(t);
-      if (HER_PHOTO_PAT.test(t) && !(USER_IMAGE_PAT.test(t) && !explicitHer)) return true;
-      if (USER_IMAGE_PAT.test(t)) return false;
-      return ASK_PHOTO_PAT.test(t) && /照片|相片|自拍/.test(t);
+      if (!t || REFUSE_PHOTO_PAT.test(t)) return false;
+      var explicitHerPhoto = /(你的|你自己的|你本人|薇尔莉特的|自拍|show\s+yourself|your\s+(photo|picture|selfie))/i.test(t);
+      if (USER_IMAGE_PAT.test(t) && !explicitHerPhoto) return false;
+      if (PHOTO_WORD_PAT.test(t) && (HER_REF_PAT.test(t) || !USER_IMAGE_PAT.test(t))) return true;
+      if (/看看你|让我看看|露个脸|长什么样|什么样子|show\s+yourself/i.test(t)) return true;
+      var recent = Date.now() - lastSelfPhotoAt < 600000;
+      if (recent && (CONTINUE_PAT.test(t) ||
+          (t.length <= 8 && !/吗|呢|？|\?|怎么|什么|为什么/.test(t)))) return true;
+      return CONTINUE_PAT.test(t) && !/歌|音乐|文章|故事|笑话|评论|视频|帖子|题/.test(t);
     }
     function pickSelfPhoto() {
       var ids = Object.keys(SELF_PHOTOS);
@@ -544,6 +551,7 @@
       var file = SELF_PHOTOS[String(id || "")];
       if (!file) return;
       lastSelfPhoto = file;
+      lastSelfPhotoAt = Date.now();
       var a = document.createElement("a");
       a.className = "chat-self-photo-wrap";
       a.href = PHOTO_DIR + file;

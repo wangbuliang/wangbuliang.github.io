@@ -108,6 +108,19 @@
       .then(function (d) { if (d && d.ok) mergeCustomStickers(d.custom || []); })
       .catch(function () {});
   }
+  /* 人物照片：后台可增删替换，前台同步清单 */
+  function loadPersonaPhotos() {
+    getJSON(CLOUD_CONFIG.endpoint + "/api/persona/photos?sharecode=" + CLOUD_CONFIG.sharecode, 6000)
+      .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.photos) || !d.photos.length) return;
+        var map = {};
+        d.photos.forEach(function (p) {
+          if (p && p.id && p.file) map[String(p.id)] = String(p.file);
+        });
+        if (Object.keys(map).length) SELF_PHOTOS = map;
+      })
+      .catch(function () {});
+  }
   var HISTORY_KEY = "violet-chat-history";
   var CITY_KEY = "violet-city";
   var ENV_KEY = "violet-env-cache";
@@ -1391,6 +1404,7 @@
     }
 
     loadCustomStickers();
+    loadPersonaPhotos();
     loadCity();
     resolveLocation().then(refreshEnvStatus);
     refreshEnvStatus();

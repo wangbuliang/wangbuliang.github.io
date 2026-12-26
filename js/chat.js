@@ -553,25 +553,30 @@
       msgs.scrollTop = msgs.scrollHeight;
     }
 
-    /* ---------- 她本人的照片：仅当访客明确索要时发送 ---------- */
-    var PHOTO_WORD_PAT = /照片|相片|自拍|写真|图片|图|photo|picture|selfie|image/i;
+    /* ---------- 她本人的照片：仅当访客模糊提到需要她的写真/图片时发送 ---------- */
+    var PHOTO_WORD_PAT = /照片|相片|自拍|写真|图片|photo|picture|selfie|portrait|image/i;
     var HER_REF_PAT = /(你|您|本人|自己|薇尔莉特|violet|your|yourself)/i;
     var USER_IMAGE_PAT = /(我(的|刚|拍|传|发|上传)|这张|那张|刚才|上面|发来的|上传的|图片里|照片里|图里|识别|描述|分析|好看吗|是什么|帮我看)/;
-    var CONTINUE_PAT = /继续|再来|再发|多发|多来|换一张|换一个|下一张|还要|再给|来一张|发我|再来点|多一点|more|another|again/i;
+    var OTHER_IMAGE_PAT = /(表情包|表情|头像|封面|背景|壁纸|配图|插图|截图|动图|gif|风景|漫画|海报)/i;
+    var FUZZY_PIC_PAT = /(发|给|要|看|来)(我)?(一?张|点|些|几张)?图(吧|呗|呀|吗|呢|了|哦)?|图呢|有图吗|图片呢/i;
+    var CONTINUE_PAT = /继续发|再发|再来一?张|再给一?张|多来|多发|换一?张|换一?个|下一?张|还要一?张|来一?张|发我一?张|再来点|多一点|more|another|again/i;
+    var NON_PHOTO_TOPIC = /歌|音乐|文章|故事|笑话|评论|视频|帖子|题目|表情|语音|文件/;
     var REFUSE_PHOTO_PAT = /不要发|别发|不用发|不用了|别给|收起来|停了|够了/;
     var lastSelfPhoto = "";
     var lastSelfPhotoAt = 0;
     function wantsSelfPhoto(text) {
       var t = String(text || "").trim();
       if (!t || REFUSE_PHOTO_PAT.test(t)) return false;
-      var explicitHerPhoto = /(你的|你自己的|你本人|薇尔莉特的|自拍|show\s+yourself|your\s+(photo|picture|selfie))/i.test(t);
+      var explicitHerPhoto = /(你的|你自己的|你本人|薇尔莉特的|你的写真|你的照片|自拍|show\s+yourself|your\s+(photo|picture|selfie|portrait))/i.test(t);
       if (USER_IMAGE_PAT.test(t) && !explicitHerPhoto) return false;
-      if (PHOTO_WORD_PAT.test(t) && (HER_REF_PAT.test(t) || !USER_IMAGE_PAT.test(t))) return true;
-      if (/看看你|让我看看|露个脸|长什么样|什么样子|show\s+yourself/i.test(t)) return true;
+      if (OTHER_IMAGE_PAT.test(t) && !explicitHerPhoto) return false;
+      if ((PHOTO_WORD_PAT.test(t) || (!USER_IMAGE_PAT.test(t) && FUZZY_PIC_PAT.test(t))) &&
+          (HER_REF_PAT.test(t) || !USER_IMAGE_PAT.test(t)) &&
+          (!NON_PHOTO_TOPIC.test(t) || explicitHerPhoto)) return true;
+      if (/看看你|让我看看|露个脸|长什么样|什么样子|show\s+yourself|想见你|见见你/i.test(t)) return true;
       var recent = Date.now() - lastSelfPhotoAt < 600000;
-      if (recent && (CONTINUE_PAT.test(t) ||
-          (t.length <= 8 && !/吗|呢|？|\?|怎么|什么|为什么/.test(t)))) return true;
-      return CONTINUE_PAT.test(t) && !/歌|音乐|文章|故事|笑话|评论|视频|帖子|题/.test(t);
+      if (recent && CONTINUE_PAT.test(t) && !NON_PHOTO_TOPIC.test(t)) return true;
+      return false;
     }
     function pickSelfPhoto() {
       var ids = Object.keys(SELF_PHOTOS);

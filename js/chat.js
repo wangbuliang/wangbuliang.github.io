@@ -21,6 +21,7 @@
     "……十一点了呀，连樱花都歇了。您乖乖躺好，明早我再替您把第一句写好。"
   ];
   var STICKER_DIR = "assets/stickers/";
+  var CUSTOM_STICKERS_KEY = "violet-custom-stickers";
   /* 她本人的照片（仅得体正装/礼服插画；访客明确索要才发送） */
   var PHOTO_DIR = "assets/photos/";
   var SELF_PHOTOS = {
@@ -87,6 +88,25 @@
       if (LOCAL_STICKERS[i][1].test(t)) return LOCAL_STICKERS[i][0];
     }
     return "hugbear";
+  }
+  /* 动态表情包：给薇尔莉特发来表情包后，她自动收录并同步到自己的表情包库 */
+  function mergeCustomStickers(list) {
+    if (!Array.isArray(list)) return;
+    list.forEach(function (s) {
+      if (s && /^[a-z][a-z0-9_]*$/.test(String(s.id || "")) && /^[A-Za-z0-9_.-]+\.(png|jpg|jpeg|gif|webp)$/.test(String(s.file || ""))) {
+        STICKER_FILES[s.id] = s.file;
+      }
+    });
+    try { localStorage.setItem(CUSTOM_STICKERS_KEY, JSON.stringify(list.slice(0, 120))); } catch (e) {}
+  }
+  function loadCustomStickers() {
+    try {
+      var cached = JSON.parse(localStorage.getItem(CUSTOM_STICKERS_KEY) || "[]");
+      mergeCustomStickers(cached);
+    } catch (e) {}
+    getJSON(CLOUD_CONFIG.endpoint + "/api/stickers?sharecode=" + CLOUD_CONFIG.sharecode, 6000)
+      .then(function (d) { if (d && d.ok) mergeCustomStickers(d.custom || []); })
+      .catch(function () {});
   }
   var HISTORY_KEY = "violet-chat-history";
   var CITY_KEY = "violet-city";
@@ -509,7 +529,7 @@
 
     var lastSticker = "";
     function addSticker(name) {
-      if (!name || !/^[a-z]+$/.test(name)) return;
+      if (!name || !/^[a-z][a-z0-9_]*$/.test(name)) return;
       var file = STICKER_FILES[name] || "st-hugbear.webp";
       /* 连续两次不要重复同一张，避免显得机械 */
       if (file === lastSticker && STICKER_FILES.hugbear !== file) file = STICKER_FILES.hugbear;
@@ -1150,6 +1170,8 @@
               } else if (wantsSelfPhoto(text)) {
                 addSelfPhoto(pickSelfPhoto());
               }
+              if (d.customStickers) mergeCustomStickers(d.customStickers);
+              if (d.newSticker) mergeCustomStickers([d.newSticker]);
               addSticker(d.sticker || pickLocalSticker(text, answer, !!imageData));
               addReplay(bot, answer, d.emotion);
               speak(answer, d.emotion);
@@ -1300,6 +1322,7 @@
       speak(line, "warm", bed.audio);
     }
 
+    loadCustomStickers();
     loadCity();
     resolveLocation().then(refreshEnvStatus);
     refreshEnvStatus();

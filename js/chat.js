@@ -926,7 +926,8 @@
       return new Promise(function (resolve) { setTimeout(resolve, ms); });
     }
 
-    function enterOffline(bot, err, text, hasImage, hasFile) {
+    function enterOffline(bot, err, text, hasImage, hasFile, silentImage) {
+      if (silentImage === undefined) silentImage = false;
       offlineMode = true;
       status.textContent = "离线陪聊中 · 云端暂不可用";
       bot.classList.remove("pending");
@@ -934,8 +935,10 @@
       var hint = "（云端模型暂时不可用，当前为本地陪聊；下次发送会自动重连）";
       var diag = diagnosticText(err);
       addNote(bot, hint + (diag ? "\n" + diag : ""));
-      if (wantsSelfPhoto(text)) addSelfPhoto(pickSelfPhoto());
-      addSticker(pickLocalSticker(text, bot.textContent, hasImage));
+      if (!silentImage) {
+        if (wantsSelfPhoto(text)) addSelfPhoto(pickSelfPhoto());
+        addSticker(pickLocalSticker(text, bot.textContent, hasImage));
+      }
       addReplay(bot, bot.textContent);
       speak(bot.textContent, "care");
       if (isRateLimited(err)) cooldownMs = 6000; // 撞到限流就拉长本地冷却，避免继续打满配额
@@ -1083,6 +1086,7 @@
       sendBtn.disabled = true;
       var imageData = attachment && attachment.kind === "image" ? attachment.dataUrl : "";
       var fileInfo = attachment && attachment.kind !== "image" ? attachment : null;
+      var silentImage = !!(attachment && attachment.fromSticker);
       status.textContent = imageData ? "正在看您发来的图片…" : (fileInfo ? "正在读您发来的文件…" : "正在思考…");
 
       var userMsgText = text || (imageData ? "［图片］" : (fileInfo ? "［发送了文件「" + fileInfo.name + "」］" : ""));
@@ -1114,6 +1118,7 @@
             city: env.city
           }
         };
+        if (silentImage) body.stickerSend = true;
         if (fileInfo) {
           body.attachment = {
             name: fileInfo.name,
@@ -1162,14 +1167,16 @@
               bot.textContent = answer;
               history.push({ role: "assistant", content: answer });
               if (history.length > 20) history.splice(0, history.length - 20);
-              if (d.photo && SELF_PHOTOS[String(d.photo)]) {
-                addSelfPhoto(d.photo);
-              } else if (wantsSelfPhoto(text)) {
-                addSelfPhoto(pickSelfPhoto());
-              }
               if (d.customStickers) mergeCustomStickers(d.customStickers);
               if (d.newSticker) mergeCustomStickers([d.newSticker]);
-              addSticker(d.sticker || pickLocalSticker(text, answer, !!imageData));
+              if (!silentImage && !d.suppressImage) {
+                if (d.photo && SELF_PHOTOS[String(d.photo)]) {
+                  addSelfPhoto(d.photo);
+                } else if (wantsSelfPhoto(text)) {
+                  addSelfPhoto(pickSelfPhoto());
+                }
+                addSticker(d.sticker || pickLocalSticker(text, answer, !!imageData));
+              }
               addReplay(bot, answer, d.emotion);
               speak(answer, d.emotion);
               saveMemory();
@@ -1188,7 +1195,7 @@
               return wait(1500).then(step);
             }
             if (isQuotaExhausted(err)) {
-              enterOffline(bot, err, text, !!imageData, !!fileInfo);
+              enterOffline(bot, err, text, !!imageData, !!fileInfo, silentImage);
               throw err;
             }
             bot.classList.remove("pending");
@@ -1246,7 +1253,8 @@
       if (stickerPicker) stickerPicker.hidden = true;
       if (stickerBtn) stickerBtn.classList.remove("is-active");
       stickerToDataUrl(file).then(function (info) {
-        send("", { kind: "image", name: file, type: info.type, size: info.size, dataUrl: info.dataUrl });
+        send("", { kind: "image", name: file, type: info.type, size: info.size,
+                   dataUrl: info.dataUrl, fromSticker: true });
       }).catch(function () {
         addBubble("sys", "这张表情包暂时发不出去，稍后再试～");
       });

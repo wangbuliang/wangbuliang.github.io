@@ -776,11 +776,11 @@
       a.onended = done;
       a.onerror = function () {
         done();
-        if (myToken === voiceToken) speakBrowser(clean, emotion);
+        if (myToken === voiceToken) speak(clean, emotion);
       };
       a.play().catch(function () {
         done();
-        if (myToken === voiceToken) speakBrowser(clean, emotion);
+        if (myToken === voiceToken) speak(clean, emotion);
       });
     }
 
@@ -800,47 +800,37 @@
         playAudioUrl(presetUrl, clean, emotion, myToken);
         return;
       }
-      probeClonedVoice(false).then(function (base) {
-        /* Pinggy 免费隧道对浏览器有安全确认页，公网改用浏览器语音，避免卡顿 */
-        var tunnelBlocked = base && /\.free\.pinggy\.net/i.test(base) && location.protocol === "https:";
-        if (!base || tunnelBlocked || myToken !== voiceToken || !voiceEnabled) {
-          if (!base || tunnelBlocked) speakBrowser(clean, emotion);
-          return;
+      /* 手机端与网页端统一走云端同一把音色，不再各用各的浏览器声音 */
+      if (status) status.textContent = "正在为您念这封信…";
+      fetch(CLOUD_CONFIG.endpoint + "/api/tts?sharecode=" +
+            encodeURIComponent(CLOUD_CONFIG.sharecode), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean, emotion: emotion || "auto" })
+      }).then(function (r) {
+        if (!r.ok) throw new Error("tts failed");
+        return r.blob();
+      }).then(function (blob) {
+        if (myToken !== voiceToken || !voiceEnabled) return;
+        var url = URL.createObjectURL(blob);
+        var a = new Audio(url);
+        voiceAudio = a;
+        function done() {
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          if (voiceAudio === a) voiceAudio = null;
+          refreshEnvStatus();
         }
-        if (status) status.textContent = "正在为您念这封信…";
-        return fetch(base + "/tts", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Violet-TTS": "1",
-            "X-Pinggy-No-Screen": "true"
-          },
-          body: JSON.stringify({ text: clean, emotion: emotion || "auto" })
-        }).then(function (r) {
-          if (!r.ok) throw new Error("tts failed");
-          return r.blob();
-        }).then(function (blob) {
-          if (myToken !== voiceToken || !voiceEnabled) return;
-          var url = URL.createObjectURL(blob);
-          var a = new Audio(url);
-          voiceAudio = a;
-          function done() {
-            try { URL.revokeObjectURL(url); } catch (e) {}
-            if (voiceAudio === a) voiceAudio = null;
-            refreshEnvStatus();
-          }
-          a.onended = done;
-          a.onerror = function () {
-            done();
-            if (myToken === voiceToken) speakBrowser(clean, emotion);
-          };
-          a.play().catch(function () {
-            done();
-            speakBrowser(clean, emotion);
-          });
-        }).catch(function () {
+        a.onended = done;
+        a.onerror = function () {
+          done();
+          if (myToken === voiceToken) speakBrowser(clean, emotion);
+        };
+        a.play().catch(function () {
+          done();
           if (myToken === voiceToken) speakBrowser(clean, emotion);
         });
+      }).catch(function () {
+        if (myToken === voiceToken) speakBrowser(clean, emotion);
       });
     }
 

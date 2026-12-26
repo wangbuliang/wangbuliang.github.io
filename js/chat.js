@@ -1220,6 +1220,69 @@
       send(text, att);
     });
 
+    /* ---------- 前台表情包按钮：选一张发给薇尔莉特 ---------- */
+    var stickerBtn = $("#chatStickerBtn");
+    var stickerPicker = $("#chatStickerPicker");
+    var stickerGrid = $("#chatStickerGrid");
+    var stickerClose = $("#chatStickerClose");
+    function stickerToDataUrl(file) {
+      return fetch(STICKER_DIR + file).then(function (r) {
+        if (!r.ok) throw new Error("load failed");
+        return r.blob();
+      }).then(function (blob) {
+        return new Promise(function (resolve, reject) {
+          var fr = new FileReader();
+          fr.onload = function () {
+            resolve({ dataUrl: String(fr.result || ""), type: blob.type || "image/webp", size: blob.size });
+          };
+          fr.onerror = reject;
+          fr.readAsDataURL(blob);
+        });
+      });
+    }
+    function sendSticker(name) {
+      var file = STICKER_FILES[name];
+      if (!file) return;
+      if (stickerPicker) stickerPicker.hidden = true;
+      if (stickerBtn) stickerBtn.classList.remove("is-active");
+      stickerToDataUrl(file).then(function (info) {
+        send("", { kind: "image", name: file, type: info.type, size: info.size, dataUrl: info.dataUrl });
+      }).catch(function () {
+        addBubble("sys", "这张表情包暂时发不出去，稍后再试～");
+      });
+    }
+    function renderStickerPicker() {
+      if (!stickerGrid) return;
+      stickerGrid.innerHTML = "";
+      Object.keys(STICKER_FILES).forEach(function (name) {
+        var file = STICKER_FILES[name];
+        var b = document.createElement("button");
+        b.type = "button";
+        b.title = name;
+        var im = document.createElement("img");
+        im.src = STICKER_DIR + file;
+        im.alt = name;
+        im.loading = "lazy";
+        b.appendChild(im);
+        b.addEventListener("click", function () { sendSticker(name); });
+        stickerGrid.appendChild(b);
+      });
+    }
+    if (stickerBtn && stickerPicker) {
+      renderStickerPicker();
+      stickerBtn.addEventListener("click", function () {
+        renderStickerPicker();
+        stickerPicker.hidden = !stickerPicker.hidden;
+        stickerBtn.classList.toggle("is-active", !stickerPicker.hidden);
+      });
+    }
+    if (stickerClose && stickerPicker) {
+      stickerClose.addEventListener("click", function () {
+        stickerPicker.hidden = true;
+        if (stickerBtn) stickerBtn.classList.remove("is-active");
+      });
+    }
+
     if (imgBtn && imgInput) {
       imgBtn.addEventListener("click", function () { imgInput.click(); });
       imgInput.addEventListener("change", function () {

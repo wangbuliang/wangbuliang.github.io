@@ -244,8 +244,8 @@ const POSTS = [
 const MASCOT = {
   "name": "薇尔莉特",
   "nickname": "小傻瓜",
-  "tone": "plain",
-  "intensity": 30,
+  "tone": "lively",
+  "intensity": 50,
   "subtext": "sometimes",
   "sticker": "always",
   "greeting": "……您来了呀？正好，我刚把信纸铺好。想说什么就慢慢说，我在这儿听着。",

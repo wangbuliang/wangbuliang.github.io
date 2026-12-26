@@ -6,7 +6,7 @@
   <title>Violet's Blog</title>
   <meta name="description" content="Violet 的个人博客，记录学习、生活与项目。">
   <link rel="icon" href="assets/avatar-placeholder.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=20261225photo2">
+  <link rel="stylesheet" href="css/style.css?v=20261226stickerbtn">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -227,12 +227,22 @@
       <button class="chat-close" id="chatClose" aria-label="关闭对话窗口">×</button>
     </header>
     <div class="chat-msgs" id="chatMsgs" role="log" aria-live="polite"></div>
+    <div class="chat-sticker-picker" id="chatStickerPicker" hidden>
+      <div class="chat-sticker-picker-head">
+        <span>选一张表情包发给薇尔莉特</span>
+        <button type="button" id="chatStickerClose" aria-label="关闭表情包">×</button>
+      </div>
+      <div class="chat-sticker-grid" id="chatStickerGrid"></div>
+    </div>
     <div class="chat-img-preview" id="chatImgPreview" hidden>
       <img id="chatImgThumb" alt="待发送图片预览" hidden>
       <span id="chatAttachLabel">可附一句话，或直接发送图片 / 文件</span>
       <button type="button" id="chatImgClear" aria-label="移除所选附件">×</button>
     </div>
     <form class="chat-form" id="chatForm">
+      <button class="chat-img-btn chat-sticker-btn" type="button" id="chatStickerBtn" aria-label="发送表情包给薇尔莉特" title="发送表情包">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.2 4.2 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+      </button>
       <button class="chat-img-btn" type="button" id="chatImgBtn" aria-label="发送图片或文件给薇尔莉特" title="发送图片或文件">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.6l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
       </button>
@@ -250,6 +260,6 @@
 
   <script src="js/data.js?v=20261225mascot"></script>
   <script src="js/app.js?v=20261225warm2"></script>
-  <script src="js/chat.js?v=20261226nohealth" defer></script>
+  <script src="js/chat.js?v=20261226stickerbtn" defer></script>
 </body>
 </html>
